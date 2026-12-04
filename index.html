@@ -188,6 +188,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 #full.lyr .lyrBar{background:none;backdrop-filter:none;margin:0;padding:6px 0 0!important;position:static;justify-content:flex-start;opacity:.8}
 #full.lyr #viz,#full.lyr details{display:none}#full.lyr #fTi{font-size:1.5rem;-webkit-line-clamp:1}
 #viz{width:100%;height:120px;display:block;margin-top:16px}
+html.tv #viz{height:clamp(140px,24vh,240px)}html.tv #full .wrap{gap:64px}html.tv #fcv{width:min(100%,calc(100vh - 170px));margin:auto} /* на ТВ обложка целиком помещается по высоте */
 .eq{display:flex;gap:8px;justify-content:space-between;margin-top:12px}
 .eq label{display:flex;flex-direction:column;align-items:center;font-size:.7rem;color:var(--tx2);gap:4px}
 .eq input{writing-mode:vertical-lr;direction:rtl;width:16px;height:110px}
@@ -1155,7 +1156,7 @@ const Player = {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     // На телефоне без эквалайзера звук идёт напрямую через плеер Android: у него большой буфер,
     // и музыка не заикается, когда телефон занят (прокрутка, другие приложения). Web Audio включается с эквалайзером.
-    if (NATIVE && this.eq.every(x => !x)) { this.lite = true; return; }
+    if (NATIVE && !TV && this.eq.every(x => !x)) { this.lite = true; return; } // на телевизоре — Web Audio: работает визуализатор
     this.lite = false;
     try {
       // latencyHint 'playback' — крупный аудиобуфер: для плеера задержка не важна, важна плавность
@@ -1350,7 +1351,8 @@ const UI = {
   refresh(soft) { const st = $('#main').scrollTop; this.renderSidebar(); this.render(); $('#main').scrollTop = st; this.syncTrack(); },
   currentList() { return this.list; },
   /* режим телевизора: управление пультом, крупный фокус, без загрузки файлов */
-  setTV(on) { TV = on; document.documentElement.classList.toggle('tv', on); if (on) Native.dev?.setRemote?.({ on: true }).catch(() => {}); if (this.route) this.refresh(); setTimeout(() => TVNav.move('down'), 300); },
+  setTV(on) { TV = on; document.documentElement.classList.toggle('tv', on); if (on) Native.dev?.setRemote?.({ on: true }).catch(() => {});
+    if (on && Player.lite) { Player.lite = false; Player.graph(); } /* телевизор определился после старта — включаем визуализатор */ if (this.route) this.refresh(); setTimeout(() => TVNav.move('down'), 300); },
 
   renderSidebar() {
     const liked = Library.liked.length;
@@ -1424,7 +1426,7 @@ const UI = {
       <b>${esc(o.title)}</b><span class="muted">${esc(o.sub)}</span></div>`;
   },
   bindCards(root) {
-    $$('[data-playids]', root).forEach(b => b.onclick = e => { e.stopPropagation(); const ids = JSON.parse(b.dataset.playids); if (ids.length) { Queue.set(ids); Player.load(true); } });
+    $$('[data-playids]', root).forEach(b => b.onclick = e => { e.stopPropagation(); const ids = JSON.parse(b.dataset.playids); if (ids.length) { Queue.set(ids); Player.load(true); if (TV) this.toggleFull(true); } });
     $$('.card', root).forEach(c => c.onkeydown = e => { if (e.key === 'Enter' && e.target === c) c.click(); });
   },
   home(all) {
@@ -1496,7 +1498,7 @@ const UI = {
         : this.rows(ts, o)) : o.smart ? `<div class="empty">${I(o.smart.icon)}<h3>Пока пусто</h3><p>${{ mix: 'Добавьте несколько треков — подборка появится сразу.', top: 'Послушайте музыку — здесь соберётся ваш топ за 30 дней.', rated: 'Ставьте оценки трекам: клик по звёздам в списке, в «Сейчас играет» или клавиши 1–5.', forgotten: 'Здесь появятся треки, которые вы не включали больше месяца.', never: 'Вы уже послушали все треки медиатеки!' }[o.smart.k]}</p></div>`
       : (o.pl ? `<div class="empty">${I('note')}<h3>Плейлист пуст</h3><p>Добавляйте треки через меню «···» или правый клик по треку.</p><button class="btn" data-go="library">Открыть медиатеку</button></div>` : this.emptyUpload())}
       </div>`;
-    const playFrom = (k, shuffle) => { if (!ts.length) return; if (shuffle && !Queue.shuffle) Queue.toggleShuffle(); Queue.set(ts.map(t => t.id), k); Player.load(true); };
+    const playFrom = (k, shuffle) => { if (!ts.length) return; if (shuffle && !Queue.shuffle) Queue.toggleShuffle(); Queue.set(ts.map(t => t.id), k); Player.load(true); if (TV) this.toggleFull(true); };
     $('#pgPlay').onclick = () => { if (Player.track && ts.some(t => t.id === Player.track.id) && Queue.list.join() === ts.map(t => t.id).join()) Player.toggle(); else playFrom(0); };
     $('#pgShuf').onclick = () => { if (!ts.length) return; if (!Queue.shuffle) Queue.toggleShuffle();
       const ids = ts.map(t => t.id), first = Queue.smart && ids.length > 2 ? Queue.smartOrder(ids)[0] : ids[Math.random() * ids.length | 0];
@@ -1584,7 +1586,7 @@ const UI = {
       ${r.albums.length ? `<h2>Альбомы</h2><div class="grid">${r.albums.map(([k, ts]) => this.card({ title: ts[0].album, sub: ts[0].artist, t: ts.find(x => x.cover) || ts[0], go: 'album', arg: k, ids: ts.map(x => x.id) })).join('')}</div>` : ''}`;
     fillIcons(box); this.bindCards(box);
     const ts = r.tracks.slice(0, 20);
-    $$('[data-row]', box).forEach(row => { const k = ts.findIndex(t => t.id === row.dataset.row); const play = () => { Queue.set(ts.map(t => t.id), k); Player.load(true); };
+    $$('[data-row]', box).forEach(row => { const k = ts.findIndex(t => t.id === row.dataset.row); const play = () => { Queue.set(ts.map(t => t.id), k); Player.load(true); if (TV) this.toggleFull(true); };
       row.ondblclick = play; row.onclick = e => { if (e.target.closest('[data-rowplay]') || (window.innerWidth <= 768 && !e.target.closest('.more'))) play(); };
       row.onkeydown = e => e.key === 'Enter' && play();
       row.oncontextmenu = e => { e.preventDefault(); this.trackMenu(e, Library.get(row.dataset.row)); };
