@@ -76,8 +76,14 @@ nav.top{padding:12px}
 html.tv :focus{outline:3px solid #fff!important;outline-offset:2px;border-radius:8px}
 html.tv .card:focus{transform:scale(1.04);background:var(--p2)}html.tv .card{transition:transform .15s}
 html.tv .row:focus{background:#ffffff26}html.tv .row:focus .more,html.tv .row:focus-within .more{opacity:1}
-html.tv .notv{display:none!important}
-.findlist{display:flex;flex-direction:column;gap:8px;margin:8px 0}.findlist .btn{text-align:left}
+html.tv .notv{display:none!important}html.tv #full.lyr .lyrBar{display:none}
+.findlist{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+/* цифровая клавиатура для кода на телевизоре */
+.pinpad{display:inline-flex;flex-direction:column;gap:12px;margin-top:8px}
+.pinshow{display:flex;gap:8px}.pinshow span{width:44px;height:56px;border-radius:8px;background:var(--p2);display:grid;place-items:center;font-size:1.8rem;font-weight:800}
+.pinshow span.on{box-shadow:inset 0 -3px 0 var(--ac)}
+.pinkeys{display:grid;grid-template-columns:repeat(3,72px);gap:8px}.pinkeys button{height:56px;border-radius:10px;background:var(--p2);font-size:1.5rem;font-weight:800;color:var(--tx)}
+.pinkeys button.go{background:var(--ac);color:var(--acTx);font-size:1.2rem}.findlist .btn{text-align:left}
 /* Плеер */
 #bar{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;padding:0 8px;gap:8px}
 .np{display:flex;gap:12px;align-items:center;min-width:0}.np .cv{width:56px;height:56px;border-radius:4px;cursor:pointer}
@@ -2431,7 +2437,20 @@ const Transfer = {
     box.innerHTML = `<p class="sm" style="margin:12px 0 6px">Введите 6-значный код с экрана компьютера «${esc(name)}» (Настройки → «Синхронизация с телефоном и ТВ»):</p>
       <div class="chips" style="align-items:center"><input class="inp" id="findPin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Код" style="width:140px;font-size:1.3rem;letter-spacing:.15em" aria-label="Код с компьютера"><button class="btn" id="findGo">Подключить</button></div>`;
     const go = () => { const c = $('#findPin').value.trim(); if (!/^\d{6}$/.test(c)) return toast('Код — 6 цифр', 1); this.pairCode(host, c); };
-    $('#findGo').onclick = go; $('#findPin').onkeydown = e => { if (e.key === 'Enter') go(); }; $('#findPin').focus();
+    $('#findGo').onclick = go; $('#findPin').onkeydown = e => { if (e.key === 'Enter') go(); };
+    if (!TV) return $('#findPin').focus();
+    // на телевизоре нет клавиатуры: цифры выбираются пультом (или цифровыми кнопками пульта); 6 цифр — подключение само
+    const inp = $('#findPin'); inp.readOnly = true; inp.closest('.chips').style.display = 'none';
+    const pad = document.createElement('div'); pad.className = 'pinpad';
+    pad.innerHTML = `<div class="pinshow" aria-live="polite">${'<span></span>'.repeat(6)}</div><div class="pinkeys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" aria-label="Стереть">⌫</button><button data-d="0">0</button><button data-d="ok" class="go" aria-label="Подключить">OK</button></div>`;
+    box.append(pad);
+    const show = () => $$('.pinshow span', pad).forEach((sp, k) => { sp.textContent = inp.value[k] || ''; sp.classList.toggle('on', k === inp.value.length); });
+    const press = d => { if (d === 'del') inp.value = inp.value.slice(0, -1); else if (d === 'ok') return go(); else if (inp.value.length < 6) inp.value += d;
+      show(); if (inp.value.length === 6) go(); };
+    $$('[data-d]', pad).forEach(b => b.onclick = () => press(b.dataset.d));
+    const keys = e => { if (!document.body.contains(pad)) return document.removeEventListener('keydown', keys, true);
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); press('del'); } };
+    document.addEventListener('keydown', keys, true); show(); $('[data-d="1"]', pad).focus({ preventScroll: true }); pad.scrollIntoView({ block: 'center' });
   },
   /* привязка по коду: компьютер отдаёт постоянный ключ, дальше синхронизация идёт сама */
   async pairCode(host, code) {
@@ -2606,33 +2625,81 @@ const Transfer = {
 const TVNav = {
   SEL: 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"]),[role="button"]',
   scope() { const m = $$('.modal').pop() || ($('#menu')?.style.display === 'block' ? $('#menu') : null) || $('#full.open') || $('#qp.open'); return m || document.body; },
-  items() {
-    const sc = this.scope();
-    return $$(this.SEL, sc).filter(e => { if (e.disabled || e.closest('[hidden]')) return false;
-      if (sc === document.body && e.closest('#full,#qp,#menu')) return false;
-      const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false;
-      const st = getComputedStyle(e); return st.visibility !== 'hidden' && +st.opacity > 0.05; });
+  /* виден ли элемент на самом деле: с учётом прозрачности и скрытия у родителей */
+  visible(e) {
+    const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false;
+    if (e.checkVisibility) return e.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true });
+    for (let x = e; x && x !== document.body; x = x.parentElement) { const st = getComputedStyle(x); if (st.visibility === 'hidden' || st.display === 'none' || +st.opacity < 0.05) return false; }
+    return true;
   },
-  focus(e) { if (!e) return; e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); },
-  move(dir) {
-    const list = this.items(), cur = list.includes(document.activeElement) ? document.activeElement : null;
-    if (!cur) return this.focus(list.find(e => e.closest('#main')) || list[0]);
-    const a = cur.getBoundingClientRect(), cx = (a.left + a.right) / 2, cy = (a.top + a.bottom) / 2, H = dir === 'left' || dir === 'right';
+  /* цели для стрелок. Внутри строки трека и карточки — только сама строка/карточка
+     (ссылки, звёзды и кнопка ▶ внутри — мимо); «···» — только у строки, на которой стоит фокус */
+  items() {
+    const sc = this.scope(), cur = document.activeElement;
+    return $$(this.SEL, sc).filter(e => { if (e.disabled || e.closest('[hidden]')) return false;
+      if (sc === document.body && e.closest('#full,#qp,#menu,#wst')) return false;
+      const host = e.parentElement?.closest('[data-row],.card,.qi,.pl,.trow');
+      if (host && sc.contains(host)) { if (!(e.classList.contains('more') && (host === cur || host.contains(cur)))) return false; }
+      return this.visible(e); });
+  },
+  focus(e) { if (!e) return; e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (e.closest('#main')) this.lastMain = e; },
+  /* ближайший элемент в сторону dir: сначала по расстоянию между краями, затем по смещению вбок.
+     Элементы на одной линии (перекрываются по другой оси) предпочтительнее остальных. */
+  /* прокручиваемая область, в которой лежит элемент (список треков, боковая панель…) */
+  scroller(e) { for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) { const o = getComputedStyle(x).overflowY; if ((o === 'auto' || o === 'scroll') && x.scrollHeight > x.clientHeight + 2) return x; } return null; },
+  /* элемент из другой области, спрятанный за её краем (например, строка под нижней панелью) — не цель */
+  clipped(e, cur) {
+    const sc = this.scroller(e); if (!sc || sc === this.scroller(cur)) return false;
+    const r = e.getBoundingClientRect(), b = sc.getBoundingClientRect();
+    return r.bottom <= b.top + 4 || r.top >= b.bottom - 4 || r.right <= b.left + 4 || r.left >= b.right - 4;
+  },
+  pick(dir, list = this.items(), cur = document.activeElement) {
+    if (!list.includes(cur)) return null;
+    // вверх/вниз внутри прокручиваемой страницы — сначала по ней самой (страница прокрутится следом),
+    // и только с её края — на нижнюю панель плеера или в другую область
+    if (dir === 'up' || dir === 'down') { const sc = this.scroller(cur);
+      if (sc) { const own = this.pickIn(dir, list.filter(e => this.scroller(e) === sc || sc.contains(e)), cur); if (own) return own;
+        if (dir === 'up' && sc.matches('#main,#full')) return null; } } // вверх с начала страницы — никуда (страница прокрутится к началу)
+    const t = this.pickIn(dir, list, cur); if (t) return t;
+    // переход между боковой панелью и основной частью, когда напротив ничего нет
+    const on = e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+    if (dir === 'right' && cur.closest('#side')) { const m = this.lastMain; return m && list.includes(m) && on(m) ? m : list.find(e => e.closest('#main') && on(e)) || null; }
+    if (dir === 'left' && cur.closest('#main')) return list.find(e => e.closest('#side') && e.classList.contains('on') && on(e)) || list.find(e => e.closest('#side') && on(e)) || null;
+    return null;
+  },
+  pickIn(dir, list, cur) {
+    const a = cur.getBoundingClientRect(), cx = (a.left + a.right) / 2, cy = (a.top + a.bottom) / 2, H = dir === 'left' || dir === 'right', T = 6;
     let best = null, bs = Infinity;
     for (const e of list) { if (e === cur || e.contains(cur)) continue;
       const r = e.getBoundingClientRect(), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2;
-      const along = { right: x - cx, left: cx - x, down: y - cy, up: cy - y }[dir]; if (along <= 1) continue;
+      if ({ right: x - cx, left: cx - x, down: y - cy, up: cy - y }[dir] <= 1) continue; // центр — в нужную сторону
+      // и весь элемент — по ту сторону (кроме кнопок внутри выбранной строки, например «···»)
+      if (!cur.contains(e) && !{ right: r.left >= a.right - T, left: r.right <= a.left + T, down: r.top >= a.bottom - T, up: r.bottom <= a.top + T }[dir]) continue;
+      if (this.clipped(e, cur)) continue;
+      const gap = Math.max(0, { right: r.left - a.right, left: a.left - r.right, down: r.top - a.bottom, up: a.top - r.bottom }[dir]);
       const ov = H ? Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) : Math.min(a.right, r.right) - Math.max(a.left, r.left);
-      const side = ov > 0 ? 0 : (H ? Math.abs(y - cy) : Math.abs(x - cx)), sc = along + side * 3 + (ov > 0 ? 0 : 60);
-      if (sc < bs) { bs = sc; best = e; } }
+      const off = H ? Math.abs(y - cy) : Math.abs(x - cx); // смещение центров вбок
+      // не на той же линии: допускаем лишь небольшой сдвиг вбок, иначе фокус «улетает» наискосок через весь экран
+      if (ov <= 0) { const side = H ? Math.max(r.top - a.bottom, a.top - r.bottom) : Math.max(r.left - a.right, a.left - r.right); if (side > (H ? 120 : 400)) continue; }
+      const sc = ov > 0 ? gap + off * 0.3 : 400 + gap + off * 2;
+      if (sc < bs - 0.5) { bs = sc; best = e; } }
+    return best;
+  },
+  move(dir) {
+    const list = this.items(), cur = list.includes(document.activeElement) ? document.activeElement : null;
+    if (!cur) return this.focus(list.find(e => e.closest('#main') && e.getBoundingClientRect().top >= 0) || list[0]);
+    // обратная стрелка возвращает туда, откуда пришли (вниз → вверх, вправо → влево)
+    const back = { up: 'down', down: 'up', left: 'right', right: 'left' }[dir], L = this.last;
+    let best = L && L.to === cur && L.dir === back && list.includes(L.from) && !this.clipped(L.from, cur) ? L.from : this.pick(dir, list, cur);
+    this.last = best ? { from: cur, to: best, dir } : null;
     if (best) this.focus(best);
-    else if (dir === 'up') { const m = $('#main'); if (m) m.scrollTop = 0; } // у верхнего края — показать начало страницы
+    else if (dir === 'up') { const m = cur.closest('#main,#full,#qp') || $('#main'); if (m) m.scrollTop = 0; } // у верхнего края — показать начало
   },
   init() {
     // Android передаёт сюда стрелки и OK пульта (сам браузер их до страницы не доносит)
     window.mtKey = k => {
       const t = document.activeElement || document.body;
-      if (k === 'Enter' && t.matches?.('input:not([type=range]),textarea') && !t.value) { Native.dev?.showKeyboard?.().catch(() => {}); return; } // пустое поле — открыть клавиатуру ТВ
+      if (k === 'Enter' && t.matches?.('input:not([type=range]):not([readonly]),textarea')) { Native.dev?.showKeyboard?.().catch(() => {}); return; } // поле ввода — клавиатура ТВ
       t.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
     };
     // медиакнопки пульта и гарнитуры: пока MyTunes на экране, Android отдаёт их странице, а не уведомлению
