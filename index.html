@@ -75,7 +75,7 @@ nav.top{padding:12px}
 /* Google TV: заметный фокус для пульта, скрыто то, что без мыши и файлов не нужно */
 html.tv :focus{outline:3px solid #fff!important;outline-offset:2px;border-radius:8px}
 html.tv .card:focus{transform:scale(1.04);background:var(--p2)}html.tv .card{transition:transform .15s}
-html.tv .row:focus{background:#ffffff26}html.tv .row:focus .more,html.tv .row:focus-within .more{opacity:1}
+html.tv .pl:focus,html.tv .row:focus,html.tv .qi:focus,html.tv .trow:focus{outline-offset:-3px} /* рамка внутри — в прокручиваемых списках её не обрезает */html.tv .row:focus{background:#ffffff26}html.tv .row:focus .more,html.tv .row:focus-within .more{opacity:1}
 html.tv .notv{display:none!important}html.tv #full.lyr .lyrBar{display:none}
 .findlist{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 /* цифровая клавиатура для кода на телевизоре */
@@ -1783,7 +1783,7 @@ const UI = {
       ${App.api ? `<div class="line" style="display:block"><b>Домашний сервер — для компьютера, который работает всегда</b><p class="muted sm">Включите это на мини-ПК: MyTunes будет запускаться вместе с Windows сразу в трей и держать синхронизацию включённой. Затем на остальных компьютерах, телефоне и ТВ: «Найти компьютер в сети» → выберите мини-ПК → введите код. Все устройства будут обмениваться музыкой через него — даже когда основной компьютер выключен. Закрытие окна сворачивает MyTunes в трей; выйти — правой кнопкой по значку в трее.</p>
         <div class="chips"><button class="pill" id="bgT" role="switch">Загрузка…</button></div></div>` : ''}
       ${App.api ? `<div class="line" style="display:block"><b>Синхронизация с телефоном и ТВ</b><p class="muted sm">Пока включено, телефон или телевизор с MyTunes сам синхронизирует с этим компьютером треки, плейлисты, любимые, оценки и историю — в обе стороны. На телевизоре: Настройки → «Найти компьютер в сети», затем введите код с этого экрана. Включённая синхронизация запоминается и запускается вместе с MyTunes.</p><div id="shareBox"></div></div>` : ''}
-      <div class="line" style="display:block"><b>Перенос по Wi‑Fi${App.api ? ' — подключиться к другому компьютеру' : ''}</b><p class="muted sm">На компьютере с MyTunes: Настройки → «Синхронизация с телефоном и ТВ» → «Включить синхронизацию».${TV ? ' Затем нажмите «Найти компьютер в сети» и введите код с экрана компьютера.' : ''} ${NATIVE ? 'Отсканируйте QR-код с экрана компьютера один раз — дальше синхронизация пойдёт сама. Или введите адрес и код вручную.' : 'Введите показанные там адрес и код.'}</p>
+      <div class="line" style="display:block"><b>Перенос по Wi‑Fi${App.api ? ' — подключиться к другому компьютеру' : ''}</b><p class="muted sm">На компьютере с MyTunes: Настройки → «Синхронизация с телефоном и ТВ» → «Включить синхронизацию».${TV ? ' Затем нажмите «Найти компьютер в сети» и введите код с экрана компьютера.' : ''} ${NATIVE && !TV ? 'Отсканируйте QR-код с экрана компьютера один раз — дальше синхронизация пойдёт сама. Или введите адрес и код вручную.' : 'Введите показанные там адрес и код.'}</p>
         <div id="pairWrap">${Transfer.pairHTML()}</div>
         <div class="chips" style="margin:4px 0 8px"><button class="btn" id="tfFind">Найти компьютер в сети</button></div><div id="findBox"></div>
         ${NATIVE ? `<button class="btn notv" id="tfScan" style="margin:4px 0 12px;display:inline-flex;gap:8px;align-items:center">${I('qr')}Сканировать QR-код</button>` : ''}
@@ -2443,6 +2443,7 @@ const Transfer = {
   async discover() {
     const box = $('#findBox'); if (!box || this._disc) return; this._disc = true;
     const say = t => { box.innerHTML = `<p class="muted sm" aria-live="polite">${t}</p>`; };
+    box.scrollIntoView({ block: 'center' }); // поиск и его результаты — на экране, а не ниже края
     let pre = []; try { const ip = (await Native.device())?.ip; if (ip) pre.push(ip.split('.').slice(0, 3).join('.')); } catch {}
     for (const h of [...(this.pair()?.hosts || []), ...this.peer.split(',')]) { const m = /^(\d+\.\d+\.\d+)\.\d+/.exec(h || ''); if (m) pre.push(m[1]); }
     pre = [...new Set([...pre, '192.168.1', '192.168.0', '192.168.31', '192.168.100', '192.168.2', '192.168.88', '192.168.8', '10.0.0', '10.0.1', '10.0.2'])];
@@ -2454,10 +2455,12 @@ const Transfer = {
       if (found.size) break;
     }
     this._disc = false;
+    if (!found.size) { setTimeout(() => TVNav.focus($('#tfFind')), 0); } // пульт — на «Найти» для повтора
     if (!found.size) return say('Компьютер не найден. Проверьте, что MyTunes на компьютере открыт, в нём включена «Синхронизация с телефоном и ТВ», а оба устройства в одной Wi‑Fi сети. Можно ввести адрес и код вручную ниже.');
     box.innerHTML = `<p class="muted sm">Найдено — выберите компьютер:</p><div class="findlist">${[...found.values()].map(f => `<button class="btn ghost" data-find="${esc(f.host)}" data-name="${esc(f.name)}">${esc(f.name)} · ${esc(f.host.replace(/:47800$/, ''))}</button>`).join('')}</div><div id="findCode"></div>`;
     $$('[data-find]', box).forEach(b => b.onclick = () => this.askCode(b.dataset.find, b.dataset.name));
     if (found.size === 1) this.askCode([...found.values()][0].host, [...found.values()][0].name);
+    else { box.scrollIntoView({ block: 'center' }); if (TV) TVNav.focus($('[data-find]', box)); } // несколько компьютеров — фокус на первом
   },
   askCode(host, name) {
     const box = $('#findCode'); if (!box) return;
@@ -2687,7 +2690,10 @@ const TVNav = {
     if (dir === 'up' || dir === 'down') { const sc = this.scroller(cur);
       if (sc) { const own = this.pickIn(dir, list.filter(e => this.scroller(e) === sc || sc.contains(e)), cur); if (own) return own;
         if (dir === 'up' && sc.matches('#main,#full')) return null; } } // вверх с начала страницы — никуда (страница прокрутится к началу)
-    const t = this.pickIn(dir, list, cur); if (t) return t;
+    // влево/вправо — только внутри своей области (боковая панель, страница, нижняя панель плеера):
+    // в нижнюю панель попадают стрелкой вниз, а не наискосок
+    const reg = e => e.closest('#side,#main,#bar,#full,#qp,.modal');
+    const t = this.pickIn(dir, dir === 'left' || dir === 'right' ? list.filter(e => reg(e) === reg(cur)) : list, cur); if (t) return t;
     // переход между боковой панелью и основной частью, когда напротив ничего нет
     const on = e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
     if (dir === 'right' && cur.closest('#side')) { const m = this.lastMain; return m && list.includes(m) && on(m) ? m : list.find(e => e.closest('#main') && on(e)) || null; }
