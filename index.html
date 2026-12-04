@@ -72,6 +72,12 @@ nav.top{padding:12px}
 .ti div{min-width:0}.ti b{color:var(--tx);font-weight:500;display:block}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .more{opacity:0}.row:hover .more,.row .more:focus{opacity:1}
+/* Google TV: заметный фокус для пульта, скрыто то, что без мыши и файлов не нужно */
+html.tv :focus{outline:3px solid #fff!important;outline-offset:2px;border-radius:8px}
+html.tv .card:focus{transform:scale(1.04);background:var(--p2)}html.tv .card{transition:transform .15s}
+html.tv .row:focus{background:#ffffff26}html.tv .row:focus .more,html.tv .row:focus-within .more{opacity:1}
+html.tv .notv{display:none!important}
+.findlist{display:flex;flex-direction:column;gap:8px;margin:8px 0}.findlist .btn{text-align:left}
 /* Плеер */
 #bar{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;padding:0 8px;gap:8px}
 .np{display:flex;gap:12px;align-items:center;min-width:0}.np .cv{width:56px;height:56px;border-radius:4px;cursor:pointer}
@@ -274,7 +280,7 @@ html.native #full,html.native #qp{padding-top:env(safe-area-inset-top);padding-b
         <button class="pill" data-go="artists">Исполнители</button><button class="pill" data-go="albums">Альбомы</button>
       </div>
       <div id="pls" role="list"></div>
-      <button class="btn" id="upBtn" style="margin:8px"><span>Загрузить треки</span></button>
+      <button class="btn notv" id="upBtn" style="margin:8px"><span>Загрузить треки</span></button>
     </section>
   </aside>
   <main id="main" class="box" tabindex="-1"></main>
@@ -361,6 +367,8 @@ const DEMO = /[?&]demo\b/.test(location.search), LSP = DEMO ? 'mtdemo.' : 'mt.';
 const LS = { get(k, d) { try { const v = localStorage.getItem(LSP + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(LSP + k, JSON.stringify(v)); } catch {} } };
 const AUDIO_EXT = ['mp3','wav','ogg','oga','flac','m4a','aac'];
+// Google TV / Android TV: определяется приложением (MtDevice), для проверки — ?tv в адресе
+let TV = /[?&]tv\b/.test(location.search);
 const NATIVE = !!window.Capacitor?.isNativePlatform?.(); // приложение для Android (Capacitor)
 
 /* Смена порядка перетаскиванием. Мышью можно тянуть за любое место строки, пальцем — за ручку ⠿
@@ -1273,6 +1281,8 @@ const UI = {
   },
   refresh(soft) { const st = $('#main').scrollTop; this.renderSidebar(); this.render(); $('#main').scrollTop = st; this.syncTrack(); },
   currentList() { return this.list; },
+  /* режим телевизора: управление пультом, крупный фокус, без загрузки файлов */
+  setTV(on) { TV = on; document.documentElement.classList.toggle('tv', on); if (on) Native.dev?.setRemote?.({ on: true }).catch(() => {}); if (this.route) this.refresh(); setTimeout(() => TVNav.move('down'), 300); },
 
   renderSidebar() {
     const liked = Library.liked.length;
@@ -1322,7 +1332,12 @@ const UI = {
   },
   setHeader(color) { $('#main').style.setProperty('--hdr', color); },
 
-  emptyUpload(title = 'Загрузите первый трек', text = NATIVE ? 'Выберите треки на телефоне (mp3, wav, ogg, flac, m4a, aac или ZIP) или перенесите всю медиатеку с компьютера по Wi‑Fi.' : 'Перетащите сюда файлы, целую папку или ZIP-архив — mp3, wav, ogg, flac, m4a, aac. Всё хранится локально на этом устройстве.') {
+  emptyUpload(title = 'Загрузите первый трек', text) {
+    if (TV) return `<div class="empty" style="padding:48px 24px">${I('upload')}<h3>Здесь пока нет музыки</h3><p>Перенесите медиатеку с компьютера: на компьютере в MyTunes включите «Синхронизация с телефоном и ТВ», а здесь найдите компьютер в сети и введите код с его экрана.</p>
+      <div class="chips" style="justify-content:center"><button class="btn" onclick="UI.go('settings');setTimeout(()=>Transfer.discover(),300)">Найти компьютер</button></div></div>`;
+    return this.emptyUploadAny(title, text);
+  },
+  emptyUploadAny(title, text = NATIVE ? 'Выберите треки на телефоне (mp3, wav, ogg, flac, m4a, aac или ZIP) или перенесите всю медиатеку с компьютера по Wi‑Fi.' : 'Перетащите сюда файлы, целую папку или ZIP-архив — mp3, wav, ogg, flac, m4a, aac. Всё хранится локально на этом устройстве.') {
     return `<div class="drop" id="dropZone" style="margin:24px"><div class="empty" style="padding:24px">${I('upload')}<h3>${title}</h3><p>${text}</p>
       <div class="chips" style="justify-content:center"><button class="btn" onclick="$('#fileIn').click()">Выбрать файлы</button>${NATIVE ? '<button class="btn ghost" data-go="settings">Перенести с компьютера</button>' : ''}</div></div></div>`;
   },
@@ -1368,7 +1383,7 @@ const UI = {
         <h2>Недавно добавленные</h2><div class="grid">${added.map(trackCard).join('')}</div>
         <h2><button data-go="artists" style="font-weight:700">Исполнители</button></h2><div class="grid">${artists.map(([n, ts]) => this.card({ title: n, sub: 'Исполнитель', t: ts.find(x => x.cover) || ts[0], go: 'artist', arg: n, round: true, ids: ts.map(x => x.id) })).join('')}</div>
         <h2><button data-go="albums" style="font-weight:700">Альбомы</button></h2><div class="grid">${albums.map(([k, ts]) => this.card({ title: ts[0].album, sub: ts[0].artist, t: ts.find(x => x.cover) || ts[0], go: 'album', arg: k, ids: ts.map(x => x.id) })).join('')}</div>
-        <div class="drop" id="dropZone" style="margin-top:32px"><p class="muted">Перетащите сюда ещё треки или папку · <button class="pill" onclick="$('#fileIn').click()">Загрузить треки</button></p></div>
+        <div class="drop notv" id="dropZone" style="margin-top:32px"><p class="muted">Перетащите сюда ещё треки или папку · <button class="pill" onclick="$('#fileIn').click()">Загрузить треки</button></p></div>
       </div>`;
     this.bindCards(m); this.bindDropZone();
   },
@@ -1585,18 +1600,19 @@ const UI = {
       <div class="line" style="display:block"><b>Хранилище</b><p class="muted sm">Треки: ${Library.tracks.size} · ${fmtBytes(lib)}${est ? ` · занято ${fmtBytes(est.usage)} из ${fmtBytes(est.quota)}` : ''}</p>
         ${est ? `<div class="bar"><i style="width:${Math.min(100, est.usage / est.quota * 100).toFixed(2)}%"></i></div>` : ''}</div>
       <div class="line" style="display:block"><b>Резервная копия всей медиатеки</b><p class="muted sm">Один .zip-файл: треки, обложки, плейлисты, любимые, оценки, тексты и история прослушиваний. Восстановить можно на любом устройстве — уже имеющиеся треки не дублируются.${NATIVE ? ' Сохранить копию можно в MyTunes на компьютере или перенести всё по Wi‑Fi.' : ''}</p>
-        <div class="chips">${NATIVE ? '' : '<button class="pill" id="bkSave">Сохранить копию</button>'}<button class="pill" id="bkLoad">Восстановить из копии</button></div></div>
-      ${App.api ? `<div class="line" style="display:block"><b>Синхронизация с телефоном</b><p class="muted sm">Пока включено, телефон с MyTunes сам синхронизирует с этим компьютером треки, плейлисты, любимые, оценки и историю — в обе стороны. Включённая синхронизация запоминается и запускается вместе с MyTunes.</p><div id="shareBox"></div></div>` : ''}
-      <div class="line" style="display:block"><b>Перенос по Wi‑Fi${App.api ? ' — подключиться к другому компьютеру' : ''}</b><p class="muted sm">На компьютере с MyTunes: Настройки → «Синхронизация с телефоном» → «Включить синхронизацию». ${NATIVE ? 'Отсканируйте QR-код с экрана компьютера один раз — дальше синхронизация пойдёт сама. Или введите адрес и код вручную.' : 'Введите показанные там адрес и код.'}</p>
+        <div class="chips">${NATIVE ? '' : '<button class="pill" id="bkSave">Сохранить копию</button>'}<button class="pill notv" id="bkLoad">Восстановить из копии</button></div></div>
+      ${App.api ? `<div class="line" style="display:block"><b>Синхронизация с телефоном и ТВ</b><p class="muted sm">Пока включено, телефон или телевизор с MyTunes сам синхронизирует с этим компьютером треки, плейлисты, любимые, оценки и историю — в обе стороны. На телевизоре: Настройки → «Найти компьютер в сети», затем введите код с этого экрана. Включённая синхронизация запоминается и запускается вместе с MyTunes.</p><div id="shareBox"></div></div>` : ''}
+      <div class="line" style="display:block"><b>Перенос по Wi‑Fi${App.api ? ' — подключиться к другому компьютеру' : ''}</b><p class="muted sm">На компьютере с MyTunes: Настройки → «Синхронизация с телефоном и ТВ» → «Включить синхронизацию».${TV ? ' Затем нажмите «Найти компьютер в сети» и введите код с экрана компьютера.' : ''} ${NATIVE ? 'Отсканируйте QR-код с экрана компьютера один раз — дальше синхронизация пойдёт сама. Или введите адрес и код вручную.' : 'Введите показанные там адрес и код.'}</p>
         <div id="pairWrap">${Transfer.pairHTML()}</div>
-        ${NATIVE ? `<button class="btn" id="tfScan" style="margin:4px 0 12px;display:inline-flex;gap:8px;align-items:center">${I('qr')}Сканировать QR-код</button>` : ''}
+        <div class="chips" style="margin:4px 0 8px"><button class="btn" id="tfFind">Найти компьютер в сети</button></div><div id="findBox"></div>
+        ${NATIVE ? `<button class="btn notv" id="tfScan" style="margin:4px 0 12px;display:inline-flex;gap:8px;align-items:center">${I('qr')}Сканировать QR-код</button>` : ''}
         <div class="chips" style="align-items:center"><input class="inp" id="tfHost" placeholder="192.168.1.5:47800" value="${esc(Transfer.peer)}" style="width:200px" inputmode="url" autocomplete="off" aria-label="Адрес компьютера"><input class="inp" id="tfCode" placeholder="Код" style="width:110px" value="${esc(Transfer.code)}" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Код"></div>
         <div class="chips" style="margin-top:8px"><button class="pill on" id="tfSync" title="Скачать недостающее оттуда и отправить туда своё">Синхронизировать</button><button class="pill" id="tfPull">Только скачать оттуда</button><button class="pill" id="tfPush">Только отправить туда</button></div>
         <div id="tfProg" class="muted sm" style="margin-top:8px" aria-live="polite"></div><div class="tfbar" id="tfBar" hidden><i></i></div></div>
       ${NATIVE ? `<div class="line"><div><b>MyTunes ${esc(Native.version)}</b><div class="muted sm">Новые версии проверяются при запуске</div></div><button class="pill" id="updN">Проверить обновления</button></div>` : ''}
       ${NATIVE ? '' : `<div class="line"><div><b>Медиатека в JSON</b><div class="muted sm">Только метаданные и плейлисты (без аудиофайлов)</div></div><div class="chips"><button class="pill" id="exp">Экспорт</button><button class="pill" id="imp">Импорт</button></div></div>`}
       ${DEMO ? '<div class="line"><div><b>Демо-версия</b><div class="muted sm">Треки, исполнители и обложки выдуманы и созданы приложением. Ваша настоящая медиатека здесь не видна и не меняется.</div></div><button class="pill" id="demoReset">Пересоздать демо</button></div>' : ''}
-      <div class="line" style="display:block"><b>Горячие клавиши</b><p class="muted sm">Пробел — пауза · ←/→ — ±5 сек · Ctrl+←/→ — трек · ↑/↓ — громкость · M — mute · S — shuffle · R — repeat · L — текст песни · 1–5 — оценка, 0 — снять</p></div>
+      <div class="line notv" style="display:block"><b>Горячие клавиши</b><p class="muted sm">Пробел — пауза · ←/→ — ±5 сек · Ctrl+←/→ — трек · ↑/↓ — громкость · M — mute · S — shuffle · R — repeat · L — текст песни · 1–5 — оценка, 0 — снять</p></div>
       <div class="line"><b>Очистить медиатеку</b><button class="pill" id="wipe" style="background:#c0392b;color:#fff">Удалить всё</button></div>
     </div></div>`;
     $$('[data-theme-set]').forEach(b => b.onclick = () => { applyTheme(b.dataset.themeSet, null); this.render(); });
@@ -1609,7 +1625,7 @@ const UI = {
     $('#bkLoad').onclick = () => { const i = $('#bkIn'); i.onchange = () => { const f = i.files[0]; i.value = ''; if (f) Library.addFiles([f]); }; i.click(); };
     $('#tfPull').onclick = () => Transfer.run('pull'); $('#tfPush').onclick = () => Transfer.run('push'); $('#tfSync').onclick = () => Transfer.run('sync');
     $('#demoReset') && ($('#demoReset').onclick = () => Demo.reset());
-    $('#tfScan') && ($('#tfScan').onclick = () => Transfer.scan()); Transfer.bindPair();
+    $('#tfScan') && ($('#tfScan').onclick = () => Transfer.scan()); $('#tfFind').onclick = () => Transfer.discover(); Transfer.bindPair();
     $('#updN') && ($('#updN').onclick = () => Native.checkUpdate(true));
     Transfer.renderShare(); if (Transfer.busy) Transfer.paint();
     $('#wipe').onclick = async () => { if (!confirm('Удалить все треки и плейлисты? Это нельзя отменить.')) return;
@@ -1814,7 +1830,7 @@ const UI = {
     $$('[data-qrm]', box).forEach(b => b.onclick = e => { e.stopPropagation(); const k = +b.dataset.qrm; if (k === Queue.i) return toast('Нельзя убрать текущий трек');
       Queue.list.splice(k, 1); if (k < Queue.i) Queue.i--; if (!Queue.shuffle) Queue.orig = [...Queue.list]; Queue.save(); this.renderQueue(); });
   },
-  toggleFull(on) { const f = $('#full'); on = on ?? !f.classList.contains('open'); f.classList.toggle('open', on); if (on) { $('#fClose').focus(); if (this.lyrMode) this.renderLyrics(true); } },
+  toggleFull(on) { const f = $('#full'); on = on ?? !f.classList.contains('open'); f.classList.toggle('open', on); if (on) { (TV && $('#full [data-a=toggle]') || $('#fClose')).focus(); if (this.lyrMode) this.renderLyrics(true); } }, // на ТВ фокус сразу на паузе
 
   /* ---------- Drag & drop файлов и папок ---------- */
   bindDropZone() { /* зона подсвечивается глобальным обработчиком */ },
@@ -2234,6 +2250,44 @@ const Transfer = {
   link(s) { return `mytunes://sync?h=${s.ips.map(ip => ip + ':' + s.port).join(',')}&c=${s.code}${s.token ? '&t=' + s.token : ''}`; },
   parse(text) { const m = /^mytunes:\/\/sync\?(.+)$/i.exec(String(text).trim()); if (!m) return null;
     const q = new URLSearchParams(m[1]), h = q.get('h'), c = q.get('c'), t = q.get('t'); return h && /^\d{6}$/.test(c || '') ? { h, c, t: /^[\w-]{16,64}$/.test(t || '') ? t : '' } : null; },
+/* Поиск MyTunes в домашней сети: опрашиваем адреса подсети на порту 47800 (без кода — /mt/hello).
+     Подсеть берём из адреса устройства (Android), прошлых подключений и типичных домашних сетей. */
+  async discover() {
+    const box = $('#findBox'); if (!box || this._disc) return; this._disc = true;
+    const say = t => { box.innerHTML = `<p class="muted sm" aria-live="polite">${t}</p>`; };
+    let pre = []; try { const ip = (await Native.device())?.ip; if (ip) pre.push(ip.split('.').slice(0, 3).join('.')); } catch {}
+    for (const h of [...(this.pair()?.hosts || []), ...this.peer.split(',')]) { const m = /^(\d+\.\d+\.\d+)\.\d+/.exec(h || ''); if (m) pre.push(m[1]); }
+    pre = [...new Set([...pre, '192.168.1', '192.168.0', '192.168.31', '192.168.100', '192.168.2', '192.168.88', '192.168.8', '10.0.0', '10.0.1', '10.0.2'])];
+    const found = new Map();
+    for (const p of pre) {
+      say(`Ищем MyTunes в сети ${p}.x…`); let k = 0;
+      await Promise.all(Array.from({ length: 48 }, async () => { while (k < 254) { const ip = `${p}.${++k}`, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 1500);
+        try { const r = await fetch(`http://${ip}:47800/mt/hello`, { signal: ctl.signal }); const j = r.ok ? await r.json() : null; if (j?.app === 'MyTunes') found.set(ip, { host: ip + ':47800', name: j.name || ip }); } catch {} finally { clearTimeout(tm); } } }));
+      if (found.size) break;
+    }
+    this._disc = false;
+    if (!found.size) return say('Компьютер не найден. Проверьте, что MyTunes на компьютере открыт, в нём включена «Синхронизация с телефоном и ТВ», а оба устройства в одной Wi‑Fi сети. Можно ввести адрес и код вручную ниже.');
+    box.innerHTML = `<p class="muted sm">Найдено — выберите компьютер:</p><div class="findlist">${[...found.values()].map(f => `<button class="btn ghost" data-find="${esc(f.host)}" data-name="${esc(f.name)}">${esc(f.name)} · ${esc(f.host.replace(/:47800$/, ''))}</button>`).join('')}</div><div id="findCode"></div>`;
+    $$('[data-find]', box).forEach(b => b.onclick = () => this.askCode(b.dataset.find, b.dataset.name));
+    if (found.size === 1) this.askCode([...found.values()][0].host, [...found.values()][0].name);
+  },
+  askCode(host, name) {
+    const box = $('#findCode'); if (!box) return;
+    box.innerHTML = `<p class="sm" style="margin:12px 0 6px">Введите 6-значный код с экрана компьютера «${esc(name)}» (Настройки → «Синхронизация с телефоном и ТВ»):</p>
+      <div class="chips" style="align-items:center"><input class="inp" id="findPin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Код" style="width:140px;font-size:1.3rem;letter-spacing:.15em" aria-label="Код с компьютера"><button class="btn" id="findGo">Подключить</button></div>`;
+    const go = () => { const c = $('#findPin').value.trim(); if (!/^\d{6}$/.test(c)) return toast('Код — 6 цифр', 1); this.pairCode(host, c); };
+    $('#findGo').onclick = go; $('#findPin').onkeydown = e => { if (e.key === 'Enter') go(); }; $('#findPin').focus();
+  },
+  /* привязка по коду: компьютер отдаёт постоянный ключ, дальше синхронизация идёт сама */
+  async pairCode(host, code) {
+    this.host = host; this.code = code;
+    try {
+      const j = await (await this.req('pair', {}, 8000)).json(); if (!j.token) throw new Error('old');
+      this.savePair({ h: host, t: j.token, c: code }); const p = this.pair(); p.name = j.name || ''; LS.set('pair', p);
+      const fb = $('#findBox'); if (fb) fb.innerHTML = ''; this.renderPair(); toast(`Подключено к «${j.name || host}» — синхронизируем`);
+      await this.run('sync', { hosts: [host], code: j.token });
+    } catch (e) { toast(e.message === 'code' ? 'Неверный код — посмотрите его на компьютере' : e.message === 'old' || /404/.test(e.message) ? 'Обновите MyTunes на компьютере до последней версии' : 'Компьютер не отвечает', 1); }
+  },
   /* Привязанный компьютер: адреса, постоянный ключ (из QR), имя, время последней синхронизации */
   pair() { return LS.get('pair', null); },
   savePair(p) { const old = this.pair(); LS.set('pair', { hosts: p.h.split(','), code: p.t || p.c, name: old?.name || '', auto: true, last: 0 }); },
@@ -2344,6 +2398,7 @@ const Transfer = {
     const J = o => ({ status: 200, type: 'application/json; charset=utf-8', data: new TextEncoder().encode(JSON.stringify(o)).buffer });
     const B = async b => b ? { status: 200, type: b.type || 'application/octet-stream', data: await b.arrayBuffer() } : { status: 404 };
     if (q.method === 'GET') {
+      if (p[0] === 'pair') return J({ token: this.share?.token || this.token(), name: q.name }); // привязка по 6-значному коду (телевизор)
       if (p[0] === 'info') return J({ app: 'MyTunes', version: App.version, name: q.name, tracks: Library.tracks.size, bytes: Library.list().reduce((a, t) => a + (t.size || 0), 0) });
       if (p[0] === 'manifest') return J(this.manifest());
       if (p[0] === 'audio') { const r = await B(await Storage.getFile(p[1])); if (r.data) this.stat('sent'); return r; }
@@ -2389,12 +2444,73 @@ const Transfer = {
    Native — версия для Android (Capacitor): уведомление с кнопками и экран блокировки
    (фоновое воспроизведение через MediaSession-сервис), кнопка «Назад», проверка обновлений
    ===================================================================== */
+/* =====================================================================
+   TVNav — управление пультом (Google TV): стрелки переводят фокус на ближайший элемент
+   в нужную сторону, OK нажимает, ползунки двигаются стрелками влево/вправо.
+   ===================================================================== */
+const TVNav = {
+  SEL: 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"]),[role="button"]',
+  scope() { const m = $$('.modal').pop() || ($('#menu')?.style.display === 'block' ? $('#menu') : null) || $('#full.open') || $('#qp.open'); return m || document.body; },
+  items() {
+    const sc = this.scope();
+    return $$(this.SEL, sc).filter(e => { if (e.disabled || e.closest('[hidden]')) return false;
+      if (sc === document.body && e.closest('#full,#qp,#menu')) return false;
+      const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false;
+      const st = getComputedStyle(e); return st.visibility !== 'hidden' && +st.opacity > 0.05; });
+  },
+  focus(e) { if (!e) return; e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); },
+  move(dir) {
+    const list = this.items(), cur = list.includes(document.activeElement) ? document.activeElement : null;
+    if (!cur) return this.focus(list.find(e => e.closest('#main')) || list[0]);
+    const a = cur.getBoundingClientRect(), cx = (a.left + a.right) / 2, cy = (a.top + a.bottom) / 2, H = dir === 'left' || dir === 'right';
+    let best = null, bs = Infinity;
+    for (const e of list) { if (e === cur || e.contains(cur)) continue;
+      const r = e.getBoundingClientRect(), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2;
+      const along = { right: x - cx, left: cx - x, down: y - cy, up: cy - y }[dir]; if (along <= 1) continue;
+      const ov = H ? Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) : Math.min(a.right, r.right) - Math.max(a.left, r.left);
+      const side = ov > 0 ? 0 : (H ? Math.abs(y - cy) : Math.abs(x - cx)), sc = along + side * 3 + (ov > 0 ? 0 : 60);
+      if (sc < bs) { bs = sc; best = e; } }
+    if (best) this.focus(best);
+    else if (dir === 'up') { const m = $('#main'); if (m) m.scrollTop = 0; } // у верхнего края — показать начало страницы
+  },
+  init() {
+    // Android передаёт сюда стрелки и OK пульта (сам браузер их до страницы не доносит)
+    window.mtKey = k => {
+      const t = document.activeElement || document.body;
+      if (k === 'Enter' && t.matches?.('input:not([type=range]),textarea') && !t.value) { Native.dev?.showKeyboard?.().catch(() => {}); return; } // пустое поле — открыть клавиатуру ТВ
+      t.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    };
+    // медиакнопки пульта и гарнитуры: пока MyTunes на экране, Android отдаёт их странице, а не уведомлению
+    window.addEventListener('keydown', e => {
+      if (!NATIVE) return;
+      const f = { MediaPlayPause: () => Player.toggle(), MediaPlay: () => Player.play(), MediaPause: () => Player.pause(), MediaStop: () => Player.pause(),
+        MediaTrackNext: () => Player.next(), MediaTrackPrevious: () => Player.prev(), MediaFastForward: () => Player.seek(Player.el.currentTime + 10), MediaRewind: () => Player.seek(Player.el.currentTime - 10) }[e.key];
+      if (f) { e.preventDefault(); e.stopImmediatePropagation(); f(); }
+    }, true);
+    window.addEventListener('keydown', e => {
+      if (!TV) return;
+      const dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key], t = document.activeElement, tag = t?.tagName;
+      if (dir) {
+        if (tag === 'INPUT' && t.type === 'range' && !['up', 'down'].includes(dir)) { // ползунок: шаг 5%
+          e.preventDefault(); e.stopImmediatePropagation(); const st = (+t.max - +t.min) / 20 || 1;
+          t.value = Math.min(+t.max, Math.max(+t.min, +t.value + (dir === 'right' ? st : -st)));
+          t.dispatchEvent(new Event('input', { bubbles: true })); t.dispatchEvent(new Event('change', { bubbles: true })); return; }
+        if (((tag === 'INPUT' && t.type !== 'range') || tag === 'TEXTAREA') && !['up', 'down'].includes(dir)) { e.stopImmediatePropagation(); return; } // курсор в поле ввода
+        e.preventDefault(); e.stopImmediatePropagation(); this.move(dir); return;
+      }
+      // OK — нажатие на выбранный элемент (у строк треков и карточек своя реакция на Enter, у полей ввода — своя)
+      if (e.key === 'Enter' && t && t !== document.body && !['INPUT', 'SELECT', 'TEXTAREA'].includes(tag) && !t.matches('[data-row],.card')) { e.preventDefault(); e.stopImmediatePropagation(); t.click(); }
+    }, true);
+  },
+};
+
 const Native = {
   on: NATIVE, ms: null, app: null, version: '', artFor: null, artURL: null,
   init() {
     if (!this.on) return;
     const C = window.Capacitor, P = n => C.registerPlugin ? C.registerPlugin(n) : C.Plugins[n];
-    this.ms = P('MediaSession'); this.app = P('App'); document.documentElement.classList.add('native');
+    this.ms = P('MediaSession'); this.app = P('App'); this.dev = P('MtDevice'); document.documentElement.classList.add('native');
+    this.device().then(d => { if (d?.tv) UI.setTV(true); }).catch(() => {});
     const h = { play: () => Player.play(), pause: () => Player.pause(), stop: () => Player.pause(), previoustrack: () => Player.prev(), nexttrack: () => Player.next(),
       seekbackward: () => Player.seek(Player.el.currentTime - 10), seekforward: () => Player.seek(Player.el.currentTime + 10), seekto: d => d.seekTime != null && Player.seek(d.seekTime) };
     for (const [action, f] of Object.entries(h)) try { this.ms.setActionHandler({ action }, f); } catch (e) { console.warn(e); }
@@ -2405,6 +2521,8 @@ const Native = {
     navigator.storage?.persist?.().catch(() => {});
     this.app.getInfo().then(i => { this.version = i.version; setTimeout(() => this.checkUpdate(), 5000); }).catch(() => {});
   },
+  /* сведения об устройстве из приложения: телевизор ли это и его адрес в Wi‑Fi сети */
+  device() { if (!this.dev) return Promise.resolve(null); return this._d || (this._d = this.dev.info().catch(() => null)); },
   back() {
     if ($('.modal')) return $('.modal [data-x]').click();
     if ($('#menu').style.display === 'block') return UI.closeMenu();
@@ -2495,7 +2613,7 @@ function applyTheme(theme, accent) {
 let INTRO_T0 = 0; requestAnimationFrame(() => INTRO_T0 = performance.now()); // первый кадр с заставкой
 (async function boot() {
   try { Native.init(); } catch (e) { console.error(e); }
-  applyTheme(); Stats.init(); UI.init(); Player.init(); UI.render(); UI.syncVolume();
+  applyTheme(); Stats.init(); UI.init(); TVNav.init(); if (TV) document.documentElement.classList.add('tv'); Player.init(); UI.render(); UI.syncVolume();
   try { await Storage.open(); await Library.load(); }
   catch (e) { toast('IndexedDB недоступна — треки не будут сохраняться', 1); console.error(e); }
   UI.loading = false;

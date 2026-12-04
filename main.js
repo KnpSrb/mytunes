@@ -107,6 +107,8 @@ function startShare(opt = {}) {
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
     const u = new URL(req.url, 'http://local');
     if (!u.pathname.startsWith('/mt/')) { res.writeHead(404); return res.end(); }
+    // поиск в сети (телевизор): отвечаем, что здесь MyTunes, — без кода и без данных медиатеки
+    if (u.pathname === '/mt/hello') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ app: 'MyTunes', name: os.hostname(), version: app.getVersion() })); }
     const key = u.searchParams.get('code');
     if (!share || !(key === share.code || (share.token && key === share.token))) {
       if (share && ++share.fails >= 10) { stopShare(); send({ state: 'share-locked' }); }
