@@ -1432,7 +1432,9 @@ const UI = {
       <b>${esc(o.title)}</b><span class="muted">${esc(o.sub)}</span></div>`;
   },
   bindCards(root) {
-    $$('[data-playids]', root).forEach(b => b.onclick = e => { e.stopPropagation(); const ids = JSON.parse(b.dataset.playids); if (ids.length) { Queue.set(ids); Player.load(true); if (TV) this.toggleFull(true); } });
+    $$('[data-playids]', root).forEach(b => b.onclick = e => { e.stopPropagation(); const ids = JSON.parse(b.dataset.playids); if (!ids.length) return;
+      if (this.isPlayingSet(ids)) return Player.toggle(); Queue.set(ids); Player.load(true); if (TV) this.toggleFull(true); });
+    this.syncPlayIcons(root);
     $$('.card', root).forEach(c => c.onkeydown = e => { if (e.key === 'Enter' && e.target === c) c.click(); });
   },
   home(all) {
@@ -1505,7 +1507,7 @@ const UI = {
       : (o.pl ? `<div class="empty">${I('note')}<h3>Плейлист пуст</h3><p>Добавляйте треки через меню «···» или правый клик по треку.</p><button class="btn" data-go="library">Открыть медиатеку</button></div>` : this.emptyUpload())}
       </div>`;
     const playFrom = (k, shuffle) => { if (!ts.length) return; if (shuffle && !Queue.shuffle) Queue.toggleShuffle(); Queue.set(ts.map(t => t.id), k); Player.load(true); if (TV) this.toggleFull(true); };
-    $('#pgPlay').onclick = () => { if (Player.track && ts.some(t => t.id === Player.track.id) && Queue.list.join() === ts.map(t => t.id).join()) Player.toggle(); else playFrom(0); };
+    $('#pgPlay').onclick = () => { if (this.isPlayingSet(ts.map(t => t.id))) Player.toggle(); else playFrom(Queue.shuffle ? Math.random() * ts.length | 0 : 0); }; // играет этот список — пауза/продолжить
     $('#pgShuf').onclick = () => { if (!ts.length) return; if (!Queue.shuffle) Queue.toggleShuffle();
       const ids = ts.map(t => t.id), first = Queue.smart && ids.length > 2 ? Queue.smartOrder(ids)[0] : ids[Math.random() * ids.length | 0];
       Queue.set(ids, ids.indexOf(first)); Player.load(true); };
@@ -1540,8 +1542,11 @@ const UI = {
     $$('[data-row]', m).forEach(r => {
       const k = ts.findIndex(t => t.id === r.dataset.row);
       r.addEventListener('dblclick', () => playFrom(k));
-      r.addEventListener('click', e => { if (e.target.closest('[data-rowplay]') || (window.innerWidth <= 768 && !e.target.closest('.more'))) playFrom(k); else if (e.target.closest('.card') && !e.target.closest('.more')) playFrom(k); });
-      r.addEventListener('keydown', e => { if (e.key === 'Enter') playFrom(k); if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); this.trackMenu(r, Library.get(r.dataset.row), o.pl); } });
+      const id = r.dataset.row, go = () => playFrom(k);
+      r.addEventListener('click', e => { if (e.target.closest('.more')) return;
+        if (e.target.closest('[data-rowplay]') || e.target.closest('.card')) this.trackTap(id, 'btn', go);
+        else if (window.innerWidth <= 768) this.trackTap(id, 'tap', go); });
+      r.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === r) this.trackTap(id, 'enter', go); if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); this.trackMenu(r, Library.get(r.dataset.row), o.pl); } });
       r.addEventListener('contextmenu', e => { e.preventDefault(); this.trackMenu(e, Library.get(r.dataset.row), o.pl); });
       const mb = $('.more', r); mb && (mb.onclick = e => { e.stopPropagation(); this.trackMenu(e, Library.get(r.dataset.row), o.pl); });
     });
@@ -1570,7 +1575,26 @@ const UI = {
         <span class="sm">${fmt(t.duration)}</span>
         <span class="mc">${re ? `<span class="grip" title="Перетащите, чтобы изменить порядок" aria-hidden="true">${I('grip')}</span>` : ''}<button class="ib more" aria-label="Ещё действия: ${esc(t.title)}">${I('more')}</button></span></div>`).join('')}</div>`;
   },
-  markPlaying() { const id = Player.track?.id; $$('[data-row]').forEach(r => r.classList.toggle('playing', r.dataset.row === id)); },
+  markPlaying() { const id = Player.track?.id, on = !Player.el.paused;
+    $$('[data-row]').forEach(r => { const cur = r.dataset.row === id; r.classList.toggle('playing', cur);
+      const b = $('[data-rowplay]', r); if (b) { const p = cur && on; b.innerHTML = I(p ? 'pause' : 'play'); b.setAttribute('aria-label', (p ? 'Пауза: ' : 'Воспроизвести: ') + (r.getAttribute('aria-label') || $('.ti b', r)?.textContent || '')); } }); },
+  /* играет ли сейчас этот набор треков (порядок не важен — при перемешивании очередь идёт иначе) */
+  syncPlayIcons(root = document) { const on = !Player.el.paused;
+    $$('[data-playids]', root).forEach(b => { let ids = []; try { ids = JSON.parse(b.dataset.playids); } catch {} b.innerHTML = I(on && this.isPlayingSet(ids) ? 'pause' : 'play'); }); },
+  isPlayingSet(ids) {
+    if (!Player.track || !ids.length || !ids.includes(Player.track.id)) return false;
+    const q = new Set(Queue.list), m = new Set(ids); return q.size === m.size && [...m].every(i => q.has(i));
+  },
+  /* нажатие на трек: уже играющий — пауза/продолжить (кнопка ▶/⏸, OK), иначе — запуск с него.
+     how: 'btn' — кнопка у трека или плитка; 'enter' — OK/Enter; 'tap' — касание строки на телефоне */
+  trackTap(id, how, start) {
+    if (Player.track?.id === id) {
+      if (how === 'tap') return Player.el.paused ? Player.play() : this.toggleFull(true);
+      if (how === 'enter' && TV) return this.toggleFull(true);
+      return Player.toggle();
+    }
+    start();
+  },
   searchView() {
     this.setHeader('#1e2a3a'); const m = $('#main');
     if (!$('#sq', m)) {
@@ -1593,8 +1617,9 @@ const UI = {
     fillIcons(box); this.bindCards(box);
     const ts = r.tracks.slice(0, 20);
     $$('[data-row]', box).forEach(row => { const k = ts.findIndex(t => t.id === row.dataset.row); const play = () => { Queue.set(ts.map(t => t.id), k); Player.load(true); if (TV) this.toggleFull(true); };
-      row.ondblclick = play; row.onclick = e => { if (e.target.closest('[data-rowplay]') || (window.innerWidth <= 768 && !e.target.closest('.more'))) play(); };
-      row.onkeydown = e => e.key === 'Enter' && play();
+      const id = row.dataset.row;
+      row.ondblclick = play; row.onclick = e => { if (e.target.closest('.more')) return; if (e.target.closest('[data-rowplay]')) this.trackTap(id, 'btn', play); else if (window.innerWidth <= 768) this.trackTap(id, 'tap', play); };
+      row.onkeydown = e => e.key === 'Enter' && e.target === row && this.trackTap(id, 'enter', play);
       row.oncontextmenu = e => { e.preventDefault(); this.trackMenu(e, Library.get(row.dataset.row)); };
       $('.more', row).onclick = e => { e.stopPropagation(); this.trackMenu(e, Library.get(row.dataset.row)); }; });
     this.bindStars(box); this.markPlaying();
@@ -1609,6 +1634,7 @@ const UI = {
   barChart(vals, labels) { const mx = Math.max(...vals, 1);
     return `<div class="bars">${vals.map((v, k) => `<div title="${nf(v / 60)} мин"><i style="height:${(v / mx * 100).toFixed(1)}%"></i><span>${labels[k]}</span></div>`).join('')}</div>`; },
   bindTop(root) { if (!root) return; $$('[data-playtop]', root).forEach(b => b.onclick = () => { const id = b.dataset.playtop; if (!Library.get(id)) return toast('Этого трека больше нет в медиатеке', 1);
+    if (Player.track?.id === id) return Player.toggle(); // уже играет — пауза/продолжить
     const ids = [...$$('[data-playtop]', root)].map(x => x.dataset.playtop).filter(i => Library.get(i)); Queue.set(ids, ids.indexOf(id)); Player.load(true); }); },
   statsView() {
     this.setHeader('#3a2a5a'); this.list = [];
@@ -1952,7 +1978,8 @@ const UI = {
     $$('[data-a=shuffle]').forEach(b => { b.classList.toggle('on', Queue.shuffle); b.setAttribute('aria-pressed', Queue.shuffle); });
     $$('[data-a=repeat]').forEach(b => { b.classList.toggle('on', Queue.repeat !== 'off'); b.classList.toggle('rep1', Queue.repeat === 'one');
       b.setAttribute('aria-label', { off: 'Повтор: выкл', all: 'Повтор: весь список', one: 'Повтор: один трек' }[Queue.repeat]); });
-    const pb = $('#pgPlay'); if (pb && Player.track && this.list.some(t => t.id === Player.track.id)) pb.innerHTML = I(playing ? 'pause' : 'play');
+    const pb = $('#pgPlay'); if (pb) { const p = playing && this.isPlayingSet(this.list.map(t => t.id)); pb.innerHTML = I(p ? 'pause' : 'play'); pb.setAttribute('aria-label', p ? 'Пауза' : 'Воспроизвести'); }
+    this.syncPlayIcons(); this.markPlaying();
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
     Native.state(playing);
   },
