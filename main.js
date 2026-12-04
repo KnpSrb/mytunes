@@ -1,6 +1,6 @@
 // MyTunes — оболочка Electron для Windows.
 // Загружает тот же index.html; данные (IndexedDB, localStorage) хранятся в %APPDATA%\MyTunes.
-const { app, BrowserWindow, Menu, shell, ipcMain, net } = require('electron');
+const { app, BrowserWindow, Menu, Tray, shell, ipcMain, net, powerSaveBlocker } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -42,7 +42,7 @@ function queueFiles(paths) {
   pending.push(...paths);
   if (!rendererReady) return;
   clearTimeout(flushTimer);
-  flushTimer = setTimeout(() => { const p = pending; pending = []; win.webContents.send('open-files', readFiles(p)); }, 400);
+  flushTimer = setTimeout(() => { if (!win || win.isDestroyed()) return; const p = pending; pending = []; win.webContents.send('open-files', readFiles(p)); }, 400);
 }
 
 /* ---------- Обновления ---------- */
@@ -116,6 +116,7 @@ function startShare(opt = {}) {
     }
     const chunks = []; let size = 0;
     for await (const c of req) { size += c.length; if (size > 2e9) { res.writeHead(413); return res.end(); } chunks.push(c); }
+    if (!win || win.isDestroyed() || !rendererReady) { res.writeHead(503); return res.end('busy'); } // окно перезапускается — клиент повторит
     const rid = ++ridSeq;
     const r = await new Promise(resolve => {
       waiting.set(rid, resolve);
@@ -133,19 +134,55 @@ function startShare(opt = {}) {
   });
 }
 
+/* ---------- Фоновый режим (домашний сервер на мини-ПК) ----------
+   Запуск вместе с Windows без окна, значок в трее, закрытие окна сворачивает в трей.
+   Синхронизация (если включена) работает всё время — телефон, ТВ и другие компьютеры
+   синхронизируются через этот компьютер. Настройка хранится в userData/background.json. */
+const BG_FILE = () => path.join(app.getPath('userData'), 'background.json');
+const exePath = () => process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+let bgOn = false, tray = null, quitting = false, psb = null;
+try { bgOn = !!JSON.parse(fs.readFileSync(BG_FILE(), 'utf8')).on; } catch {}
+const startHidden = process.argv.includes('--background');
+
+async function applyBackground() {
+  if (app.isPackaged && !DEMO) app.setLoginItemSettings({ openAtLogin: bgOn, path: exePath(), args: ['--background'] });
+  if (bgOn && psb === null) psb = powerSaveBlocker.start('prevent-app-suspension');
+  if (!bgOn && psb !== null) { powerSaveBlocker.stop(psb); psb = null; }
+  if (bgOn && !tray) {
+    let icon; try { icon = await app.getFileIcon(exePath(), { size: 'small' }); } catch {}
+    tray = new Tray(icon || require('electron').nativeImage.createEmpty());
+    tray.setToolTip('MyTunes — работает в фоне');
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: 'Открыть MyTunes', click: showWindow },
+      { type: 'separator' },
+      { label: 'Выход', click: () => { quitting = true; app.quit(); } },
+    ]));
+    tray.on('click', showWindow);
+  }
+  if (!bgOn && tray) { tray.destroy(); tray = null; }
+}
+function showWindow() { if (!win || win.isDestroyed()) return createWindow(true); if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+
 /* ---------- Окно ---------- */
-function createWindow() {
+function createWindow(visible = !(startHidden && bgOn)) {
+  rendererReady = false;
   win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 360, minHeight: 500,
     backgroundColor: '#121212',
     title: 'MyTunes',
     autoHideMenuBar: true,
     show: false,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, 'preload.js') },
+    // backgroundThrottling: false — в свёрнутом/скрытом окне сервер синхронизации отвечает без задержек
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, preload: path.join(__dirname, 'preload.js') },
   });
   Menu.setApplicationMenu(null);
   win.loadFile(path.join(__dirname, 'index.html'), DEMO ? { query: { demo: '1' } } : {});
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => { if (visible) win.show(); }); // запуск с Windows — сразу в трей
+  // в фоновом режиме крестик прячет окно в трей, а не закрывает MyTunes
+  win.on('close', e => { if (bgOn && !quitting) { e.preventDefault(); win.hide(); } });
+  // если окно всё же закрылось (например, из самой страницы) — в фоновом режиме создаём его заново скрытым:
+  // в нём работает сервер синхронизации
+  win.on('closed', () => { win = null; if (bgOn && !quitting) setTimeout(() => createWindow(false), 500); });
 
   // Внешние ссылки открываем в браузере, а не внутри приложения
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
@@ -164,7 +201,7 @@ function createWindow() {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', (_e, argv) => {
-    if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+    if (!argv.includes('--background')) showWindow();
     queueFiles(argFiles(argv.slice(1)));
   });
   pending = argFiles(process.argv.slice(1));
@@ -180,12 +217,15 @@ else {
   ipcMain.handle('share-stop', () => stopShare());
   ipcMain.on('share-res', (_e, rid, r) => { const f = waiting.get(rid); if (f) { waiting.delete(rid); f(r); } });
   ipcMain.handle('open-url', (_e, url) => { if (/^https:\/\/github\.com\//.test(url)) shell.openExternal(url); });
+  ipcMain.handle('bg-get', () => ({ on: bgOn, startup: app.isPackaged && !DEMO }));
+  ipcMain.handle('bg-set', async (_e, on) => { bgOn = !!on; try { fs.writeFileSync(BG_FILE(), JSON.stringify({ on: bgOn })); } catch (e) { console.error(e); } await applyBackground(); return bgOn; });
 
+  app.on('before-quit', () => { quitting = true; });
   app.whenReady().then(() => {
-    createWindow(); setupUpdater();
+    createWindow(); setupUpdater(); applyBackground();
     // первая проверка через 10 с после запуска, затем каждые 6 часов
     setTimeout(checkUpdates, 10e3);
     setInterval(checkUpdates, 6 * 3600e3);
   });
-  app.on('window-all-closed', () => app.quit());
+  app.on('window-all-closed', () => { if (!bgOn) app.quit(); });
 }

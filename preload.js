@@ -15,4 +15,7 @@ contextBridge.exposeInMainWorld('mtApp', {
   shareStop: () => ipcRenderer.invoke('share-stop'),
   onShareReq: cb => ipcRenderer.on('share-req', (_e, q) => cb(q)),
   shareRespond: (rid, res) => ipcRenderer.send('share-res', rid, res),
+  // фоновый режим (домашний сервер): запуск с Windows, трей
+  bgGet: () => ipcRenderer.invoke('bg-get'),
+  bgSet: on => ipcRenderer.invoke('bg-set', on),
 });

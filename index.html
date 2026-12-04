@@ -169,9 +169,24 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 /* Полноэкранный «Сейчас играет» */
 #full{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;overflow:auto;overflow-x:hidden}
 #full.open{display:block}
-#full .bg{position:absolute;inset:0;background:linear-gradient(var(--hdr),var(--bg) 70%);z-index:-1}
-#full .wrap{max-width:1000px;margin:auto;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center;min-height:100%}
-#fcv{width:100%;aspect-ratio:1;border-radius:8px;box-shadow:0 16px 60px #000a}
+/* фон — размытая обложка в её цветах; с текстом — сплошной цвет обложки, как в Spotify */
+#full .bg{position:fixed;inset:0;background:var(--hdr,#333);z-index:-1;overflow:hidden;transition:background .6s}
+#fBg{position:absolute;inset:-80px;background:center/cover no-repeat;filter:blur(70px) saturate(1.5) brightness(.62);transition:opacity .6s}
+#full .bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 0%,#0004 50%,#000b 100%)}
+#full.lyr .bg{background:var(--lyrbg,var(--hdr))}#full.lyr #fBg{opacity:0}#full.lyr .bg::after{background:linear-gradient(180deg,#0000 75%,#0005)}
+#full .wrap{max-width:1200px;margin:auto;padding:24px 40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;min-height:calc(100% - 80px)}
+#fcv{width:100%;aspect-ratio:1;border-radius:12px;box-shadow:0 28px 90px #000c}
+#full #fTi{font-size:clamp(1.9rem,3.6vw,3.2rem);font-weight:900;letter-spacing:-.025em;line-height:1.05;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#full #fAr{font-size:1.05rem;color:#ffffffc8;margin-top:6px}
+/* режим текста: строки крупно во всю ширину, текущая — белая, впереди — тёмные, пройденные — полупрозрачные */
+#full.lyr .wrap{grid-template-columns:minmax(0,1fr);max-width:1100px;align-content:start;align-items:start;gap:8px}
+#full.lyr #lyr{aspect-ratio:auto;height:calc(100vh - 300px);min-height:240px;background:none;padding:8px 4px 0;border-radius:0}
+#full.lyr #lyr p{font-size:clamp(1.7rem,3.4vw,2.8rem);font-weight:900;line-height:1.22;margin:0 0 20px;letter-spacing:-.015em;color:#000;opacity:.62;transform:none}
+#full.lyr #lyr p.past{color:#fff;opacity:.62}#full.lyr #lyr p.on{color:#fff;opacity:1}#full.lyr #lyr p:hover{opacity:.9}
+#full.lyr #lyr.plain p{color:#fff;opacity:.92;font-size:clamp(1.3rem,2.4vw,1.9rem)}
+#full.lyr #lyr{overflow-x:hidden;-webkit-mask-image:linear-gradient(#0000 0,#000 9%,#000 80%,#0000 100%);mask-image:linear-gradient(#0000 0,#000 9%,#000 80%,#0000 100%)} /* нижние строки плавно растворяются */
+#full.lyr .lyrBar{background:none;backdrop-filter:none;margin:0;padding:6px 0 0!important;position:static;justify-content:flex-start;opacity:.8}
+#full.lyr #viz,#full.lyr details{display:none}#full.lyr #fTi{font-size:1.5rem;-webkit-line-clamp:1}
 #viz{width:100%;height:120px;display:block;margin-top:16px}
 .eq{display:flex;gap:8px;justify-content:space-between;margin-top:12px}
 .eq label{display:flex;flex-direction:column;align-items:center;font-size:.7rem;color:var(--tx2);gap:4px}
@@ -227,7 +242,44 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 .ws h2{font-size:clamp(1.6rem,4vw,2.6rem);margin:0 0 8px;line-height:1.1}.ws .big{font-size:clamp(3rem,12vw,7rem);font-weight:900;line-height:1;letter-spacing:-.03em}
 .ws p{font-size:1.1rem;opacity:.92;margin:8px 0}.ws .trow{color:#fff}.ws .trow .r,.ws .trow .n,.ws .trow .muted{color:#ffffffc0}.ws .trow:hover{background:#ffffff22}
 .ws .acv{width:180px;height:180px;border-radius:50%;box-shadow:0 12px 40px #0007;margin-bottom:16px;background-size:cover;background-position:center}
-.ws.in{animation:wsIn .6s both}@keyframes wsIn{from{opacity:0;transform:translateY(24px)}}
+.ws.in{animation:wsIn .6s both}
+/* Итоги года как истории: полноэкранные карточки 9:16, полоски прогресса, листание касанием и стрелками */
+#wst{position:fixed;inset:0;z-index:80;background:#000;display:grid;place-items:center;font-family:Inter,system-ui,"Segoe UI",Roboto,sans-serif}
+#wst .stage{position:relative;width:min(100vw,calc(100vh * 9 / 16));height:100%;overflow:hidden;color:#fff;background:#111}
+@media (min-width:700px){#wst .stage{height:min(100vh,940px);border-radius:16px}}
+#wst .wbars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px;z-index:5}
+#wst .wbars i{flex:1;height:3px;border-radius:2px;background:#ffffff59;overflow:hidden}#wst .wbars b{display:block;height:100%;width:0;background:#fff}
+#wst .wbars i.done b{width:100%}#wst .wbars i.cur b{animation:wFill var(--d) linear forwards}#wst.paused .wbars i.cur b{animation-play-state:paused}
+@keyframes wFill{to{width:100%}}
+#wst .wx{position:absolute;top:24px;right:14px;z-index:6;width:40px;height:40px;border-radius:50%;background:#0005;color:#fff;font-size:1.4rem}
+#wst .tap{position:absolute;top:0;bottom:0;z-index:4;width:32%}#wst .tap.l{left:0}#wst .tap.r{right:0}
+#wst .wsl{position:absolute;inset:0;padding:72px 28px 36px;display:flex;flex-direction:column;justify-content:center;gap:10px;overflow:hidden}
+#wst .wsl > *{position:relative;z-index:2}
+#wst h1{font-size:clamp(2.6rem,9.5vh,5.6rem);line-height:.92;letter-spacing:-.05em;margin:0;font-weight:900}
+#wst h2{font-size:clamp(1.6rem,5.2vh,3rem);line-height:1;letter-spacing:-.03em;margin:0;font-weight:900}
+#wst .k{font-size:1.05rem;font-weight:700;opacity:.92;letter-spacing:.01em}
+#wst .num{font-size:clamp(3.4rem,13vh,7.5rem);font-weight:900;line-height:.9;letter-spacing:-.05em}
+#wst .a{animation:wUp .7s cubic-bezier(.2,.9,.3,1) both}#wst .a2{animation-delay:.25s}#wst .a3{animation-delay:.5s}#wst .a4{animation-delay:.8s}#wst .a5{animation-delay:1.1s}
+@keyframes wUp{from{opacity:0;transform:translateY(46px)}}
+#wst .blob{position:absolute;border-radius:50%;z-index:1;animation:wFloat 7s ease-in-out infinite alternate}
+@keyframes wFloat{to{transform:translate(28px,-36px) scale(1.12) rotate(20deg)}}
+#wst .sq{position:absolute;z-index:1;animation:wSpin 14s linear infinite}@keyframes wSpin{to{transform:rotate(360deg)}}
+#wst .wcv{width:min(62vw,300px,34vh);aspect-ratio:1;background:center/cover;box-shadow:0 20px 60px #0008;border-radius:10px;animation:wPop .9s cubic-bezier(.2,1.4,.4,1) both}
+#wst .wcv.round{border-radius:50%}@keyframes wPop{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+#wst .wl{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+#wst .wl > div{display:flex;align-items:center;gap:14px;animation:wUp .6s calc(.3s + var(--i) * .15s) both}
+#wst .wl .n{font-size:2.2rem;font-weight:900;width:34px;text-align:right;line-height:1}
+#wst .wl .c{width:56px;height:56px;border-radius:6px;background:center/cover;flex:none}#wst .wl .c.round{border-radius:50%}
+#wst .wl b{display:block;font-size:1.15rem;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#wst .wl span{font-size:.9rem;opacity:.85;font-weight:600}
+#wst .wm{display:flex;align-items:flex-end;gap:5px;height:34vh;margin-top:12px}
+#wst .wm div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+#wst .wm i{width:100%;border-radius:5px 5px 0 0;background:currentColor;animation:wBar .9s calc(var(--i) * .07s) cubic-bezier(.2,.9,.3,1) both;height:var(--h)}
+#wst .wm span{font-size:.7rem;font-weight:800;opacity:.8}@keyframes wBar{from{height:0}}
+#wst .card{background:#1ed760;color:#000;border-radius:18px;padding:22px;display:grid;gap:14px}
+#wst .card .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:.92rem;font-weight:700}#wst .card .cols b{display:block;font-size:.75rem;opacity:.7;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+#wst .card .cols div div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wst .wbtns{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:6}#wst .wbtns button{background:#fff;color:#000;border-radius:999px;padding:10px 18px;font-weight:800}
+@media (prefers-reduced-motion:reduce){#wst *{animation:none!important}}@keyframes wsIn{from{opacity:0;transform:translateY(24px)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* Оценки */
 .stars{display:inline-flex;flex-direction:row-reverse;justify-content:flex-end;gap:1px;line-height:1}
@@ -246,7 +298,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 #lyr .lyrE p{font-size:.9rem;font-weight:400;opacity:1;cursor:default;margin:0;color:var(--tx2)}
 .lyrBar{position:sticky;bottom:-8px;margin-top:auto!important;margin:0 -24px;padding:12px 24px 10px!important;background:#0000009c;backdrop-filter:blur(12px);display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:10px 0 4px;font-size:.8rem;color:var(--tx2)}
 .lyrBar .pill{padding:4px 10px;font-size:.8rem}
-@media (max-width:768px){#lyr{aspect-ratio:auto;height:54vh}}
+@media (max-width:768px){#lyr{aspect-ratio:auto;height:54vh}#full.lyr #lyr{height:calc(100vh - 340px)}#full .wrap{padding:16px 20px;gap:20px}}
 /* Баннер обновления */
 #upd{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:60;background:var(--p2);color:var(--tx);display:flex;gap:12px;align-items:center;padding:8px 8px 8px 16px;border-radius:12px;box-shadow:0 10px 40px #0009;max-width:calc(100% - 32px)}
 #upd .btn{padding:8px 16px}
@@ -315,7 +367,7 @@ html.native #full,html.native #qp{padding-top:env(safe-area-inset-top);padding-b
 </aside>
 
 <section id="full" aria-label="Сейчас играет" role="dialog">
-  <div class="bg"></div>
+  <div class="bg"><div id="fBg"></div></div>
   <div style="display:flex;justify-content:space-between;padding:16px 24px">
     <button class="ib" id="fClose" aria-label="Свернуть"><span data-i="down"></span></button>
     <b style="align-self:center">Сейчас играет</b>
@@ -466,6 +518,13 @@ function coverCSS(t, key) {
 }
 /* Средний цвет обложки для градиентной шапки */
 const colorCache = new Map();
+/* цвет фона для текста песни: цвет обложки, насыщенный и средней яркости (на нём читаются и белые, и тёмные строки) */
+function lyrColor(c) {
+  const m = /(\d+)\D+(\d+)\D+(\d+)/.exec(c || ''); if (!m) return c;
+  let [r, g, b] = m.slice(1).map(x => x / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, sa = 0;
+  if (mx !== mn) { const d = mx - mn; sa = d / (1 - Math.abs(mx + mn - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; }
+  return `hsl(${Math.round(h * 60 + 360) % 360} ${Math.round(Math.max(.42, Math.min(.75, sa)) * 100)}% 36%)`;
+}
 function dominantColor(t) {
   return new Promise(res => {
     const key = t ? t.id : '';
@@ -603,6 +662,15 @@ const Lyrics = {
     if (typeof t.lyrics === 'string') return t.lyrics;
     try { const b = await Storage.getFile(t.id); const tg = b ? await Tags.read(b) : {}; t.lyrics = tg.lyrics || ''; await Storage.put('tracks', t); } catch { t.lyrics = ''; }
     return t.lyrics;
+  },
+  /* найти тексты для списка треков (только тем, у кого текста нет) — по очереди, чтобы не нагружать lrclib.net */
+  async fetchAll(tracks, onStep) {
+    let found = 0, had = 0, k = 0;
+    for (const t of tracks) { onStep?.(++k, tracks.length, found);
+      if (await this.ensure(t)) { had++; continue; }
+      try { const x = await this.online(t); if (x) { t.lyrics = x; await Library.update(t); found++; } } catch {}
+      await new Promise(r => setTimeout(r, 200)); }
+    return { found, had, total: tracks.length };
   },
   async online(t) {
     const known = t.artist && t.artist !== 'Неизвестный исполнитель';
@@ -1415,6 +1483,7 @@ const UI = {
         ${o.smart?.k === 'mix' ? '<button class="pill" id="mixNew">Обновить подборку</button>' : ''}
         ${o.smart && ts.length ? '<button class="pill" id="smSave">Сохранить как плейлист</button>' : ''}
         ${o.saveAs && ts.length ? '<button class="pill" id="asPl">Сохранить как плейлист</button>' : ''}
+        ${(o.saveAs || o.pl) && ts.length ? '<button class="pill" id="lyrAll" title="Синхронизированные тексты из открытой базы lrclib.net">Найти тексты</button>' : ''}
         <span style="flex:1"></span>
         ${o.sortable ? `<label class="sm muted">Сортировка <select class="inp" id="sortSel" style="width:auto;padding:6px 8px" aria-label="Сортировка">
           ${[['added', 'Дата добавления'], ['title', 'Название'], ['artist', 'Исполнитель'], ['rating', 'Оценка'], ['duration', 'Длительность']].map(([v, n]) => `<option value="${v}" ${this.sort === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
@@ -1439,6 +1508,14 @@ const UI = {
       $('#smSave') && ($('#smSave').onclick = async () => { const p = await Library.createPlaylist(`${o.title} · ${new Date().toLocaleDateString('ru-RU')}`, ts.map(t => t.id)); toast(`Создан «${p.name}»`); });
     }
     // плейлист из всех треков исполнителя/альбома; если такой уже есть — дополняется недостающими
+    $('#lyrAll') && ($('#lyrAll').onclick = async () => {
+      const b = $('#lyrAll'); b.disabled = true;
+      const r = await Lyrics.fetchAll(ts, (k, n) => { b.textContent = `Тексты: ${k} из ${n}…`; });
+      b.textContent = 'Найти тексты'; b.disabled = false;
+      toast(r.found ? `Найдено текстов: ${r.found}${r.had ? `, ещё у ${r.had} уже были` : ''}. Откройте «Сейчас играет» → значок микрофона`
+        : r.had === r.total ? 'У всех этих треков тексты уже есть' : 'В базе lrclib.net текстов для этих треков не нашлось', r.found ? 0 : 1);
+      if (Player.track && ts.includes(Player.track) && this.lyrMode) this.renderLyrics(true);
+    });
     $('#asPl') && ($('#asPl').onclick = async () => {
       const ids = ts.map(t => t.id), ex = Library.playlists.find(p => p.name === o.saveAs);
       if (ex) { const add = ids.filter(i => !ex.tracks.includes(i)); ex.tracks.push(...add); await Library.savePl(ex);
@@ -1550,10 +1627,76 @@ const UI = {
     this.bindTop($('#sTop'));
   },
   /* ---------- Итоги года ---------- */
+  /* истории «Итоги года» — по мотивам Spotify Wrapped */
+  wrapStory(year) {
+    const S = Stats.agg(Stats.range(String(year))); if (!S.n) return toast(`За ${year} год пока ничего`, 1);
+    const min = Math.round(S.sec / 60), ta = S.artists[0], tt = S.tracks[0], taT = Library.list().find(t => t.artist === ta.a && t.cover), ttT = Library.get(tt.id);
+    const bh = S.hour.indexOf(Math.max(...S.hour)), bm = S.mon.indexOf(Math.max(...S.mon)), mx = Math.max(...S.mon, 1);
+    const type = [[0, 5, 'Ночная сова', 'пока все спят'], [5, 12, 'Ранняя пташка', 'с самого утра'], [12, 18, 'Дневной слушатель', 'днём, в разгар дел'], [18, 24, 'Вечерний меломан', 'по вечерам']].find(([a, b]) => bh >= a && bh < b);
+    const cv = (t, name) => coverCSS(t, name), blob = (c, x, y, z, d = 0) => `<div class="blob" style="background:${c};width:${z}px;height:${z}px;left:${x}%;top:${y}%;animation-delay:-${d}s"></div>`;
+    const list = (items, kind) => `<div class="wl">${items.map((x, k) => { const t = kind === 't' ? Library.get(x.id) : Library.list().find(y => y.artist === x.a && y.cover);
+      return `<div style="--i:${k}"><span class="n">${k + 1}</span><div class="c ${kind === 'a' ? 'round' : ''}" style="${cv(t, kind === 't' ? x.ti : x.a)}"></div><div style="min-width:0"><b>${esc(kind === 't' ? x.ti : x.a)}</b><span>${kind === 't' ? esc(x.a) + ' · ' + x.n + ' ' + plural(x.n, 'раз', 'раза', 'раз') : nf(x.s / 60) + ' мин'}</span></div></div>`; }).join('')}</div>`;
+    const slides = [
+      { bg: '#1e3264', html: `${blob('#f573a0', -10, 8, 260)}${blob('#ffc864', 60, 62, 300, 2)}${blob('#1ed760', 70, -6, 160, 4)}
+        <div class="k a">MyTunes · Итоги</div><h1 class="a a2" style="font-size:clamp(4rem,18vh,9rem)">${year}</h1><h2 class="a a3">Ваш год<br>в музыке</h2><div class="k a a4">Нажимайте справа — дальше, слева — назад</div>` },
+      { bg: '#ff4632', html: `${blob('#ffcfd2', 55, -10, 280)}${blob('#9b1d20', -20, 70, 320, 3)}
+        <div class="k a">В этом году вы слушали</div><div class="num a a2" data-count="${min}">0</div><h2 class="a a3">${plural(min, 'минуту', 'минуты', 'минут')} музыки</h2>
+        <div class="k a a4">Это ${nf(min / 60)} ч — как ${Math.max(1, Math.round(min / 110))} ${plural(Math.max(1, Math.round(min / 110)), 'полнометражный фильм', 'полнометражных фильма', 'полнометражных фильмов')} подряд.</div>` },
+      { bg: '#509bf5', html: `${blob('#1e3264', 50, 66, 380)}<div class="sq" style="width:220px;height:220px;border:22px solid #c4f0ff66;right:-60px;top:6%"></div>
+        <div class="k a">Ваш трек №1</div><div class="wcv a" style="${cv(ttT, tt.ti)}"></div><h2 class="a a3">${esc(tt.ti)}</h2><div class="k a a4">${esc(tt.a)} · вы включали его ${tt.n} ${plural(tt.n, 'раз', 'раза', 'раз')}</div>` },
+      { bg: '#1ed760', color: '#000', html: `${blob('#ffffff55', 62, -8, 240)}<h2 class="a">Ваши топ-треки</h2>${list(S.tracks.slice(0, 5), 't')}` },
+      { bg: '#f573a0', html: `${blob('#ffc864', -16, 60, 280)}${blob('#a72d5f', 58, -6, 240, 2)}
+        <div class="k a">Исполнитель года</div><div class="wcv round a" style="${cv(taT, ta.a)}"></div><h1 class="a a3" style="font-size:clamp(2.2rem,7.5vh,4.4rem)">${esc(ta.a)}</h1>
+        <div class="k a a4">${nf(ta.s / 60)} минут и ${ta.ids.size} ${plural(ta.ids.size, 'трек', 'трека', 'треков')}. Вы — настоящий фанат.</div>` },
+      { bg: '#af2896', html: `${blob('#f037a5', 60, 70, 300)}<h2 class="a">Ваши топ-исполнители</h2>${list(S.artists.slice(0, 5), 'a')}` },
+      { bg: '#2d46b9', color: '#fff36d', html: `${blob('#1e3264', -20, -10, 320)}<div class="sq" style="width:180px;height:180px;border-radius:50%;border:16px dashed #fff36d55;right:-40px;bottom:8%"></div>
+        <div class="k a">Ваш тип слушателя</div><h1 class="a a2" style="font-size:clamp(2.4rem,8vh,4.8rem)">${type[2]}</h1><div class="num a a3">${String(bh).padStart(2, '0')}:00</div>
+        <div class="k a a4">Чаще всего музыка звучит ${type[3]}. А самый музыкальный месяц — ${MONTHS_F[bm]}.</div>` },
+      { bg: '#ffc864', color: '#3c1e00', html: `<h2 class="a">Ваш год по месяцам</h2><div class="wm">${S.mon.map((v, k) => `<div><i style="--i:${k};--h:${Math.max(2, v / mx * 100).toFixed(0)}%"></i><span>${'ЯФМАМИИАСОНД'[k]}</span></div>`).join('')}</div>
+        <div class="k a a4">Пик — ${MONTHS_F[bm]}: ${nf(S.mon[bm] / 60)} минут.</div>` },
+      { bg: '#7358ff', html: `${blob('#c4f0ff55', 50, -10, 260)}${blob('#2e1c6e', -20, 64, 300, 2)}
+        <div class="k a">Дней с музыкой</div><div class="num a a2" data-count="${S.days}">0</div><h2 class="a a3">Рекорд — ${S.streak} ${plural(S.streak, 'день', 'дня', 'дней')} подряд</h2>
+        <div class="k a a4">${S.tracks.length} разных ${plural(S.tracks.length, 'трек', 'трека', 'треков')} и ${S.artists.length} ${plural(S.artists.length, 'исполнитель', 'исполнителя', 'исполнителей')} за год.</div>` },
+      { bg: '#121212', last: true, html: `<div class="card a"><div style="display:flex;gap:14px;align-items:center"><div class="wcv" style="width:110px;${cv(taT, ta.a)}"></div>
+          <div><div style="font-weight:800;opacity:.7;font-size:.8rem">MYTUNES · ИТОГИ ${year}</div><div style="font-size:1.6rem;font-weight:900;line-height:1.05">${type[2]}</div></div></div>
+          <div class="cols"><div><b>Топ-исполнители</b>${S.artists.slice(0, 5).map((x, k) => `<div>${k + 1}. ${esc(x.a)}</div>`).join('')}</div><div><b>Топ-треки</b>${S.tracks.slice(0, 5).map((x, k) => `<div>${k + 1}. ${esc(x.ti)}</div>`).join('')}</div></div>
+          <div class="cols"><div><b>Минут</b><div style="font-size:1.6rem;font-weight:900">${nf(min)}</div></div><div><b>Дней с музыкой</b><div style="font-size:1.6rem;font-weight:900">${S.days}</div></div></div></div>
+        <div class="wbtns a a3"><button id="wsPl">Плейлист «Мой топ ${year}»</button><button id="wsAgain">Ещё раз</button><button data-x>Закрыть</button></div>` },
+    ];
+    $('#wst')?.remove();
+    const w = document.createElement('div'); w.id = 'wst'; w.className = 'modal'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', `Итоги ${year}`);
+    w.innerHTML = `<div class="stage"><div class="wbars">${slides.map(() => '<i><b></b></i>').join('')}</div><button class="wx" data-x aria-label="Закрыть">✕</button>
+      <button class="tap l" aria-label="Назад"></button><button class="tap r" aria-label="Дальше"></button><div class="wsl"></div></div>`;
+    document.body.append(w);
+    let i = -1, timer = null, left = 0, t0 = 0; const D = 7000, stage = $('.stage', w), sl = $('.wsl', w), bars = $$('.wbars i', w);
+    const count = () => $$('[data-count]', sl).forEach(e => { const to = +e.dataset.count, st = performance.now();
+      const f = n => { const p = Math.min(1, (n - st) / 1400); e.textContent = nf(Math.round(to * (1 - (1 - p) ** 3))); if (p < 1 && document.body.contains(e)) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    const show = k => { if (k < 0 || k >= slides.length) return; i = k; clearTimeout(timer); w.classList.remove('paused');
+      const x = slides[k]; stage.style.background = x.bg; stage.style.color = x.color || '#fff'; sl.innerHTML = x.html; count();
+      bars.forEach((b, j) => { b.className = j < k ? 'done' : ''; }); void bars[k].offsetWidth; bars[k].className = 'cur'; bars[k].style.setProperty('--d', D + 'ms');
+      if (x.last) { bars[k].className = 'done'; left = 0; $('#wsPl').onclick = async () => { const ids = S.tracks.map(y => y.id).filter(y => Library.get(y)).slice(0, 50);
+          if (!ids.length) return toast('Треков из топа больше нет в медиатеке', 1); close(); const pl = await Library.createPlaylist('Мой топ ' + year, ids); this.go('playlist', pl.id); };
+        $('#wsAgain').onclick = () => show(0); $$('[data-x]', w).forEach(b => b.onclick = close); return; }
+      left = D; t0 = Date.now(); timer = setTimeout(() => show(i + 1), left); };
+    const pause = () => { if (w.classList.contains('paused') || !left) return; clearTimeout(timer); left -= Date.now() - t0; w.classList.add('paused'); };
+    const resume = () => { if (!w.classList.contains('paused')) return; w.classList.remove('paused'); t0 = Date.now(); timer = setTimeout(() => show(i + 1), left); };
+    const key = e => { if (!document.body.contains(w)) return; const k = e.key;
+      if (k === 'ArrowRight' || k === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); show(i + 1); }
+      else if (k === 'ArrowLeft') { e.preventDefault(); e.stopImmediatePropagation(); show(i - 1); }
+      else if (k === ' ') { e.preventDefault(); e.stopImmediatePropagation(); w.classList.contains('paused') ? resume() : pause(); }
+      else if (k === 'Escape') close(); };
+    const close = () => { clearTimeout(timer); window.removeEventListener('keydown', key, true); w.remove(); };
+    window.addEventListener('keydown', key, true);
+    $('.tap.l', w).onclick = () => show(i - 1); $('.tap.r', w).onclick = () => show(i + 1); $('.wx', w).onclick = close;
+    stage.addEventListener('pointerdown', e => { if (!e.target.closest('button')) pause(); }); stage.addEventListener('pointerup', resume); stage.addEventListener('pointerleave', resume);
+    // как в Spotify — под истории играет ваш топ (если сейчас ничего не играет)
+    if (!Player.track || Player.el.paused) { const ids = S.tracks.map(y => y.id).filter(y => Library.get(y)).slice(0, 5); if (ids.length) { Queue.set(ids, 0); Player.load(true); } }
+    LS.set('wrapSeen' + year, 1); show(0);
+  },
   wrapped(year) {
     this.setHeader('#5a1e6e'); this.list = [];
     const S = Stats.agg(Stats.range(String(year))), m = $('#main'), years = Stats.years();
-    const head = `<div class="hdr"><div><div class="sm" style="font-weight:600">MyTunes</div><h1>Итоги ${year}</h1></div></div>
+    const head = `<div class="hdr"><div><div class="sm" style="font-weight:600">MyTunes</div><h1>Итоги ${year}</h1></div></div><div class="toolbar"><button class="play-big" id="wStory" aria-label="Смотреть истории">${I('play')}</button><b style="font-size:1.1rem">Смотреть итоги как истории</b></div>
       ${years.length > 1 ? `<div class="toolbar">${years.map(v => `<button class="pill ${v === year ? 'on' : ''}" data-go="wrapped" data-arg="${v}">${v}</button>`).join('')}</div>` : ''}`;
     if (!S.n) { m.innerHTML = head + `<div class="sec"><div class="empty">${I('chart')}<h3>За ${year} год пока ничего</h3><p>Слушайте музыку в MyTunes — итоги года соберутся автоматически.</p><button class="btn" data-go="home">На главную</button></div></div>`; return; }
     const min = S.sec / 60, ta = S.artists[0], tt = S.tracks[0];
@@ -1579,6 +1722,8 @@ const UI = {
       ${sl('linear-gradient(135deg,#ffb703,#fb8500)', `<h2>Соберём это в плейлист?</h2><p>Треки из вашего топа ${year} года — в одном плейлисте.</p><div class="chips" style="margin-top:12px"><button class="btn" id="wPl" style="background:#000;color:#fff">Создать «Мой топ ${year}»</button></div>`)}
     </div>`;
     this.bindTop($('#wTop'));
+    $('#wStory').onclick = () => this.wrapStory(year);
+    if (!LS.get('wrapSeen' + year)) setTimeout(() => { if (this.route === 'wrapped') this.wrapStory(year); }, 400); // первый раз — сразу истории
     $('#wPl').onclick = async () => { const ids = S.tracks.map(x => x.id).filter(i => Library.get(i)).slice(0, 50);
       if (!ids.length) return toast('Треков из топа больше нет в медиатеке', 1);
       const pl = await Library.createPlaylist('Мой топ ' + year, ids); this.go('playlist', pl.id); };
@@ -1601,6 +1746,8 @@ const UI = {
         ${est ? `<div class="bar"><i style="width:${Math.min(100, est.usage / est.quota * 100).toFixed(2)}%"></i></div>` : ''}</div>
       <div class="line" style="display:block"><b>Резервная копия всей медиатеки</b><p class="muted sm">Один .zip-файл: треки, обложки, плейлисты, любимые, оценки, тексты и история прослушиваний. Восстановить можно на любом устройстве — уже имеющиеся треки не дублируются.${NATIVE ? ' Сохранить копию можно в MyTunes на компьютере или перенести всё по Wi‑Fi.' : ''}</p>
         <div class="chips">${NATIVE ? '' : '<button class="pill" id="bkSave">Сохранить копию</button>'}<button class="pill notv" id="bkLoad">Восстановить из копии</button></div></div>
+      ${App.api ? `<div class="line" style="display:block"><b>Домашний сервер — для компьютера, который работает всегда</b><p class="muted sm">Включите это на мини-ПК: MyTunes будет запускаться вместе с Windows сразу в трей и держать синхронизацию включённой. Затем на остальных компьютерах, телефоне и ТВ: «Найти компьютер в сети» → выберите мини-ПК → введите код. Все устройства будут обмениваться музыкой через него — даже когда основной компьютер выключен. Закрытие окна сворачивает MyTunes в трей; выйти — правой кнопкой по значку в трее.</p>
+        <div class="chips"><button class="pill" id="bgT" role="switch">Загрузка…</button></div></div>` : ''}
       ${App.api ? `<div class="line" style="display:block"><b>Синхронизация с телефоном и ТВ</b><p class="muted sm">Пока включено, телефон или телевизор с MyTunes сам синхронизирует с этим компьютером треки, плейлисты, любимые, оценки и историю — в обе стороны. На телевизоре: Настройки → «Найти компьютер в сети», затем введите код с этого экрана. Включённая синхронизация запоминается и запускается вместе с MyTunes.</p><div id="shareBox"></div></div>` : ''}
       <div class="line" style="display:block"><b>Перенос по Wi‑Fi${App.api ? ' — подключиться к другому компьютеру' : ''}</b><p class="muted sm">На компьютере с MyTunes: Настройки → «Синхронизация с телефоном и ТВ» → «Включить синхронизацию».${TV ? ' Затем нажмите «Найти компьютер в сети» и введите код с экрана компьютера.' : ''} ${NATIVE ? 'Отсканируйте QR-код с экрана компьютера один раз — дальше синхронизация пойдёт сама. Или введите адрес и код вручную.' : 'Введите показанные там адрес и код.'}</p>
         <div id="pairWrap">${Transfer.pairHTML()}</div>
@@ -1627,6 +1774,11 @@ const UI = {
     $('#demoReset') && ($('#demoReset').onclick = () => Demo.reset());
     $('#tfScan') && ($('#tfScan').onclick = () => Transfer.scan()); $('#tfFind').onclick = () => Transfer.discover(); Transfer.bindPair();
     $('#updN') && ($('#updN').onclick = () => Native.checkUpdate(true));
+    if ($('#bgT') && App.api.bgGet) { const paint = on => { const b = $('#bgT'); if (!b) return; b.textContent = on ? 'Работает в фоне и запускается с Windows: вкл' : 'Работать в фоне и запускаться с Windows: выкл'; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); };
+      App.api.bgGet().then(r => paint(r.on));
+      $('#bgT').onclick = async () => { const on = !$('#bgT').classList.contains('on'); const r = await App.api.bgSet(on); paint(r);
+        if (r && !Transfer.share) { await Transfer.toggleShare(); } // сервер без синхронизации бессмыслен
+        toast(r ? 'Готово: MyTunes будет запускаться с Windows в трей, синхронизация включена' : 'Фоновый режим выключен'); }; }
     Transfer.renderShare(); if (Transfer.busy) Transfer.paint();
     $('#wipe').onclick = async () => { if (!confirm('Удалить все треки и плейлисты? Это нельзя отменить.')) return;
       Player.pause(); for (const id of [...Library.tracks.keys()]) await Library.remove(id); for (const p of [...Library.playlists]) await Library.removePl(p.id);
@@ -1736,7 +1888,8 @@ const UI = {
     const liked = t && Library.isLiked(t.id);
     $$('.like').forEach(b => { b.innerHTML = I(liked ? 'heartF' : 'heart'); b.classList.toggle('on', !!liked); b.setAttribute('aria-label', liked ? 'Убрать из любимых' : 'Добавить в любимые'); b.disabled = !t; });
     document.title = t ? `${t.title} · ${t.artist}` : 'MyTunes';
-    if (t) dominantColor(t).then(c => $('#full').style.setProperty('--hdr', c));
+    if (t) dominantColor(t).then(c => { const f = $('#full'); f.style.setProperty('--hdr', c); f.style.setProperty('--lyrbg', lyrColor(c)); });
+    const cu = t && coverURL(t); $('#fBg').style.backgroundImage = cu ? `url("${cu}")` : 'none';
     $('#fStars').innerHTML = t ? this.starsHTML(t) : ''; this.bindStars($('#fStars'));
     if (this.lyrMode && (t?.id || null) !== this._lyrFor) this.renderLyrics();
     Player.updateMediaSession(); this.markPlaying(); this.renderQueue(); this.syncControls(); this.progress();
@@ -2293,7 +2446,7 @@ const Transfer = {
   savePair(p) { const old = this.pair(); LS.set('pair', { hosts: p.h.split(','), code: p.t || p.c, name: old?.name || '', auto: true, last: 0 }); },
   /* тихая синхронизация: при запуске, при возврате в приложение и каждые 10 минут */
   async auto(force) {
-    const p = this.pair(); if (!p || !p.auto || this.busy || document.hidden) return;
+    const p = this.pair(); if (!p || !p.auto || this.busy || (document.hidden && NATIVE)) return; // на компьютере — и в свёрнутом окне
     if (!force && Date.now() - (this._auto || 0) < 90e3) return; this._auto = Date.now();
     await this.run('sync', { hosts: p.hosts, code: p.code, silent: true });
   },
@@ -2488,7 +2641,7 @@ const TVNav = {
       if (f) { e.preventDefault(); e.stopImmediatePropagation(); f(); }
     }, true);
     window.addEventListener('keydown', e => {
-      if (!TV) return;
+      if (!TV || $('#wst')) return;
       const dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key], t = document.activeElement, tag = t?.tagName;
       if (dir) {
         if (tag === 'INPUT' && t.type === 'range' && !['up', 'down'].includes(dir)) { // ползунок: шаг 5%
