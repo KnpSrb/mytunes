@@ -177,9 +177,15 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 #full.open{display:block}
 /* фон — размытая обложка в её цветах; с текстом — сплошной цвет обложки, как в Spotify */
 #full .bg{position:fixed;inset:0;background:var(--hdr,#333);z-index:-1;overflow:hidden;transition:background .6s}
-#fBg{position:absolute;inset:-80px;background:center/cover no-repeat;filter:blur(70px) saturate(1.5) brightness(.62);transition:opacity .6s;will-change:transform}
-html.tv #fBg{inset:0;filter:none;transform:scale(1.15)} /* на ТВ — заранее размытая картинка 24×24, без фильтра */
-#viz{will-change:transform}
+#fBg{position:absolute;inset:-80px;background:center/cover no-repeat;filter:blur(70px) saturate(1.5) brightness(.62);transition:opacity .6s}
+/* ТВ: у телевизора слабая видеокарта, а каждый кадр визуализатора заставляет её заново сложить весь экран.
+   Поэтому фон — один градиент прямо на #full (цвет обложки сверху, тёмный снизу, как в Spotify), без слоёв
+   картинки и затемнения, а главный экран под плеером скрыт, пока плеер открыт. */
+@property --tvbg{syntax:'<color>';inherits:true;initial-value:#2a2a2a}
+html.tv #full{background:linear-gradient(180deg,#0000 0%,#0000004d 42%,#121212f2 88%,#121212 100%),var(--tvbg);transition:--tvbg .8s}
+html.tv #full .bg{display:none}
+html.tv #full.lyr{background:linear-gradient(180deg,#0000 75%,#0005),var(--lyrbg,var(--tvbg))}
+html.tv body:has(#full.open) #app{visibility:hidden}
 #full .bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 0%,#0004 50%,#000b 100%)}
 #full.lyr .bg{background:var(--lyrbg,var(--hdr))}#full.lyr #fBg{opacity:0}#full.lyr .bg::after{background:linear-gradient(180deg,#0000 75%,#0005)}
 #full .wrap{max-width:1200px;margin:auto;padding:24px 40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;min-height:calc(100% - 80px)}
@@ -548,6 +554,34 @@ function dominantColor(t) {
       const n = d.length / 4, k = 0.75; const col = `rgb(${r / n * k | 0},${g / n * k | 0},${b / n * k | 0})`;
       colorCache.set(key, col); res(col); } catch { res('#3a3a3a'); } };
     img.onerror = () => res('#3a3a3a'); img.src = u;
+  });
+}
+
+/* Яркий «главный» цвет обложки для фона на ТВ. Средний цвет у пёстрых обложек выходит буро-серым,
+   поэтому точки раскладываются по оттенкам, и побеждает оттенок, которого много и который насыщенный;
+   затем цвет приглушается до фона, на котором читается белый текст. */
+function vibrantColor(t) {
+  return new Promise(res => {
+    const key = 'v:' + (t ? t.id : ''); if (colorCache.has(key)) return res(colorCache.get(key));
+    const done = c => { colorCache.set(key, c); res(c); }, u = t && coverURL(t);
+    if (!u) return done(`hsl(${hash(t?.title || 'x') % 360} 45% 30%)`);
+    const img = new Image();
+    img.onload = () => { try {
+      const N = 32, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(img, 0, 0, N, N); const d = x.getImageData(0, 0, N, N).data, B = 24, w = new Float64Array(B), hs = new Float64Array(B), ss = new Float64Array(B);
+      let all = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dd = mx - mn; all++;
+        if (dd < 0.1 || l < 0.1 || l > 0.9) continue; // серые, почти чёрные и почти белые точки цвет не задают
+        const sat = dd / (1 - Math.abs(2 * l - 1)); let h = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; h = (h * 60 + 360) % 360;
+        const k = Math.floor(h / 360 * B) % B, wt = sat * sat * (1 - Math.abs(l - 0.5)); w[k] += wt; hs[k] += h * wt; ss[k] += sat * wt;
+      }
+      let best = -1, bs = 0; for (let k = 0; k < B; k++) { const sc = w[(k + B - 1) % B] * 0.5 + w[k] + w[(k + 1) % B] * 0.5; if (sc > bs) { bs = sc; best = k; } }
+      if (best < 0 || bs < all * 0.02) return done('hsl(0 0% 22%)'); // почти чёрно-белая обложка — нейтральный серый
+      const h = hs[best] / w[best], sat = ss[best] / w[best];
+      done(`hsl(${Math.round(h)} ${Math.round(Math.max(0.42, Math.min(0.72, sat)) * 100)}% 33%)`);
+    } catch { done('hsl(0 0% 22%)'); } };
+    img.onerror = () => done('hsl(0 0% 22%)'); img.src = u;
   });
 }
 
@@ -1916,16 +1950,6 @@ const UI = {
   },
 
   /* ---------- Плеер: синхронизация интерфейса ---------- */
-  /* размытый фон без фильтра: обложка, уменьшенная до 24×24 и затемнённая; при растягивании на экран
-     сглаживание само даёт мягкое размытие, а отрисовка ничего не стоит */
-  async tvBackdrop(t, cu) {
-    const el = $('#fBg'); if (!cu) { el.style.backgroundImage = 'none'; return; }
-    if (this._bdFor === t.id) return; this._bdFor = t.id;
-    try { const bm = await createImageBitmap(t.cover), c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d');
-      g.filter = 'saturate(1.5)'; g.drawImage(bm, 0, 0, 24, 24); g.filter = 'none'; g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(0, 0, 24, 24);
-      if (Player.track === t) el.style.backgroundImage = `url("${c.toDataURL('image/png')}")`; }
-    catch { el.style.backgroundImage = 'none'; }
-  },
   syncTrack() {
     const t = Player.track;
     $('#bTi').textContent = t ? t.title : 'Ничего не играет'; $('#bAr').textContent = t ? t.artist : '';
@@ -1936,7 +1960,7 @@ const UI = {
     document.title = t ? `${t.title} · ${t.artist}` : 'MyTunes';
     if (t) dominantColor(t).then(c => { const f = $('#full'); f.style.setProperty('--hdr', c); f.style.setProperty('--lyrbg', lyrColor(c)); });
     const cu = t && coverURL(t); if (!TV) $('#fBg').style.backgroundImage = cu ? `url("${cu}")` : 'none';
-    else this.tvBackdrop(t, cu); // на ТВ фильтр размытия на весь экран слишком тяжёл
+    else vibrantColor(t).then(c => { if (Player.track === t) $('#full').style.setProperty('--tvbg', c); }); // на ТВ фон — цвет, без картинки
     $('#fStars').innerHTML = t ? this.starsHTML(t) : ''; this.bindStars($('#fStars'));
     if (this.lyrMode && (t?.id || null) !== this._lyrFor) this.renderLyrics();
     Player.updateMediaSession(); this.markPlaying(); this.renderQueue(); this.syncControls(); this.progress();
@@ -2078,14 +2102,18 @@ const UI = {
 
   /* ---------- Визуализатор спектра (canvas) ---------- */
   /* Визуализатор спектра. Экономно: цвет акцента читается раз в секунду (а не пересчётом стилей каждый кадр),
-     на паузе кадр не перерисовывается, на ТВ — 30 кадров/с и холст в обычном разрешении (в 4 раза меньше точек). */
+     на паузе кадр не перерисовывается, на ТВ холст в обычном разрешении (в 4 раза меньше точек).
+     На ТВ — ровно каждый второй кадр экрана (30 в секунду): процессор телевизора не успевает собирать экран
+     60 раз в секунду, а ровные 30 смотрятся лучше рваных 50. Чтобы 30 кадров не выглядели рывками, столбики
+     сглажены: поднимаются быстро, опадают плавно (как в настоящих анализаторах). */
   viz() {
-    const c = $('#viz'), x = c.getContext('2d', { alpha: true, desynchronized: true }); let data, ac = '', acAt = 0, last = 0, idle = false, fW = 0;
+    const c = $('#viz'), x = c.getContext('2d'); let data, ac = '', acAt = 0, idle = false, fW = 0, last = 0, odd = false; const lv = new Float32Array(64);
     const full = $('#full');
     const draw = now => {
       requestAnimationFrame(draw);
       if (!full.classList.contains('open')) { idle = false; return; }
-      if (TV && now - last < 32) return; last = now; // ТВ: ~30 кадров/с
+      if (TV && (odd = !odd)) return; // ТВ: каждый второй кадр экрана
+      const st = Math.min(3, Math.max(1, (now - last) / 16.7)); last = now; // сколько «кадров по 60» прошло — сглаживание не зависит от частоты
       this.lyrTick();
       if (this.lyrMode) return; // в режиме текста визуализатор скрыт
       const an = Player.analyser, playing = !Player.el.paused;
@@ -2097,7 +2125,8 @@ const UI = {
       if (now - acAt > 1000) { ac = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#1DB954'; acAt = now; }
       data = data || new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(data);
       const n = 64, bw = w / n; x.fillStyle = ac; let sum = 0;
-      for (let i = 0; i < n; i++) { const v = data[Math.floor(i * data.length * 0.8 / n)] / 255, bh = Math.max(2, v * h); sum += v;
+      const up = 1 - 0.35 ** st, down = 1 - 0.86 ** st;
+      for (let i = 0; i < n; i++) { const t = data[Math.floor(i * data.length * 0.8 / n)] / 255, v = lv[i] += (t - lv[i]) * (t > lv[i] ? up : down), bh = Math.max(2, v * h); sum += v;
         x.globalAlpha = 0.4 + v * 0.6; x.fillRect(i * bw + 1, h - bh, bw - 2, bh); }
       x.globalAlpha = 1; idle = !playing && sum < 0.5;
     };
