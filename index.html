@@ -177,7 +177,9 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 #full.open{display:block}
 /* фон — размытая обложка в её цветах; с текстом — сплошной цвет обложки, как в Spotify */
 #full .bg{position:fixed;inset:0;background:var(--hdr,#333);z-index:-1;overflow:hidden;transition:background .6s}
-#fBg{position:absolute;inset:-80px;background:center/cover no-repeat;filter:blur(70px) saturate(1.5) brightness(.62);transition:opacity .6s}
+#fBg{position:absolute;inset:-80px;background:center/cover no-repeat;filter:blur(70px) saturate(1.5) brightness(.62);transition:opacity .6s;will-change:transform}
+html.tv #fBg{inset:0;filter:none;transform:scale(1.15)} /* на ТВ — заранее размытая картинка 24×24, без фильтра */
+#viz{will-change:transform}
 #full .bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 0%,#0004 50%,#000b 100%)}
 #full.lyr .bg{background:var(--lyrbg,var(--hdr))}#full.lyr #fBg{opacity:0}#full.lyr .bg::after{background:linear-gradient(180deg,#0000 75%,#0005)}
 #full .wrap{max-width:1200px;margin:auto;padding:24px 40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;min-height:calc(100% - 80px)}
@@ -1914,6 +1916,16 @@ const UI = {
   },
 
   /* ---------- Плеер: синхронизация интерфейса ---------- */
+  /* размытый фон без фильтра: обложка, уменьшенная до 24×24 и затемнённая; при растягивании на экран
+     сглаживание само даёт мягкое размытие, а отрисовка ничего не стоит */
+  async tvBackdrop(t, cu) {
+    const el = $('#fBg'); if (!cu) { el.style.backgroundImage = 'none'; return; }
+    if (this._bdFor === t.id) return; this._bdFor = t.id;
+    try { const bm = await createImageBitmap(t.cover), c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d');
+      g.filter = 'saturate(1.5)'; g.drawImage(bm, 0, 0, 24, 24); g.filter = 'none'; g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(0, 0, 24, 24);
+      if (Player.track === t) el.style.backgroundImage = `url("${c.toDataURL('image/png')}")`; }
+    catch { el.style.backgroundImage = 'none'; }
+  },
   syncTrack() {
     const t = Player.track;
     $('#bTi').textContent = t ? t.title : 'Ничего не играет'; $('#bAr').textContent = t ? t.artist : '';
@@ -1923,7 +1935,8 @@ const UI = {
     $$('.like').forEach(b => { b.innerHTML = I(liked ? 'heartF' : 'heart'); b.classList.toggle('on', !!liked); b.setAttribute('aria-label', liked ? 'Убрать из любимых' : 'Добавить в любимые'); b.disabled = !t; });
     document.title = t ? `${t.title} · ${t.artist}` : 'MyTunes';
     if (t) dominantColor(t).then(c => { const f = $('#full'); f.style.setProperty('--hdr', c); f.style.setProperty('--lyrbg', lyrColor(c)); });
-    const cu = t && coverURL(t); $('#fBg').style.backgroundImage = cu ? `url("${cu}")` : 'none';
+    const cu = t && coverURL(t); if (!TV) $('#fBg').style.backgroundImage = cu ? `url("${cu}")` : 'none';
+    else this.tvBackdrop(t, cu); // на ТВ фильтр размытия на весь экран слишком тяжёл
     $('#fStars').innerHTML = t ? this.starsHTML(t) : ''; this.bindStars($('#fStars'));
     if (this.lyrMode && (t?.id || null) !== this._lyrFor) this.renderLyrics();
     Player.updateMediaSession(); this.markPlaying(); this.renderQueue(); this.syncControls(); this.progress();
@@ -2064,20 +2077,31 @@ const UI = {
   },
 
   /* ---------- Визуализатор спектра (canvas) ---------- */
+  /* Визуализатор спектра. Экономно: цвет акцента читается раз в секунду (а не пересчётом стилей каждый кадр),
+     на паузе кадр не перерисовывается, на ТВ — 30 кадров/с и холст в обычном разрешении (в 4 раза меньше точек). */
   viz() {
-    const c = $('#viz'), x = c.getContext('2d'); let data;
-    const draw = () => {
+    const c = $('#viz'), x = c.getContext('2d', { alpha: true, desynchronized: true }); let data, ac = '', acAt = 0, last = 0, idle = false, fW = 0;
+    const full = $('#full');
+    const draw = now => {
       requestAnimationFrame(draw);
-      if (!$('#full').classList.contains('open')) return;
+      if (!full.classList.contains('open')) { idle = false; return; }
+      if (TV && now - last < 32) return; last = now; // ТВ: ~30 кадров/с
       this.lyrTick();
-      const w = c.clientWidth * devicePixelRatio | 0, h = c.clientHeight * devicePixelRatio | 0; if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; x.clearRect(0, 0, w, h);
-      const an = Player.analyser; if (!an) return; data = data || new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(data);
-      const n = 64, bw = w / n, ac = getComputedStyle(document.documentElement).getPropertyValue('--ac');
-      for (let i = 0; i < n; i++) { const v = data[Math.floor(i * data.length * 0.8 / n)] / 255, bh = Math.max(2, v * h);
-        x.fillStyle = ac; x.globalAlpha = 0.4 + v * 0.6; x.fillRect(i * bw + 1, h - bh, bw - 2, bh); }
-      x.globalAlpha = 1;
+      if (this.lyrMode) return; // в режиме текста визуализатор скрыт
+      const an = Player.analyser, playing = !Player.el.paused;
+      if (!playing && idle) return; // на паузе — один «затихший» кадр, дальше не рисуем
+      const k = TV ? 1 : Math.min(devicePixelRatio, 2), cw = c.clientWidth;
+      if (cw !== fW || c.width !== (cw * k | 0)) { fW = cw; c.width = cw * k | 0; c.height = c.clientHeight * k | 0; }
+      const w = c.width, h = c.height; x.clearRect(0, 0, w, h);
+      if (!an) { idle = true; return; }
+      if (now - acAt > 1000) { ac = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#1DB954'; acAt = now; }
+      data = data || new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(data);
+      const n = 64, bw = w / n; x.fillStyle = ac; let sum = 0;
+      for (let i = 0; i < n; i++) { const v = data[Math.floor(i * data.length * 0.8 / n)] / 255, bh = Math.max(2, v * h); sum += v;
+        x.globalAlpha = 0.4 + v * 0.6; x.fillRect(i * bw + 1, h - bh, bw - 2, bh); }
+      x.globalAlpha = 1; idle = !playing && sum < 0.5;
     };
-    draw();
+    requestAnimationFrame(draw);
   },
 };
 
