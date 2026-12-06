@@ -51,6 +51,37 @@ public class MtDevicePlugin extends Plugin {
         call.resolve();
     }
 
+    /* ---------- визуализатор на отдельной поверхности (см. MtViz) ---------- */
+    private MtViz viz;
+
+    /** Показать/скрыть визуализатор: on, x, y, w, h — место столбиков на странице (в точках), color — цвет акцента. */
+    @PluginMethod
+    public void vizShow(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        float x = call.getFloat("x", 0f), y = call.getFloat("y", 0f), w = call.getFloat("w", 0f), h = call.getFloat("h", 0f);
+        int col = 0xFF1DB954;
+        try { col = android.graphics.Color.parseColor(call.getString("color", "#1DB954")); } catch (Exception ignored) { }
+        final int c = col | 0xFF000000;
+        getActivity().runOnUiThread(() -> {
+            if (viz == null && on) viz = new MtViz(getActivity());
+            if (viz != null) viz.show(on, x, y, w, h, c);
+            call.resolve();
+        });
+    }
+
+    /** Уровни 64 полос спектра (base64, по байту на полосу) — страница шлёт ~30 раз в секунду, без ответа. */
+    @PluginMethod(returnType = PluginMethod.RETURN_NONE)
+    public void vizFrame(PluginCall call) {
+        MtViz v = viz; String b = call.getString("b");
+        if (v != null && b != null) try { v.frame(android.util.Base64.decode(b, android.util.Base64.DEFAULT)); } catch (Exception ignored) { }
+    }
+
+    @Override
+    protected void handleOnPause() { super.handleOnPause(); if (viz != null) viz.show(false, 0, 0, 0, 0, 0xFF1DB954); }
+
+    @Override
+    protected void handleOnDestroy() { super.handleOnDestroy(); if (viz != null) { viz.release(); viz = null; } }
+
     /** OK на поле ввода: показать экранную клавиатуру телевизора. */
     @PluginMethod
     public void showKeyboard(PluginCall call) {

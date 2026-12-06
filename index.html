@@ -186,6 +186,7 @@ html.tv #full{background:linear-gradient(180deg,#0000 0%,#0000004d 42%,#121212f2
 html.tv #full .bg{display:none}
 html.tv #full.lyr{background:linear-gradient(180deg,#0000 75%,#0005),var(--lyrbg,var(--tvbg))}
 html.tv body:has(#full.open) #app{visibility:hidden}
+html.nviz #viz{visibility:hidden} /* на ТВ столбики рисует Android поверх этого места (MtViz) */
 #full .bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 0%,#0004 50%,#000b 100%)}
 #full.lyr .bg{background:var(--lyrbg,var(--hdr))}#full.lyr #fBg{opacity:0}#full.lyr .bg::after{background:linear-gradient(180deg,#0000 75%,#0005)}
 #full .wrap{max-width:1200px;margin:auto;padding:24px 40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;min-height:calc(100% - 80px)}
@@ -2110,6 +2111,7 @@ const UI = {
     const c = $('#viz'), x = c.getContext('2d'); let data, ac = '', acAt = 0, idle = false, fW = 0, last = 0, odd = false; const lv = new Float32Array(64);
     const full = $('#full');
     const draw = now => {
+      if (TV && NATIVE && Native.dev?.vizShow) return this.vizNative(); // на ТВ в приложении — рисует Android, см. ниже
       requestAnimationFrame(draw);
       if (!full.classList.contains('open')) { idle = false; return; }
       if (TV && (odd = !odd)) return; // ТВ: каждый второй кадр экрана
@@ -2131,6 +2133,32 @@ const UI = {
       x.globalAlpha = 1; idle = !playing && sum < 0.5;
     };
     requestAnimationFrame(draw);
+  },
+  /* ТВ (приложение): столбики рисует Android отдельной поверхностью поверх страницы — ровно 60 кадров/с.
+     Страница лишь ~30 раз в секунду передаёт 64 уровня полос и сама при этом не перерисовывается,
+     поэтому слабому процессору телевизора не приходится 60 раз в секунду собирать весь экран. */
+  vizNative() {
+    document.documentElement.classList.add('nviz');
+    const c = $('#viz'), full = $('#full'), dev = Native.dev, b = new Uint8Array(64); let data, shown = false, key = '', quiet = 0, ac = '', acAt = 0;
+    const hide = () => { if (shown) { shown = false; key = ''; dev.vizShow({ on: false }).catch(() => {}); } };
+    setInterval(() => {
+      const open = full.classList.contains('open'); if (open) this.lyrTick();
+      // поверхность Android лежит поверх всего — прячем её, когда сверху что-то открыто
+      const want = open && !this.lyrMode && document.visibilityState === 'visible' && !$('.modal') && !$('#qp.open') && $('#menu')?.style.display !== 'block';
+      if (!want) return hide();
+      const r = c.getBoundingClientRect(), y0 = Math.max(0, r.top), y1 = Math.min(innerHeight, r.bottom);
+      // всплывающее сообщение поверх столбиков — на это время прячем их, иначе Android закроет его собой
+      for (const t of $('#toasts').children) { const q = t.getBoundingClientRect(); if (q.right > r.left && q.left < r.right && q.bottom > y0 && q.top < y1) return hide(); }
+      if (y1 - y0 < 8 || r.width < 8) return hide();
+      const now = performance.now(); if (now - acAt > 1000) { ac = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#1DB954'; acAt = now; }
+      const k = [Math.round(r.left), Math.round(y0), Math.round(r.width), Math.round(y1 - y0), ac].join();
+      if (k !== key) { key = k; shown = true; dev.vizShow({ on: true, x: r.left, y: y0, w: r.width, h: y1 - y0, color: ac }).catch(() => {}); }
+      const an = Player.analyser; if (!an || Player.el.paused) return; // на паузе уровни не шлём — столбики плавно опустятся сами
+      data = data || new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(data);
+      let sum = 0; for (let i = 0; i < 64; i++) sum += b[i] = data[Math.floor(i * data.length * 0.8 / 64)];
+      if (sum < 64) { if (++quiet > 3) return; } else quiet = 0; // тишина — не слать
+      dev.vizFrame({ b: btoa(String.fromCharCode.apply(null, b)) });
+    }, 33);
   },
 };
 
