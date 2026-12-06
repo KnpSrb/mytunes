@@ -307,6 +307,33 @@ html.tv #viz{height:clamp(140px,24vh,240px)}html.tv #full .wrap{gap:64px}html.tv
 /* Текст песни */
 #lyr{position:relative;width:100%;aspect-ratio:1;border-radius:8px;background:#0000003d;overflow:auto;padding:28px 24px 8px;display:none;overscroll-behavior:contain}
 #full.lyr #lyr{display:flex;flex-direction:column}#full.lyr #fcv{display:none}
+/* Кассета и пластинка вместо обложки (Retro) */
+#full.vinyl #fcv,#full.tape #fcv{background:none!important;box-shadow:none;border-radius:0;position:relative}
+.deck{position:absolute;inset:0;container-type:inline-size}.deck .lab{background-size:cover;background-position:center}
+@keyframes rspin{to{transform:rotate(360deg)}}
+.deck .rec{position:absolute;inset:3%;border-radius:50%;background:radial-gradient(circle,#0000 0 33%,#ffffff10 33.4% 34%,#0000 34.4% 96%,#ffffff12 96.5% 97%,#0000 97.5%),repeating-radial-gradient(circle,#191919 0 1px,#0c0c0c 1px 3px);box-shadow:0 26px 80px #000d,inset 0 0 0 1px #2a2a2a;animation:rspin 1.8s linear infinite paused}
+.deck .rec .lab{position:absolute;inset:32%;border-radius:50%;box-shadow:0 0 0 2px #0006}
+.deck .rec .hole{position:absolute;left:48.6%;top:48.6%;width:2.8%;height:2.8%;border-radius:50%;background:#cfcfcf;box-shadow:inset 0 1px 2px #0009}
+.deck .sheen{position:absolute;inset:3%;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,#fff0,#ffffff17 22deg,#fff0 48deg,#fff0 180deg,#ffffff12 202deg,#fff0 228deg,#fff0);-webkit-mask:radial-gradient(circle,#0000 32.5%,#000 33%);mask:radial-gradient(circle,#0000 32.5%,#000 33%)}
+.deck .arm{position:absolute;right:-3%;top:-3%;width:46%;height:auto;transform-origin:80% 18%;transform:rotate(-26deg);transition:transform 1s cubic-bezier(.3,.7,.3,1);filter:drop-shadow(0 6px 8px #0009)}
+#full.rplay .deck .arm{transform:rotate(0)}
+.deck .cas{position:absolute;inset:18% 0;border-radius:4.5%/7%;background:linear-gradient(#34343b,#1d1d22);box-shadow:0 26px 80px #000d,inset 0 1px 0 #ffffff1a}
+.deck .cas .lbl{position:absolute;left:6%;right:6%;top:7%;height:66%;border-radius:2.5%/4%;background:#efe7d3;overflow:hidden;color:#1d1d22}
+.deck .cas .band{position:absolute;left:0;right:0;top:0;height:30%;display:flex;align-items:center;gap:3%;padding:0 4%;background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 55%,#000))}
+.deck .cas .band .lab{height:76%;aspect-ratio:1;border-radius:6%;flex:none;box-shadow:0 1px 3px #0006}
+.deck .cas .band .tx{min-width:0;color:#fff;line-height:1.15}.deck .cas .tt{display:block;font-size:4.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.deck .cas .ta{display:block;font-size:3.4cqw;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deck .cas .sd{position:absolute;left:4%;bottom:8%;font:800 7cqw/1 system-ui;color:#1d1d22}.deck .cas .ty{position:absolute;right:4%;bottom:9%;font:700 2.6cqw/1 system-ui;letter-spacing:.08em;opacity:.7}
+.deck .cas .lines{position:absolute;left:4%;right:4%;top:36%;height:10%;border-bottom:1px solid #1d1d2233;border-top:1px solid #1d1d2233}
+.deck .cas .win{position:absolute;left:24%;right:24%;top:46%;height:22%;border-radius:12%/30%;background:#18181c;box-shadow:inset 0 2px 6px #000;overflow:hidden}
+.deck .cas .win::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,#ffffff1c,#fff0 40%)}
+.deck .reel{position:absolute;top:50%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#0000 0 60%,#3b2a1e 61%),#4a3324}
+.deck .reel.l{left:22%;width:calc(26% + 34% * (1 - var(--p,0)))}.deck .reel.r{left:78%;width:calc(26% + 34% * var(--p,0))}
+.deck .reel b{position:absolute;left:50%;top:50%;width:min(100%,8.5cqw);aspect-ratio:1;margin:max(-50%,-4.25cqw);border-radius:50%;background:radial-gradient(circle,#18181c 0 30%,#0000 31%),repeating-conic-gradient(#e9e9e9 0 20deg,#bdbdbd 20deg 60deg);animation:rspin 2.2s linear infinite paused}
+.deck .cas .bt{position:absolute;left:20%;right:20%;bottom:0;height:19%;background:#26262c;clip-path:polygon(7% 0,93% 0,100% 100%,0 100%)}
+.deck .cas .bt i{position:absolute;bottom:28%;width:5%;aspect-ratio:1;border-radius:50%;background:#0c0c0e}
+.deck .cas .sc{position:absolute;width:3%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#777 0 25%,#999 30%,#555)}
+#full.rspin .deck .rec,#full.rspin .deck .reel b{animation-play-state:running}
+@media (prefers-reduced-motion:reduce){.deck .rec,.deck .reel b{animation:none}}
 #lyr p{font-size:1.45rem;font-weight:800;margin:0 0 14px;color:var(--tx);opacity:.42;cursor:pointer;transition:opacity .25s,transform .25s;line-height:1.3;transform-origin:left center}
 #lyr p:hover{opacity:.8}#lyr p.past{opacity:.62}#lyr p.on{opacity:1;transform:scale(1.03)}
 #lyr.plain p{cursor:text;opacity:.9;font-size:1.1rem;font-weight:600;margin:0 0 6px;transform:none}
@@ -414,7 +441,8 @@ html.native #full,html.native #qp{padding-top:env(safe-area-inset-top);padding-b
       </div>
       <div class="ctrl" data-ctrl style="margin-top:16px"></div>
       <canvas id="viz" aria-label="Визуализатор спектра"></canvas>
-      <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Эквалайзер и кроссфейд</summary>
+      <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Эквалайзер, кроссфейд, звучание</summary>
+        <div class="chips" style="margin-top:12px;align-items:center"><span class="sm muted">Звучание</span><span data-retro-chips></span></div>
         <div class="eq" id="eq"></div>
         <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
           <button class="pill" id="eqReset">Сброс EQ</button>
@@ -1220,7 +1248,7 @@ const Player = {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     // На телефоне без эквалайзера звук идёт напрямую через плеер Android: у него большой буфер,
     // и музыка не заикается, когда телефон занят (прокрутка, другие приложения). Web Audio включается с эквалайзером.
-    if (NATIVE && !TV && this.eq.every(x => !x)) { this.lite = true; return; } // на телевизоре — Web Audio: работает визуализатор
+    if (NATIVE && !TV && this.eq.every(x => !x) && Retro.mode === 'off') { this.lite = true; return; } // на телевизоре — Web Audio: работает визуализатор
     this.lite = false;
     try {
       // latencyHint 'playback' — крупный аудиобуфер: для плеера задержка не важна, важна плавность
@@ -1228,7 +1256,7 @@ const Player = {
       this.master = this.ctx.createGain(); this.analyser = this.ctx.createAnalyser(); this.analyser.fftSize = 256;
       this.filters = EQ_BANDS.map((f, k) => { const b = this.ctx.createBiquadFilter();
         b.type = k === 0 ? 'lowshelf' : k === EQ_BANDS.length - 1 ? 'highshelf' : 'peaking'; b.frequency.value = f; b.Q.value = 1.1; b.gain.value = this.eq[k]; return b; });
-      this.filters.reduce((a, b) => (a.connect(b), b)).connect(this.master);
+      Retro.build(this.ctx, this.filters.reduce((a, b) => (a.connect(b), b)), this.master); // эквалайзер → кассета/пластинка → громкость
       this.master.connect(this.analyser); this.analyser.connect(this.ctx.destination);
       this.els.forEach((a, k) => { const s = this.ctx.createMediaElementSource(a), g = this.ctx.createGain();
         g.gain.value = k === this.cur ? 1 : 0; s.connect(g); g.connect(this.filters[0]); this.gains[k] = g; a.volume = 1; });
@@ -1834,6 +1862,8 @@ const UI = {
       <div class="line"><div><b>Кроссфейд</b><div class="muted sm">0 — gapless-переход</div></div><div style="display:flex;gap:8px;align-items:center;width:220px"><input type="range" class="xf" min="0" max="12" step="1" value="${Player.xfade}" aria-label="Кроссфейд, секунд"><span class="xfv">${Player.xfade} с</span></div></div>
       <div class="line"><div><b>Склейка без пауз</b><div class="muted sm">Следующий трек загружается заранее и начинается встык. Внутри одного альбома кроссфейд не применяется — концертные альбомы и миксы звучат непрерывно.</div></div>
         <button class="pill ${Player.gapless ? 'on' : ''}" id="gapT" role="switch" aria-checked="${Player.gapless}">${Player.gapless ? 'Вкл' : 'Выкл'}</button></div>
+      <div class="line"><div><b>Звучание</b><div class="muted sm">Кассета — тёплый плотный звук, шипение ленты и лёгкое «плавание» скорости. Пластинка — мягкие верха, тихий треск и щелчки. В «Сейчас играет» вместо обложки крутится пластинка или кассета.</div></div><span data-retro-chips></span></div>
+      ${Retro.mode !== 'off' ? `<div class="line"><div><b>Сила эффекта</b><div class="muted sm">Сколько шума, «плавания» и окраски звука</div></div><div style="display:flex;gap:8px;align-items:center;width:220px"><input type="range" id="retroK" min="0" max="1" step="0.05" value="${Retro.k}" aria-label="Сила эффекта"><span id="retroKv">${Math.round(Retro.k * 100)}%</span></div></div>` : ''}
       <div class="line"><div><b>Умное перемешивание</b><div class="muted sm">Порядок случайный, но один исполнитель и альбом не идут подряд. Треки с высокой оценкой и лайком звучат раньше, а недавно прослушанные и с оценкой 1★ — позже.</div></div>
         <button class="pill ${Queue.smart ? 'on' : ''}" id="smShT" role="switch" aria-checked="${Queue.smart}">${Queue.smart ? 'Вкл' : 'Выкл'}</button></div>
       ${App.api ? `<div class="line"><div><b>MyTunes ${esc(App.version)}</b><div class="muted sm" id="updS">${esc(App.status)}</div></div><button class="pill" id="updC">Проверить обновления</button></div>` : ''}
@@ -1861,6 +1891,7 @@ const UI = {
     $$('[data-acc]').forEach(b => b.onclick = () => { applyTheme(null, b.dataset.acc); this.render(); });
     $('#smShT').onclick = () => { Queue.smart = !Queue.smart; LS.set('smartShuffle', Queue.smart); if (Queue.shuffle) { Queue.doShuffle(); Queue.save(); UI.renderQueue(); } this.render(); };
     $('#gapT').onclick = () => { Player.gapless = !Player.gapless; LS.set('gapless', Player.gapless); this.render(); };
+    Retro.ui(); const rk = $('#retroK'); if (rk) { this.paintRange(rk); rk.oninput = () => { Retro.setK(+rk.value); $('#retroKv').textContent = Math.round(Retro.k * 100) + '%'; this.paintRange(rk); }; }
     $('#updC') && ($('#updC').onclick = () => App.api.check());
     $('#exp') && ($('#exp').onclick = () => Library.exportJSON()); $('#imp') && ($('#imp').onclick = () => $('#jsonIn').click());
     $('#bkSave') && ($('#bkSave').onclick = () => Transfer.exportBackup());
@@ -1979,7 +2010,7 @@ const UI = {
     const t = Player.track;
     $('#bTi').textContent = t ? t.title : 'Ничего не играет'; $('#bAr').textContent = t ? t.artist : '';
     $('#fTi').textContent = t ? t.title : '—'; $('#fAr').textContent = t ? `${t.artist} · ${t.album}` : '';
-    $('#bCv').style.cssText = t ? coverCSS(t) : ''; $('#fcv').style.cssText = t ? coverCSS(t) : `background-image:${gradientFor('x')}`;
+    $('#bCv').style.cssText = t ? coverCSS(t) : ''; $('#fcv').style.cssText = t ? coverCSS(t) : `background-image:${gradientFor('x')}`; Retro.deck();
     const liked = t && Library.isLiked(t.id);
     $$('.like').forEach(b => { b.innerHTML = I(liked ? 'heartF' : 'heart'); b.classList.toggle('on', !!liked); b.setAttribute('aria-label', liked ? 'Убрать из любимых' : 'Добавить в любимые'); b.disabled = !t; });
     document.title = t ? `${t.title} · ${t.artist}` : 'MyTunes';
@@ -2035,7 +2066,7 @@ const UI = {
     if (cur && Date.now() - this._lyrUser > 3500) box.scrollTo({ top: cur.offsetTop - box.clientHeight * 0.36, behavior: force || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   },
   syncControls() {
-    const playing = !Player.el.paused; Connect.changed();
+    const playing = !Player.el.paused; Connect.changed(); Retro.playing();
     $$('[data-a=toggle]').forEach(b => { b.innerHTML = I(playing ? 'pause' : 'play'); b.setAttribute('aria-label', playing ? 'Пауза' : 'Воспроизвести'); });
     $$('[data-a=shuffle]').forEach(b => { b.classList.toggle('on', Queue.shuffle); b.setAttribute('aria-pressed', Queue.shuffle); });
     $$('[data-a=repeat]').forEach(b => { b.classList.toggle('on', Queue.repeat !== 'off'); b.classList.toggle('rep1', Queue.repeat === 'one');
@@ -2052,7 +2083,7 @@ const UI = {
   progress() {
     const a = Player.el, d = a.duration || Player.track?.duration || 0, c = a.currentTime || 0;
     $$('[data-seek]').forEach(r => { if (r.dragging) return; r.value = d ? c / d * 1000 : 0; this.paintRange(r); r.previousElementSibling.textContent = fmt(c); r.nextElementSibling.textContent = fmt(d); r.setAttribute('aria-valuetext', `${fmt(c)} из ${fmt(d)}`); });
-    $('#mprog i').style.width = (d ? c / d * 100 : 0) + '%';
+    $('#mprog i').style.width = (d ? c / d * 100 : 0) + '%'; Retro.prog(c, d);
     if (Date.now() - (this._ps || 0) > 2000) { this._ps = Date.now(); LS.set('pos', c);
       if (d) Native.pos(d, Math.min(c, d));
       if ('mediaSession' in navigator && d && navigator.mediaSession.setPositionState) try { navigator.mediaSession.setPositionState({ duration: d, position: Math.min(c, d), playbackRate: 1 }); } catch {} }
@@ -3104,6 +3135,110 @@ const Connect = {
    Таймер сна: остановить через 15/30/45/60/90 минут или в конце трека.
    В конце времени музыка плавно затихает (8 с) и встаёт на паузу; громкость потом возвращается.
    ===================================================================== */
+/* =====================================================================
+   Звучание «Кассета» / «Пластинка».
+   Звук: после эквалайзера — подъём низа, мягкая перегрузка (tanh), срез верхов и «плавание» скорости
+   (задержка, которую качают медленные генераторы: wow ≈ 0,1–0,2 %, у кассеты ещё и flutter ~6,5 Гц).
+   Шум носителя (шипение ленты / шорох и щелчки пластинки) — заранее посчитанная петля; звучит только во время игры
+   и идёт через общую громкость (затихает с таймером сна и mute).
+   Вид: в «Сейчас играет» вместо обложки — пластинка (обложка на яблоке, тонарм) или кассета (обложка на вкладыше,
+   лента перематывается с левой катушки на правую по ходу трека). На ТВ без вращения — там каждый кадр анимации дорог.
+   ===================================================================== */
+const Retro = {
+  mode: LS.get('retro', 'off'), k: LS.get('retroK', 0.6), n: null, bufs: {},
+  MODES: { off: 'Обычное', tape: 'Кассета', vinyl: 'Пластинка' },
+  set(m) {
+    if (!this.MODES[m]) m = 'off'; this.mode = m; LS.set('retro', m);
+    if (m !== 'off' && Player.lite) { Player.lite = false; clearInterval(Player.fadeTimer); Player.graph(); } // на телефоне эффект требует Web Audio
+    this.apply(); this.deck(); this.ui();
+    toast(m === 'off' ? 'Обычное звучание' : 'Звучание: ' + this.MODES[m].toLowerCase());
+  },
+  setK(v) { this.k = Math.max(0, Math.min(1, +v || 0)); LS.set('retroK', this.k); this.apply(); },
+  build(ctx, from, to) {
+    const n = this.n = { ctx, from, to }, B = (type, f, q, g) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q != null) b.Q.value = q; if (g != null) b.gain.value = g; return b; };
+    n.hp = B('highpass', 30, 0.7); n.bump = B('peaking', 120, 0.9, 0); n.lp = B('lowpass', 16000, 0.6); n.pres = B('peaking', 3200, 0.8, 0);
+    n.sat = ctx.createWaveShaper(); n.sat.oversample = '2x';
+    n.dl = ctx.createDelay(0.05); n.dl.delayTime.value = 0.006;
+    n.wow = ctx.createOscillator(); n.wowG = ctx.createGain(); n.flt = ctx.createOscillator(); n.fltG = ctx.createGain();
+    n.wowG.gain.value = n.fltG.gain.value = 0; n.wow.connect(n.wowG); n.flt.connect(n.fltG); n.wowG.connect(n.dl.delayTime); n.fltG.connect(n.dl.delayTime); n.wow.start(); n.flt.start();
+    n.hp.connect(n.bump); n.bump.connect(n.sat); n.sat.connect(n.pres); n.pres.connect(n.lp); n.lp.connect(n.dl);
+    n.nG = ctx.createGain(); n.nG.gain.value = 0; n.nG.connect(to);
+    this.apply();
+  },
+  curve(dr) { const c = new Float32Array(1024), mk = Math.sqrt(dr); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; c[i] = Math.tanh(dr * x) / dr * mk; } return c; },
+  apply() {
+    const n = this.n; if (!n) return; const m = this.mode, k = this.k, t = n.ctx.currentTime;
+    try { n.from.disconnect(); } catch {} try { n.dl.disconnect(); } catch {}
+    if (m === 'off') { n.from.connect(n.to); this.noise(null); n.wowG.gain.value = n.fltG.gain.value = 0; return; }
+    n.from.connect(n.hp); n.dl.connect(n.to);
+    const P = m === 'tape'
+      ? { hp: 40 + 30 * k, bump: 2.5 * k, bf: 105, pres: -2 * k, lp: 16500 - 8000 * k, dr: 1 + 1.8 * k, wf: 0.65, wd: 0.0005 * k, ff: 6.5, fd: 0.000035 * k }
+      : { hp: 22, bump: 1.8 * k, bf: 160, pres: -1.2 * k, lp: 19000 - 7000 * k, dr: 1 + 1.1 * k, wf: 0.555, wd: 0.0003 * k, ff: 0.1, fd: 0 }; // 33⅓ об/мин = 0,555 Гц
+    n.hp.frequency.setValueAtTime(P.hp, t); n.bump.frequency.setValueAtTime(P.bf, t); n.bump.gain.setValueAtTime(P.bump, t);
+    n.pres.gain.setValueAtTime(P.pres, t); n.lp.frequency.setValueAtTime(P.lp, t); n.sat.curve = this.curve(P.dr);
+    n.wow.frequency.setValueAtTime(P.wf, t); n.wowG.gain.setValueAtTime(P.wd, t); n.flt.frequency.setValueAtTime(P.ff, t); n.fltG.gain.setValueAtTime(P.fd, t);
+    if (n.srcMode !== m) this.noise(m);
+    this.playing();
+  },
+  /* петля шума: кассета — шипение (верха), пластинка — шорох поверхности + мелкие щелчки + редкие «попы» */
+  buf(ctx, m) {
+    const sr = ctx.sampleRate, sec = m === 'vinyl' ? 9 : 5, len = Math.floor(sr * sec), b = ctx.createBuffer(2, len, sr), L = b.getChannelData(0), R = b.getChannelData(1);
+    let seed = 12345; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (const d of [L, R]) { let lp = 0, prev = 0, hp = 0;
+      for (let i = 0; i < len; i++) { const w = rnd() * 2 - 1;
+        if (m === 'tape') { hp = w - prev; prev = w; lp += (hp - lp) * 0.5; d[i] = lp * 0.012; } else { lp += (w - lp) * 0.06; d[i] = lp * 0.03; } } }
+    if (m === 'vinyl') {
+      const tick = (at, amp, ms, pop) => { const N = Math.max(2, Math.floor(sr * ms / 1000)), sg = rnd() < 0.5 ? -1 : 1, pan = rnd();
+        for (let j = 0; j < N && at + j < len; j++) { const v = sg * amp * (pop ? Math.sin(Math.PI * j / N) * Math.exp(-j / N) : Math.exp(-j / (N / 4)));
+          L[at + j] += v * (1 - 0.6 * pan); R[at + j] += v * (0.4 + 0.6 * pan); } };
+      for (let x = 0; x < sec * 26; x++) tick(Math.floor(rnd() * len), 0.012 + rnd() ** 3 * 0.07, 0.25 + rnd() * 0.4);
+      for (let x = 0; x < Math.round(sec * 0.45); x++) tick(Math.floor(rnd() * len), 0.07 + rnd() * 0.1, 1.2 + rnd() * 1.6, true);
+    }
+    const fd = Math.floor(sr * 0.05); for (let i = 0; i < fd; i++) { const g = i / fd; for (const d of [L, R]) d[len - 1 - i] = d[len - 1 - i] * g + d[fd - 1 - i] * (1 - g); } // шов петли не щёлкает
+    return b;
+  },
+  noise(m) {
+    const n = this.n; if (n.src) { try { n.src.stop(); } catch {} n.src.disconnect(); n.src = null; } n.srcMode = m; if (!m) return;
+    const s = n.ctx.createBufferSource(); s.buffer = this.bufs[m] || (this.bufs[m] = this.buf(n.ctx, m)); s.loop = true; s.connect(n.nG); s.start(); n.src = s;
+  },
+  playing() {
+    const on = !!Player.track && !Player.el.paused, f = $('#full');
+    const n = this.n; if (n) { const t = n.ctx.currentTime, g = on && this.mode !== 'off' ? (this.mode === 'tape' ? 0.4 + 0.6 * this.k : this.k) : 0;
+      n.nG.gain.cancelScheduledValues(t); n.nG.gain.setTargetAtTime(g, t, on ? 0.15 : 0.04); }
+    if (f) { f.classList.toggle('rplay', on); f.classList.toggle('rspin', on && !TV); }
+  },
+  prog(c, d) { if (this.mode === 'tape') $('#fcv .deck')?.style.setProperty('--p', d ? Math.min(1, c / d).toFixed(3) : 0); },
+  deck() {
+    const f = $('#full'), cv = $('#fcv'); if (!f || !cv) return; const m = this.mode;
+    f.classList.toggle('vinyl', m === 'vinyl'); f.classList.toggle('tape', m === 'tape');
+    let d = $('.deck', cv);
+    if (m === 'off') { d?.remove(); return; }
+    if (!d || d.dataset.m !== m) {
+      d?.remove(); d = document.createElement('div'); d.className = 'deck'; d.dataset.m = m; d.setAttribute('aria-hidden', 'true');
+      d.innerHTML = m === 'vinyl'
+        ? '<div class="rec"><div class="lab"></div><i class="hole"></i></div><div class="sheen"></div>'
+          + '<svg class="arm" viewBox="0 0 100 100"><circle cx="80" cy="18" r="10" fill="#9a9a9a"/><circle cx="80" cy="18" r="5" fill="#5c5c5c"/>'
+          + '<path d="M80 18 L66 66 Q63 76 57 82" fill="none" stroke="#d6d6d6" stroke-width="3.2" stroke-linecap="round"/>'
+          + '<rect x="49" y="79" width="11" height="15" rx="2" fill="#bdbdbd" transform="rotate(38 54 86)"/><rect x="83" y="3" width="8" height="9" rx="2" fill="#707070"/></svg>'
+        : '<div class="cas"><i class="sc" style="left:2%;top:4%"></i><i class="sc" style="right:2%;top:4%"></i><i class="sc" style="left:2%;bottom:5%"></i><i class="sc" style="right:2%;bottom:5%"></i>'
+          + '<div class="lbl"><div class="band"><div class="lab"></div><div class="tx"><b class="tt"></b><span class="ta"></span></div></div><div class="lines"></div><b class="sd">A</b><span class="ty">C90 · TYPE I</span>'
+          + '<div class="win"><i class="reel l"><b></b></i><i class="reel r"><b></b></i></div></div><div class="bt"><i style="left:22%"></i><i style="left:73%"></i></div></div>';
+      cv.append(d);
+    }
+    const img = cv.style.backgroundImage, t = Player.track; $$('.lab', d).forEach(e => e.style.backgroundImage = img);
+    if (m === 'tape') { $('.tt', d).textContent = t ? t.title : 'MyTunes'; $('.ta', d).textContent = t ? t.artist : ''; const a = Player.el; this.prog(a.currentTime || 0, a.duration || 0); }
+    this.playing();
+  },
+  /* переключатели «Обычное / Кассета / Пластинка» — в настройках и в «Сейчас играет» */
+  ui() {
+    $$('[data-retro-chips]').forEach(box => {
+      if (!box.firstChild) { box.className = 'chips'; box.innerHTML = Object.entries(this.MODES).map(([k, v]) => '<button class="pill" data-retro="' + k + '">' + v + '</button>').join('');
+        box.addEventListener('click', e => { const b = e.target.closest('[data-retro]'); if (b && b.dataset.retro !== this.mode) { this.set(b.dataset.retro); if (UI.route === 'settings') UI.render(); } }); }
+      $$('[data-retro]', box).forEach(b => { const on = b.dataset.retro === this.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    });
+  },
+};
+
 const Sleep = {
   end: 0, endOfTrack: false, timer: null, fading: false,
   left() { return this.endOfTrack ? 'end' : this.end ? Math.max(1000, this.end - Date.now()) : 0; },
@@ -3267,6 +3402,7 @@ let INTRO_T0 = 0; requestAnimationFrame(() => INTRO_T0 = performance.now()); // 
   App.init().catch(e => console.error(e));
   Transfer.startAuto(); // автосинхронизация с привязанным компьютером
   Connect.start(); // пульт и перенос музыки между устройствами
+  Retro.ui(); Retro.deck(); // кассета / пластинка
 })().finally(() => { // заставка видна не меньше 2 с, затем плавно исчезает
   const el = $('#intro'); if (!el) return;
   const hide = () => { el.classList.add('out'); setTimeout(() => el.remove(), 600); };
