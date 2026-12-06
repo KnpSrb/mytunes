@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('mtApp', {
   version: () => ipcRenderer.invoke('version'),
+  host: () => ipcRenderer.invoke('host'),
   // страница готова — вернуть файлы, с которыми приложение было запущено
   ready: () => ipcRenderer.invoke('ready'),
   check: () => ipcRenderer.invoke('update-check'),

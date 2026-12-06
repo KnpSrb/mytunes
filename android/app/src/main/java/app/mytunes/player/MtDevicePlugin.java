@@ -41,6 +41,9 @@ public class MtDevicePlugin extends Plugin {
                 if (a.getAddress() instanceof Inet4Address && !a.getAddress().isLoopbackAddress()) { ip = a.getAddress().getHostAddress(); break; }
         } catch (Exception ignored) { }
         r.put("ip", ip);
+        // модель — для списка устройств на пульте («Телевизор (Smart TV Pro)»)
+        String mf = android.os.Build.MANUFACTURER == null ? "" : android.os.Build.MANUFACTURER, md = android.os.Build.MODEL == null ? "" : android.os.Build.MODEL;
+        r.put("model", tv || md.toLowerCase().startsWith(mf.toLowerCase()) ? md : (mf.isEmpty() ? md : Character.toUpperCase(mf.charAt(0)) + mf.substring(1) + " " + md));
         call.resolve(r);
     }
 

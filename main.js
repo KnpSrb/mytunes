@@ -210,6 +210,7 @@ else {
   app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
   ipcMain.handle('version', () => app.getVersion());
+  ipcMain.handle('host', () => os.hostname()); // имя компьютера — для списка устройств (пульт)
   ipcMain.handle('ready', () => { rendererReady = true; const p = pending; pending = []; return readFiles(p); });
   ipcMain.handle('update-check', () => checkUpdates());
   ipcMain.handle('update-install', () => { if (updater) updater.quitAndInstall(); });

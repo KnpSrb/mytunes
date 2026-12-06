@@ -325,6 +325,20 @@ html.native #full,html.native #qp{padding-top:env(safe-area-inset-top);padding-b
 .pairbox{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:8px;background:var(--p2);margin:8px 0 12px}
 .tfbar{height:6px;background:var(--p3);border-radius:3px;overflow:hidden;margin-top:8px}.tfbar i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* устройства (Connect) и таймер сна */
+.devB.on,.sleepB.on{color:var(--ac)}.devB{position:relative}.devB.on::after{content:'';position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--ac)}
+.devs{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.dev{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border-radius:10px;background:var(--p3)}
+.dev.me{background:none;border:1px solid var(--p3)}
+.dev .dk{width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:8px;background:#ffffff12}.dev .dk svg{width:22px;height:22px;fill:currentColor}
+.dev.play .dk{color:var(--ac)}.dev .di{flex:1 1 220px;min-width:0}.dev .di b{display:block}.dev .di span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev .da{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}.dev .da .btn{padding:8px 14px;font-size:.85rem}
+.rmt{margin-top:14px;padding:16px;border-radius:12px;background:var(--p3)}
+.rmt .rt{display:flex;gap:14px;align-items:center}.rmt .rt .cv{width:64px;height:64px;border-radius:6px}
+.rmt .rb{display:flex;justify-content:center;align-items:center;gap:14px;margin:12px 0 6px}
+.rmt .rr{display:flex;align-items:center;gap:10px}.rmt .rr input{flex:1}
+.sleeps{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:12px 0}
+.sleeps .btn{padding:12px 10px}
 </style>
 </head>
 <body>
@@ -361,6 +375,8 @@ html.native #full,html.native #qp{padding-top:env(safe-area-inset-top);padding-b
     <div class="ctrl" data-ctrl></div>
     <div class="right">
       <button class="ib" id="lyrBtn" aria-label="Текст песни" title="Текст песни (L)"><span data-i="mic"></span></button>
+      <button class="ib sleepB" data-sleep aria-label="Таймер сна" title="Таймер сна"><span data-i="moon"></span></button>
+      <button class="ib devB" data-devs aria-label="Устройства" title="Где играть"><span data-i="devices"></span></button>
       <button class="ib" id="qBtn" aria-label="Очередь" title="Очередь"><span data-i="queue"></span></button>
       <button class="ib" id="muteBtn" aria-label="Выключить звук"><span data-i="vol"></span></button>
       <input type="range" id="vol" min="0" max="1" step="0.01" aria-label="Громкость">
@@ -387,7 +403,7 @@ html.native #full,html.native #qp{padding-top:env(safe-area-inset-top);padding-b
   <div style="display:flex;justify-content:space-between;padding:16px 24px">
     <button class="ib" id="fClose" aria-label="Свернуть"><span data-i="down"></span></button>
     <b style="align-self:center">Сейчас играет</b>
-    <div style="display:flex;gap:4px"><button class="ib" id="fLyrB" aria-label="Текст песни" title="Текст песни (L)"><span data-i="mic"></span></button><button class="ib" id="fQ" aria-label="Очередь"><span data-i="queue"></span></button></div>
+    <div style="display:flex;gap:4px"><button class="ib" id="fLyrB" aria-label="Текст песни" title="Текст песни (L)"><span data-i="mic"></span></button><button class="ib sleepB" data-sleep aria-label="Таймер сна" title="Таймер сна"><span data-i="moon"></span></button><button class="ib devB" data-devs aria-label="Устройства" title="Где играть"><span data-i="devices"></span></button><button class="ib" id="fQ" aria-label="Очередь"><span data-i="queue"></span></button></div>
   </div>
   <div class="wrap">
     <div><div class="cv" id="fcv"></div><div id="lyr" aria-label="Текст песни"></div></div>
@@ -481,6 +497,11 @@ function sortable(box, sel, onMove) {
 
 /* Inline SVG-иконки */
 const ICONS = {
+  devices:'<svg viewBox="0 0 24 24"><path d="M5 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v14h9V5zm4.5 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0 4.5a3.25 3.25 0 1 1 0 6.5 3.25 3.25 0 0 1 0-6.5zm0 2a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zM18 7h2a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-2v-2h1V9h-1z"/></svg>',
+  moon:'<svg viewBox="0 0 24 24"><path d="M14.5 2.5A9.5 9.5 0 1 0 21.5 17 8 8 0 0 1 14.5 2.5zm-3.2 2.3a10 10 0 0 0 6.9 12.6 7.5 7.5 0 1 1-6.9-12.6z"/></svg>',
+  kpc:'<svg viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6z"/></svg>',
+  kphone:'<svg viewBox="0 0 24 24"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v14h10V4zm5 15a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>',
+  ktv:'<svg viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v10h16V6zm3 14h10v2H7z"/></svg>',
   logo:'<svg viewBox="0 0 24 24" style="width:28px;height:28px"><circle cx="12" cy="12" r="11"/><g fill="#000"><rect x="5.95" y="9.6" width="2.2" height="5.2" rx="1.1"/><rect x="9.25" y="6.2" width="2.2" height="11.6" rx="1.1"/><rect x="12.55" y="8.1" width="2.2" height="7.8" rx="1.1"/><rect x="15.85" y="10.1" width="2.2" height="3.8" rx="1.1"/></g></svg>',
   grip:'<svg viewBox="0 0 24 24"><path d="M9 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0 6.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0 6.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm9-13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0 6.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0 6.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg>',
   qr:'<svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm2 2h2v2h-2zm-6 2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm2 2h2v2h-2z"/></svg>',
@@ -863,7 +884,7 @@ const Library = {
   list() { return [...this.tracks.values()]; },
   get(id) { return this.tracks.get(id); },
   /* Импорт файлов: проверка формата, теги, длительность, запись в БД */
-  async addFiles(files) {
+  async addFiles(files, quiet) {
     files = [...files]; if (!files.length) return;
     // ZIP-архивы распаковываем и берём из них аудиофайлы
     const flat = [];
@@ -906,7 +927,7 @@ const Library = {
       }
     }
     UI.busy(false);
-    if (ok) toast(`Добавлено треков: ${ok}`);
+    if (ok && !quiet) toast(`Добавлено треков: ${ok}`);
     await attachLeft(); UI.refresh(); return added;
   },
   /* Оценка 1–5 (повторное нажатие той же оценки снимает её) */
@@ -1253,6 +1274,7 @@ const Player = {
     Queue.i--; this.load(true);
   },
   onEnded() {
+    if (Sleep.endOfTrack) return Sleep.stopNow(); // таймер сна «в конце трека»
     if (Queue.repeat === 'one') { this.el.currentTime = 0; this.play(); return; }
     this.next(false);
   },
@@ -1266,7 +1288,7 @@ const Player = {
      поэтому старт мгновенный. Без кроссфейда момент переключения ловится таймером с шагом 4 мс,
      а не по timeupdate (он срабатывает лишь раз в ~250 мс) — так треки идут без паузы. */
   async checkFade() {
-    const a = this.el; if (this.fading || (!this.gains.length && !this.lite) || !a.duration || a.paused || Queue.repeat === 'one') return;
+    const a = this.el; if (Sleep.endOfTrack || this.fading || (!this.gains.length && !this.lite) || !a.duration || a.paused || Queue.repeat === 'one') return;
     const left = a.duration - a.currentTime, n = Queue.peek(false); if (n < 0) return;
     const id = Queue.list[n], nt = Library.get(id); if (!nt) return;
     const xf = Math.min(this.xfFor(this.track, nt), a.duration / 3);
@@ -1302,7 +1324,7 @@ const Player = {
   applyVolume() {
     const v = this.muted ? 0 : this.volume * this.volume; // квадратичная кривая — естественнее на слух
     if (this.master) this.master.gain.value = v; else this.liteVol();
-    LS.set('volume', this.volume); LS.set('muted', this.muted); UI.syncVolume?.();
+    LS.set('volume', this.volume); LS.set('muted', this.muted); UI.syncVolume?.(); if (!Sleep.fading) Connect.changed();
   },
   setEq(k, db) { this.eq[k] = db; if (this.filters[k]) this.filters[k].gain.value = db; LS.set('eq', this.eq);
     if (this.lite && db) { this.lite = false; clearInterval(this.fadeTimer); this.graph(); } }, // эквалайзер на телефоне включает Web Audio
@@ -1341,6 +1363,8 @@ const UI = {
       <div class="prog"><span data-cur>0:00</span><input type="range" data-seek min="0" max="1000" value="0" aria-label="Позиция трека"><span data-dur>0:00</span></div>`; });
     document.addEventListener('click', e => {
       const a = e.target.closest('[data-a]'); if (a) { const f = { shuffle: () => Queue.toggleShuffle(), prev: () => Player.prev(), toggle: () => Player.toggle(), next: () => Player.next(), repeat: () => Queue.cycleRepeat() }[a.dataset.a]; f && f(); }
+      if (e.target.closest('[data-devs]')) Connect.open();
+      if (e.target.closest('[data-sleep]')) Sleep.menu();
       const g = e.target.closest('[data-go]'); if (g) { this.go(g.dataset.go, g.dataset.arg); if (window.innerWidth <= 768) $('#full').classList.remove('open'); }
       if (!e.target.closest('#menu')) this.closeMenu();
     });
@@ -2011,7 +2035,7 @@ const UI = {
     if (cur && Date.now() - this._lyrUser > 3500) box.scrollTo({ top: cur.offsetTop - box.clientHeight * 0.36, behavior: force || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   },
   syncControls() {
-    const playing = !Player.el.paused;
+    const playing = !Player.el.paused; Connect.changed();
     $$('[data-a=toggle]').forEach(b => { b.innerHTML = I(playing ? 'pause' : 'play'); b.setAttribute('aria-label', playing ? 'Пауза' : 'Воспроизвести'); });
     $$('[data-a=shuffle]').forEach(b => { b.classList.toggle('on', Queue.shuffle); b.setAttribute('aria-pressed', Queue.shuffle); });
     $$('[data-a=repeat]').forEach(b => { b.classList.toggle('on', Queue.repeat !== 'off'); b.classList.toggle('rep1', Queue.repeat === 'one');
@@ -2263,8 +2287,12 @@ const Demo = {
   LYRICS: '[00:02.00]Огни на воде дрожат и зовут\n[00:07.50]Мы снова не спим до утра\n[00:13.00]Город поёт, и машины плывут\n[00:18.50]По рекам ночного стекла\n[00:24.00]Неон отражается в наших глазах\n[00:29.50]И время стоит на часах\n[00:35.00]Огни на воде, огни на воде\n[00:40.50]Мы снова не спим до утра\n[00:46.00]Огни на воде, огни на воде\n[00:51.50]И город поёт до утра',
 
   /* ---------- музыка ---------- */
+  /* Синтез трека. После двух вступительных тактов музыка повторяется каждые prog.length тактов, поэтому
+     рендерится только вступление и две петли (≈10 тактов вместо всей длины — в 2–4 раза быстрее, на ТВ это минуты),
+     а дальше вторая петля (в ней уже есть «хвосты» нот из предыдущего такта) копируется встык до нужной длины. */
   async music(A, k, dur = 60) {
-    const sr = 22050, ctx = new OfflineAudioContext(1, sr * dur, sr), beat = 60 / A.bpm, bar = beat * 4;
+    const sr = 22050, beat = 60 / A.bpm, bar = beat * 4, L = A.prog.length, loopBars = 2 + 2 * L, rlen = Math.min(dur, loopBars * bar + 0.5);
+    const ctx = new OfflineAudioContext(1, Math.ceil(sr * rlen), sr);
     const comp = ctx.createDynamicsCompressor(), out = ctx.createGain(); out.gain.value = 0.55; out.connect(comp); comp.connect(ctx.destination);
     const sc = A.minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11], deg = d => sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
     const hz = n => 440 * 2 ** ((A.root + n - 69) / 12);
@@ -2281,15 +2309,22 @@ const Demo = {
     const kick = t => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
       g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.32); };
     const drums = A.bpm > 76, arpType = A.square ? 'square' : 'triangle';
-    for (let b = 0, t = 0; t < dur - 0.5; b++, t += bar) {
+    for (let b = 0, t = 0; t < rlen - 0.5; b++, t += bar) {
       const d = prog[b % prog.length], ch = [deg(d), deg(d + 2), deg(d + 4)], intro = b < 2;
-      padBus.frequency.setValueAtTime(900 + 500 * Math.sin(b), t); ch.forEach(n => note('sawtooth', hz(n), t, bar * 0.98, 0.05, padBus)); // пэд
+      padBus.frequency.setValueAtTime(900 + 500 * Math.sin(b < 2 ? b : 2 + (b - 2) % L), t); ch.forEach(n => note('sawtooth', hz(n), t, bar * 0.98, 0.05, padBus)); // пэд
       for (let i = 0; i < 8; i++) if (!intro || i % 4 === 0) note('triangle', hz(ch[0] - 12), t + i * beat / 2, beat / 2 * 0.9, i % 2 ? 0.16 : 0.24); // бас
       if (!intro) for (let i = 0; i < 16; i++) { const n = ch[(i + (i >> 2)) % 3] + 12 * (1 + (i % 8 > 5)); if ((i * 7 + k) % 5 !== 0) note(arpType, hz(n), t + i * beat / 4, beat / 4 * 0.8, A.square ? 0.035 : 0.06, arpBus); } // арпеджио
       if (drums && !intro) for (let i = 0; i < 4; i++) { kick(t + i * beat); hat(t + i * beat + beat / 2, 0.18); }
     }
-    out.gain.setValueAtTime(0.0001, 0); out.gain.exponentialRampToValueAtTime(0.55, 1.5); out.gain.setValueAtTime(0.55, dur - 2.5); out.gain.exponentialRampToValueAtTime(0.0001, dur);
-    return this.wav(await ctx.startRendering());
+    out.gain.setValueAtTime(0.0001, 0); out.gain.exponentialRampToValueAtTime(0.55, 1.5);
+    const r = (await ctx.startRendering()).getChannelData(0), n = Math.floor(sr * dur), d = new Float32Array(n);
+    if (rlen >= dur) d.set(r.subarray(0, n));
+    else { // вступление + первая петля как есть, дальше — повтор второй петли
+      const a = Math.round((2 + L) * bar * sr), b = Math.round(loopBars * bar * sr), seg = r.subarray(a, b);
+      d.set(r.subarray(0, Math.min(a, n))); for (let o = a; o < n; o += seg.length) d.set(seg.subarray(0, Math.min(seg.length, n - o)), o);
+    }
+    const fo = Math.floor(2.5 * sr); for (let i = 0; i < fo && i < n; i++) d[n - 1 - i] *= (i / fo) ** 2; // плавное затухание в конце
+    return this.wav({ getChannelData: () => d, sampleRate: sr });
   },
   wav(buf) {
     const d = buf.getChannelData(0), n = d.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
@@ -2319,20 +2354,29 @@ const Demo = {
     return new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
   },
   /* ---------- наполнение ---------- */
+  /* Наполнение. Музыка синтезируется по 4 трека параллельно; каждый готовый трек сразу попадает в медиатеку.
+     seed() возвращается, как только готов первый трек (заставка уходит, слушать можно сразу),
+     остальное дозревает в фоне; оценки, плейлисты и история прослушиваний — когда готовы все треки (this.done). */
   async seed() {
-    // музыка синтезируется по 4 трека параллельно (офлайн-рендер идёт в отдельных потоках)
-    const jobs = this.ALBUMS.flatMap(A => A.tracks.map((title, k) => ({ A, k, title }))), files = Array(jobs.length); let n = 0, next = 0;
-    UI.busy(true, `готовим демо-медиатеку: 0 из ${jobs.length}`);
-    await Promise.all(Array.from({ length: 4 }, async () => { while (next < jobs.length) { const j = jobs[next], at = next++;
-      files[at] = new File([await this.music(j.A, j.k, 54 + ((j.k * 13 + j.A.year) % 5) * 9)], `${j.A.artist} - ${j.title}.wav`, { type: 'audio/wav' });
-      UI.busy(true, `готовим демо-медиатеку: ${++n} из ${jobs.length}`); } }));
-    await Library.addFiles(files); UI.busy(false);
-    const now = Date.now(), D = 864e5, all = Library.list(), byTitle = t => all.find(x => x.title === t);
-    let k = 0;
-    for (const A of this.ALBUMS) { const cv = [];
-      for (const [i, title] of A.tracks.entries()) { const t = byTitle(title); if (!t) continue; if (!cv[i % 2]) cv[i % 2] = await this.cover(A, i % 2);
-        t.album = A.album; t.year = String(A.year); t.cover = cv[0]; t.added = now - (40 - k++ * 2) * D; t.mod = 0; await Storage.put('tracks', t); } }
-    const id = t => byTitle(t)?.id, ids = ts => ts.map(id).filter(Boolean);
+    const jobs = this.ALBUMS.flatMap(A => A.tracks.map((title, k) => ({ A, k, title }))), now = Date.now(), D = 864e5, covers = new Map();
+    let n = 0, next = 0, chain = Promise.resolve(), first; const firstReady = new Promise(r => first = r);
+    const prog = () => UI.busy(true, `готовим демо-медиатеку: ${n} из ${jobs.length}`); prog();
+    const add = async (j, at, file) => { // по одному — медиатека не любит параллельных добавлений
+      await Library.addFiles([file], true);
+      const t = Library.list().find(x => x.title === j.title && x.artist === j.A.artist);
+      if (t) { if (!covers.has(j.A.album)) covers.set(j.A.album, await this.cover(j.A, 0));
+        t.album = j.A.album; t.year = String(j.A.year); t.cover = covers.get(j.A.album); t.added = now - (40 - at * 2) * D; t.mod = 0; await Storage.put('tracks', t); }
+      n++; if (n < jobs.length) prog(); else UI.busy(false); if (n === 1) first(); else { clearTimeout(this._rf); this._rf = setTimeout(() => UI.refresh(), 400); }
+    };
+    this.done = Promise.all(Array.from({ length: 4 }, async () => { while (next < jobs.length) { const j = jobs[next], at = next++;
+      const file = new File([await this.music(j.A, j.k, 54 + ((j.k * 13 + j.A.year) % 5) * 9)], `${j.A.artist} - ${j.title}.wav`, { type: 'audio/wav' });
+      await (chain = chain.then(() => add(j, at, file))); } }))
+      .then(() => this.finish()).catch(e => { console.error(e); UI.busy(false); first(); });
+    await firstReady;
+  },
+  async finish() {
+    const all = Library.list(), byTitle = t => all.find(x => x.title === t);
+    const id = t => byTitle(t)?.id, ids = ts => ts.map(id).filter(Boolean), now = Date.now(), D = 864e5;
     // оценки, текст песни, лайки
     for (const [t, r] of [['Огни на воде', 5], ['Неоновый дождь', 5], ['Северное сияние', 5], ['Кофе в шесть утра', 4], ['Клубок', 4], ['Первый уровень', 4], ['Пустой перрон', 3], ['Финальный босс', 2]]) { const x = byTitle(t); if (x) { x.rating = r; await Storage.put('tracks', x); } }
     const lt = byTitle('Огни на воде'); if (lt) { lt.lyrics = this.LYRICS; await Storage.put('tracks', lt); }
@@ -2351,13 +2395,13 @@ const Demo = {
     Stats.log = log; Stats.save();
     for (const t of all) { const L = log.filter(e => e.i === t.id); t.plays = L.length; t.lastPlayed = L.length ? L[L.length - 1].t : 0; t.skips = L.filter(e => e.s < 30).length; await Storage.put('tracks', t); }
     Library.recent = [...new Set(log.slice().reverse().map(e => e.i))].slice(0, 30); LS.set('recent', Library.recent);
-    Rec._m = null; LS.set('demoSeeded', 1);
+    Rec._m = null; LS.set('demoSeeded', 1); UI.refresh();
   },
   async reset() {
     Player.pause(); Player.track = null; Queue.set([]);
     for (const id of [...Library.tracks.keys()]) await Library.remove(id); for (const p of [...Library.playlists]) await Library.removePl(p.id);
     LS.set('removed', {}); Library.plDel = {}; LS.set('plDel', {}); Library.likeMod = {}; LS.set('likeMod', {});
-    await this.seed(); UI.refresh(); UI.go('home'); toast('Демо-медиатека пересоздана');
+    await this.seed(); await this.done; UI.refresh(); UI.go('home'); toast('Демо-медиатека пересоздана');
   },
 };
 
@@ -2691,6 +2735,7 @@ const Transfer = {
       if (p[0] === 'plcover') return B(Library.pl(p[1])?.cover);
     } else if (q.method === 'POST' && q.body) {
       const u = q.body;
+      if (p[0] === 'connect') return J(await Connect.hubHandle(JSON.parse(new TextDecoder().decode(u))));
       if (p[0] === 'track') {
         const ml = new DataView(u.buffer, u.byteOffset, u.byteLength).getUint32(0, true), m = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + ml))), a0 = 4 + ml;
         const audio = new Blob([u.subarray(a0, a0 + m.audioSize)], { type: m.mime || '' });
@@ -2840,6 +2885,264 @@ const TVNav = {
   },
 };
 
+/* =====================================================================
+   MyTunes Connect — пульт и перенос музыки между устройствами (как Spotify Connect).
+   Все устройства связываются через «центр» — компьютер, к которому они привязаны для синхронизации
+   (обычно мини‑ПК, работающий круглосуточно). Компьютер с включённой синхронизацией и без своей
+   привязки сам и есть центр. Каждое устройство держит к центру «долгий» запрос: центр отвечает сразу,
+   как только для устройства появилась команда или другое устройство сменило трек, паузу или громкость.
+   Треки на устройствах находятся по id, а если медиатеки собирались раздельно — по файлу и названию.
+   ===================================================================== */
+const Connect = {
+  id: LS.get('devId', '') || (() => { const v = uid(); LS.set('devId', v); return v; })(),
+  host: '', model: '', devices: [], online: false, hubHost: '', fails: 0, panel: null, ctl: null,
+  reg: new Map(), waiters: new Map(), // только у центра: устройства и их ожидающие запросы
+  kind() { return TV ? 'tv' : NATIVE ? 'phone' : 'pc'; },
+  myName() {
+    const n = LS.get('devName', ''); if (n) return n;
+    const k = this.kind(); return k === 'pc' ? this.host || 'Компьютер' : k === 'tv' ? 'Телевизор' + (this.model ? ' (' + this.model + ')' : '') : this.model || 'Телефон';
+  },
+  mode() { return Transfer.pair() ? 'client' : Transfer.share ? 'hub' : 'off'; },
+  state() {
+    const t = Player.track, el = Player.el;
+    return { t: t ? { id: t.id, title: t.title, artist: t.artist, fileName: t.fileName, size: t.size, dur: el.duration || t.duration || 0 } : null,
+      pos: el.currentTime || 0, playing: !!t && !el.paused, vol: Player.muted ? 0 : Player.volume, at: Date.now(), sleep: Sleep.left() };
+  },
+  me() { return { id: this.id, name: this.myName(), kind: this.kind(), state: this.state() }; },
+  async start() {
+    try { this.host = (await App.api?.host?.()) || ''; } catch {}
+    try { this.model = (await Native.device())?.model || ''; } catch {}
+    this.loop();
+    setInterval(() => { if (this.panel && this.ctl) this.renderCtl(true); }, 500); // позиция трека на пульте идёт сама
+  },
+  // ---------- центр ----------
+  list() {
+    const now = Date.now(), out = [{ ...this.me(), hub: true }];
+    for (const d of this.reg.values()) if (d.id !== this.id && now - d.seen < 45e3) out.push({ id: d.id, name: d.name, kind: d.kind, state: d.state });
+    return out;
+  },
+  notify(except) { for (const [id, fin] of [...this.waiters]) if (id !== except) fin(); if (except !== this.id) { this.devices = this.list(); this.render(); } },
+  enqueue(to, cmd) {
+    if (to === this.id) return this.exec(cmd);
+    const d = this.reg.get(to); if (!d) return; d.q.push(cmd); this.waiters.get(to)?.();
+  },
+  async hubHandle(b) {
+    const me = b.me && typeof b.me.id === 'string' ? b.me : null;
+    if (me) { const old = this.reg.get(me.id); this.reg.set(me.id, { id: me.id, name: String(me.name || '').slice(0, 60), kind: me.kind, state: me.state, seen: Date.now(), q: old?.q || [] });
+      if (b.ev || !old) this.notify(me.id); }
+    if (b.send && b.send.cmd) this.enqueue(b.send.to, { ...b.send.cmd, from: me?.id });
+    const take = () => { const r = me && this.reg.get(me.id), cmds = r ? r.q.splice(0) : []; return { cmds, devices: this.list(), hub: this.id }; };
+    if (!b.wait || !me || this.reg.get(me.id).q.length) return take();
+    return new Promise(res => {
+      this.waiters.get(me.id)?.(); // прежний запрос этого устройства отпускаем
+      const fin = () => { clearTimeout(tm); if (this.waiters.get(me.id) === fin) this.waiters.delete(me.id); res(take()); };
+      const tm = setTimeout(fin, 20e3); this.waiters.set(me.id, fin);
+    });
+  },
+  // ---------- устройство ----------
+  async post(body, timeout) {
+    const p = Transfer.pair(); if (!p) throw new Error('nopair');
+    const norm = h => /:\d+$/.test(h) ? h : h + ':47800', hosts = [...new Set([this.hubHost, ...p.hosts].filter(Boolean).map(norm))];
+    let err;
+    for (const h of hosts) {
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), h === this.hubHost ? timeout : Math.min(timeout, 4000));
+      try { const r = await fetch('http://' + h + '/mt/connect?code=' + encodeURIComponent(p.code), { method: 'POST', body: JSON.stringify(body), signal: ctl.signal });
+        if (!r.ok) throw new Error('HTTP ' + r.status); this.hubHost = h; return await r.json(); }
+      catch (e) { err = e; } finally { clearTimeout(tm); }
+    }
+    throw err;
+  },
+  async loop() {
+    const nap = ms => new Promise(r => setTimeout(r, ms));
+    for (;;) {
+      const m = this.mode();
+      if (m === 'hub') { this.online = true; this.devices = this.list(); this.render(); await nap(5000); continue; }
+      if (m === 'off' || (NATIVE && !TV && document.hidden)) { this.online = false; this.render(); await nap(4000); continue; } // телефон в фоне не опрашивает
+      // пока адрес центра не известен — короткий запрос (адреса перебираются по 4 с), потом — ожидание команд до 20 с
+      try { const w = !!this.hubHost; this.got(await this.post({ me: this.me(), wait: w }, w ? 30e3 : 4000)); this.fails = 0; }
+      catch { this.hubHost = ''; this.online = false; this.render(); await nap(Math.min(30e3, 2000 * ++this.fails)); }
+    }
+  },
+  got(r) { this.online = true; if (r.devices) this.devices = r.devices; for (const c of r.cmds || []) this.exec(c); this.render(); },
+  async send(to, cmd) {
+    if (to === this.id) return this.exec(cmd);
+    const m = this.mode(); if (m === 'hub') return this.enqueue(to, { ...cmd, from: this.id });
+    try { this.got(await this.post({ me: this.me(), send: { to, cmd } }, 8000)); }
+    catch { toast('Нет связи с центральным компьютером', 1); }
+  },
+  /* своё состояние поменялось — сразу сообщаем (не чаще раза в 0,3 с) */
+  changed() {
+    clearTimeout(this._ch); this._ch = setTimeout(() => {
+      const m = this.mode();
+      if (m === 'hub') this.notify(this.id), this.devices = this.list(), this.render();
+      else if (m === 'client' && this.online) this.post({ me: this.me(), ev: true }, 8000).then(r => this.got(r)).catch(() => {});
+    }, 300);
+  },
+  async exec(c) {
+    switch (c.type) {
+      case 'toggle': Player.toggle(); break; case 'play': Player.play(); break; case 'pause': Player.pause(); break;
+      case 'next': Player.next(); break; case 'prev': Player.prev(); break;
+      case 'seek': Player.seek(+c.pos || 0); break; case 'vol': Player.setVolume(+c.v || 0); break;
+      case 'sleep': Sleep.set(c.v, true); break;
+      case 'handoff': return this.handoff(c.to);
+      case 'load': return this.load(c);
+      case 'notice': return toast(String(c.text || ''), !!c.err);
+    }
+    this.changed();
+  },
+  /* перенос: очередь (до 300 треков вокруг текущего) и место в треке уходят на другое устройство, здесь — пауза */
+  async handoff(to) {
+    const t = Player.track; if (!t) return toast('Сейчас ничего не играет');
+    const from = Math.max(0, Queue.i - 50), items = Queue.list.slice(from, from + 300).map(id => Library.get(id)).filter(Boolean)
+      .map(x => ({ id: x.id, fileName: x.fileName, size: x.size, title: x.title, artist: x.artist }));
+    const index = Math.max(0, items.findIndex(x => x.id === t.id));
+    await this.send(to, { type: 'load', items, index, pos: Player.el.currentTime || 0, play: true, fromName: this.myName() });
+    Player.pause();
+  },
+  async load(c) {
+    const items = Array.isArray(c.items) ? c.items : [];
+    const find = m => m && (Library.get(m.id) || Transfer.findLocal(m) || Library.list().find(t => t.title === m.title && t.artist === m.artist));
+    const ids = items.map(m => find(m)?.id), cur = ids[c.index];
+    if (!cur) { const tx = 'На «' + this.myName() + '» нет трека «' + (items[c.index]?.title || '?') + '» — сначала синхронизируйте медиатеки'; toast(tx, 1);
+      if (c.from) this.send(c.from, { type: 'notice', text: tx, err: 1 }); return; }
+    const list = [...new Set(ids.filter(Boolean))]; Queue.set(list, list.indexOf(cur));
+    await Player.load(c.play !== false, +c.pos || 0); UI.renderQueue();
+    toast('Продолжаем с «' + (c.fromName || 'другого устройства') + '»'); this.changed();
+  },
+  // ---------- окно «Устройства» ----------
+  pos(st) { return Math.min(st.t?.dur || 0, (st.pos || 0) + (st.playing ? (Date.now() - st.at) / 1000 : 0)); },
+  others() { return this.devices.filter(d => d.id !== this.id); },
+  render() {
+    const pl = this.others().find(d => d.state?.playing);
+    $$('.devB').forEach(b => { b.classList.toggle('on', !!pl); b.title = pl ? 'Играет на «' + pl.name + '»' : 'Где играть'; });
+    if (this.panel) this.renderPanel();
+  },
+  open() {
+    if (this.panel) return;
+    const w = document.createElement('div'); w.className = 'modal'; const prev = document.activeElement;
+    w.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-label="Устройства" style="width:min(620px,94vw)"><h3>Где играть</h3><div data-body></div>'
+      + '<div class="actions"><button class="btn ghost" data-x>Закрыть</button></div></div>';
+    document.body.append(w); this.panel = w; this.ctl = null;
+    const close = () => { w.remove(); this.panel = null; this.ctl = null; prev?.focus?.(); };
+    $('[data-x]', w).onclick = close; w.onclick = e => { if (e.target === w) close(); };
+    w.onkeydown = e => { if (e.key === 'Escape') close(); };
+    w.addEventListener('click', e => {
+      const b = e.target.closest('button[data-dv]'); if (!b) return; const id = b.dataset.dv, a = b.dataset.act;
+      if (a === 'there') this.handoff(id).then(() => { this.ctl = id; this.renderPanel(); });
+      else if (a === 'here') this.send(id, { type: 'handoff', to: this.id });
+      else if (a === 'rmt') { this.ctl = this.ctl === id ? null : id; this.renderPanel(); $('.dlg', w).scrollTop = 0; $('.rmt [data-r=toggle]', w)?.focus(); }
+      else if (a === 'name') this.rename();
+      else if (this.ctl) this.send(this.ctl, a === 'sleep' ? { type: 'sleep', v: b.dataset.v === 'end' ? 'end' : +b.dataset.v } : { type: a });
+    });
+    w.addEventListener('change', e => {
+      const r = e.target; if (!this.ctl) return; const d = this.devices.find(x => x.id === this.ctl); if (!d) return;
+      if (r.dataset.r === 'seek') this.send(this.ctl, { type: 'seek', pos: r.value / 1000 * (d.state.t?.dur || 0) });
+      if (r.dataset.r === 'vol') this.send(this.ctl, { type: 'vol', v: +r.value });
+    });
+    this.renderPanel(); setTimeout(() => ($('[data-act=there],[data-act=rmt]', w) || $('[data-x]', w)).focus(), 0);
+  },
+  rename() {
+    UI.modal('<h3>Название этого устройства</h3><div class="form"><label>Как его видят другие устройства<input id="dvName" maxlength="40" value="' + esc(this.myName()) + '"></label></div>', w => {
+      LS.set('devName', $('#dvName', w).value.trim()); this.changed(); this.renderPanel(); });
+  },
+  row(d) {
+    const st = d.state || {}, me = d.id === this.id, t = st.t;
+    const now = t ? (st.playing ? '▶ ' : '❚❚ ') + esc(t.title) + ' — ' + esc(t.artist) : 'Ничего не играет';
+    const kind = { tv: 'Телевизор', phone: 'Телефон', pc: 'Компьютер' }[d.kind] || 'Устройство';
+    let act = '';
+    if (me) act = '<button class="btn ghost" data-dv="' + d.id + '" data-act="name">Переименовать</button>';
+    else {
+      if (Player.track) act += '<button class="btn" data-dv="' + d.id + '" data-act="there">Слушать там</button>';
+      if (t) act += '<button class="btn ghost" data-dv="' + d.id + '" data-act="here">Слушать здесь</button>';
+      act += '<button class="btn ghost" data-dv="' + d.id + '" data-act="rmt" aria-pressed="' + (this.ctl === d.id) + '">' + (this.ctl === d.id ? 'Скрыть пульт' : 'Пульт') + '</button>';
+    }
+    return '<div class="dev' + (me ? ' me' : '') + (st.playing ? ' play' : '') + '"><span class="dk">' + I({ tv: 'ktv', phone: 'kphone' }[d.kind] || 'kpc') + '</span>'
+      + '<div class="di"><b>' + esc(d.name) + (me ? ' <span class="muted sm" style="display:inline">· это устройство</span>' : '') + '</b>'
+      + '<span class="muted sm">' + kind + (d.hub ? ' · центр' : '') + (st.sleep ? ' · 🌙' : '') + ' · ' + now + '</span></div><div class="da">' + act + '</div></div>';
+  },
+  renderPanel() {
+    const w = this.panel; if (!w) return; const body = $('[data-body]', w), m = this.mode(), foc = document.activeElement, fk = foc && w.contains(foc) ? (foc.dataset.dv || '') + (foc.dataset.act || foc.dataset.r || '') : '';
+    let h;
+    if (m === 'off') h = '<p class="muted">Пульт работает через компьютер, к которому привязаны устройства для синхронизации (лучше — мини‑ПК, который включён всегда). '
+      + 'Привяжите это устройство: <b>Настройки → Синхронизация</b>. На самом компьютере-центре включите синхронизацию.</p>';
+    else if (m === 'client' && !this.online) h = '<p class="muted">Нет связи с центральным компьютером. Он включён и в той же сети Wi‑Fi?</p>';
+    else {
+      if (m === 'hub') this.devices = this.list();
+      const list = [...this.devices].sort((a, b) => (b.id === this.id) - (a.id === this.id));
+      if (!list.some(d => d.id === this.id)) list.unshift(this.me());
+      h = '<div class="devs">' + list.map(d => this.row(d)).join('') + '</div>';
+      if (list.length < 2) h += '<p class="muted sm">Других устройств пока нет — откройте MyTunes на телефоне, телевизоре или другом компьютере, привязанных к тому же центру.</p>';
+      if (this.ctl && !list.some(d => d.id === this.ctl)) this.ctl = null;
+      if (this.ctl) h = '<div class="rmt" data-rmt style="margin:4px 0 12px"></div>' + h;
+    }
+    body.innerHTML = h; this.renderCtl();
+    if (fk) { const f = [...w.querySelectorAll('button,input')].find(e => (e.dataset.dv || '') + (e.dataset.act || e.dataset.r || '') === fk); f?.focus(); }
+  },
+  /* пульт выбранного устройства */
+  renderCtl(tick) {
+    const box = this.panel && $('[data-rmt]', this.panel), d = this.devices.find(x => x.id === this.ctl); if (!box || !d) return;
+    const st = d.state || {}, t = st.t, p = this.pos(st), dur = t?.dur || 0;
+    if (tick && box.dataset.k === (t?.id || '') + st.playing + st.vol) { // только позиция
+      const sk = $('[data-r=seek]', box); if (sk && document.activeElement !== sk) { sk.value = dur ? p / dur * 1000 : 0; UI.paintRange?.(sk); } const c = $('[data-cur]', box); if (c) c.textContent = fmt(p); return; }
+    box.dataset.k = (t?.id || '') + st.playing + st.vol;
+    const loc = t && (Library.get(t.id) || Transfer.findLocal(t)), cv = loc ? coverCSS(loc) : 'background-image:' + gradientFor(t?.title || 'x');
+    const B = (a, ic, lb, cls = 'ib') => '<button class="' + cls + '" data-dv="' + d.id + '" data-act="' + a + '" data-r="' + a + '" aria-label="' + lb + '">' + I(ic) + '</button>';
+    box.innerHTML = '<div class="rt"><div class="cv" style="' + cv + '"></div><div style="min-width:0"><b class="ell" style="display:block">' + esc(t?.title || 'Ничего не играет') + '</b>'
+      + '<span class="muted sm ell" style="display:block">' + esc(t?.artist || '') + ' · на «' + esc(d.name) + '»</span></div></div>'
+      + '<div class="rb">' + B('prev', 'prev', 'Предыдущий трек') + B('toggle', st.playing ? 'pause' : 'play', st.playing ? 'Пауза' : 'Воспроизвести', 'pp') + B('next', 'next', 'Следующий трек') + '</div>'
+      + '<div class="rr"><span data-cur class="muted sm">' + fmt(p) + '</span><input type="range" data-r="seek" min="0" max="1000" value="' + (dur ? p / dur * 1000 : 0) + '" aria-label="Позиция трека"><span class="muted sm">' + fmt(dur) + '</span></div>'
+      + '<div class="rr" style="margin-top:8px"><span data-i="vol"></span><input type="range" data-r="vol" min="0" max="1" step="0.01" value="' + (st.vol ?? 0.8) + '" aria-label="Громкость на «' + esc(d.name) + '»"></div>'
+      + '<div class="rr" style="margin-top:8px;flex-wrap:wrap"><span class="muted sm">Таймер сна' + (st.sleep ? ': ' + Sleep.fmt(st.sleep) : '') + '</span>'
+      + [15, 30, 60].map(m => '<button class="btn ghost" style="padding:6px 12px" data-dv="' + d.id + '" data-act="sleep" data-v="' + m + '">' + m + ' мин</button>').join('')
+      + '<button class="btn ghost" style="padding:6px 12px" data-dv="' + d.id + '" data-act="sleep" data-v="end">В конце трека</button>'
+      + (st.sleep ? '<button class="btn ghost" style="padding:6px 12px" data-dv="' + d.id + '" data-act="sleep" data-v="0">Выкл</button>' : '') + '</div>';
+    fillIcons(box); $$('input[type=range]', box).forEach(r => UI.paintRange?.(r));
+  },
+};
+
+/* =====================================================================
+   Таймер сна: остановить через 15/30/45/60/90 минут или в конце трека.
+   В конце времени музыка плавно затихает (8 с) и встаёт на паузу; громкость потом возвращается.
+   ===================================================================== */
+const Sleep = {
+  end: 0, endOfTrack: false, timer: null, fading: false,
+  left() { return this.endOfTrack ? 'end' : this.end ? Math.max(1000, this.end - Date.now()) : 0; },
+  fmt(v) { return v === 'end' ? 'в конце трека' : 'через ' + Math.max(1, Math.round(v / 60e3)) + ' мин'; },
+  set(v, quiet) {
+    clearTimeout(this.timer); this.end = 0; this.endOfTrack = false;
+    if (v === 'end') this.endOfTrack = true;
+    else if (+v > 0) { this.end = Date.now() + v * 60e3; this.timer = setTimeout(() => this.fire(), v * 60e3); }
+    this.sync(); Connect.changed();
+    toast(v === 'end' ? 'Музыка остановится в конце трека' : +v > 0 ? 'Музыка остановится через ' + v + ' мин' : 'Таймер сна выключен');
+  },
+  sync() {
+    const l = this.left(); clearInterval(this._tick);
+    $$('.sleepB').forEach(b => { b.classList.toggle('on', !!l); b.title = l ? 'Таймер сна: ' + this.fmt(l) : 'Таймер сна'; b.setAttribute('aria-label', b.title); });
+    if (this.end) this._tick = setInterval(() => this.sync(), 30e3);
+  },
+  async fire() {
+    this.end = 0; if (Player.el.paused) return this.sync();
+    this.fading = true; const v0 = Player.volume, m0 = Player.muted, t0 = performance.now();
+    await new Promise(r => { const f = () => { const p = Math.min(1, (performance.now() - t0) / 8000); Player.volume = v0 * (1 - p); Player.applyVolume(); p < 1 ? setTimeout(f, 50) : r(); }; f(); });
+    Player.pause(); Player.volume = v0; Player.muted = m0; Player.applyVolume(); this.fading = false;
+    this.sync(); Connect.changed(); toast('Таймер сна: музыка остановлена');
+  },
+  stopNow() { this.endOfTrack = false; Player.pause(); this.sync(); Connect.changed(); toast('Таймер сна: трек доигран, музыка остановлена'); },
+  menu() {
+    const w = document.createElement('div'); w.className = 'modal'; const prev = document.activeElement, l = this.left();
+    w.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-label="Таймер сна"><h3>Таймер сна</h3>'
+      + '<p class="muted sm">' + (l ? 'Музыка остановится ' + this.fmt(l) + '.' : 'Музыка плавно затихнет и встанет на паузу.') + '</p><div class="sleeps">'
+      + [15, 30, 45, 60, 90].map(m => '<button class="btn ghost" data-v="' + m + '">' + m + ' мин</button>').join('')
+      + '<button class="btn ghost" data-v="end">В конце трека</button>' + (l ? '<button class="btn" data-v="0">Выключить</button>' : '')
+      + '</div><div class="actions"><button class="btn ghost" data-x>Закрыть</button></div></div>';
+    document.body.append(w);
+    const close = () => { w.remove(); prev?.focus?.(); };
+    w.onclick = e => { if (e.target === w || e.target.closest('[data-x]')) return close(); const b = e.target.closest('[data-v]'); if (b) { this.set(b.dataset.v === 'end' ? 'end' : +b.dataset.v); close(); } };
+    w.onkeydown = e => { if (e.key === 'Escape') close(); };
+    setTimeout(() => $('[data-v]', w).focus(), 0);
+  },
+};
+
 const Native = {
   on: NATIVE, ms: null, app: null, version: '', artFor: null, artURL: null,
   init() {
@@ -2963,6 +3266,7 @@ let INTRO_T0 = 0; requestAnimationFrame(() => INTRO_T0 = performance.now()); // 
   UI.syncTrack();
   App.init().catch(e => console.error(e));
   Transfer.startAuto(); // автосинхронизация с привязанным компьютером
+  Connect.start(); // пульт и перенос музыки между устройствами
 })().finally(() => { // заставка видна не меньше 2 с, затем плавно исчезает
   const el = $('#intro'); if (!el) return;
   const hide = () => { el.classList.add('out'); setTimeout(() => el.remove(), 600); };
