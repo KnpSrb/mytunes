@@ -44,7 +44,8 @@ nav.top{padding:12px}
 #main{overflow:auto;position:relative;min-height:0}
 .hdr{padding:72px 24px 24px;background:linear-gradient(var(--hdr),transparent);transition:background .6s;display:flex;gap:24px;align-items:flex-end}
 .hdr .big{width:200px;height:200px;border-radius:6px;box-shadow:0 8px 40px #0008}
-.hdr h1{font-size:clamp(2rem,6vw,4.5rem);margin:.1em 0;line-height:1;word-break:break-word}
+.hdr h1{font-size:clamp(2rem,6vw,4.5rem);margin:.1em 0;line-height:1.04;overflow-wrap:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;padding-bottom:.08em}
+.hdr h1.long{font-size:clamp(1.5rem,3.2vw,2.5rem);line-height:1.1} /* длинное название — мельче и не больше трёх строк */
 .sec{padding:0 24px 24px}.sec h2{font-size:1.4rem;margin:24px 0 12px}
 .toolbar{display:flex;gap:12px;align-items:center;padding:16px 24px;flex-wrap:wrap}
 .play-big{width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--acTx);display:grid;place-items:center;transition:.15s}
@@ -63,7 +64,7 @@ nav.top{padding:12px}
 .card:hover .fab,.card:focus-within .fab{opacity:1;transform:none}
 /* Список треков */
 .tl{width:100%;border-collapse:collapse}
-.row{display:grid;grid-template-columns:32px minmax(0,4fr) minmax(0,3fr) 92px minmax(0,1.4fr) 60px 40px;gap:16px;align-items:center;padding:6px 16px;border-radius:6px;color:var(--tx2);cursor:default}
+.row{display:grid;grid-template-columns:32px minmax(0,4fr) minmax(0,3fr) 92px minmax(76px,1.4fr) 60px 40px;gap:16px;align-items:center;padding:6px 16px;border-radius:6px;color:var(--tx2);cursor:default}
 .row.head{border-bottom:1px solid var(--p3);border-radius:0;margin-bottom:8px;font-size:.85rem}
 .row:not(.head):hover{background:#ffffff14}.row.sel{background:#ffffff24}
 .row .n{text-align:right}.row:not(.head):hover .n span{display:none}.row .n button{display:none}.row:not(.head):hover .n button{display:inline-grid}
@@ -109,7 +110,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 :root[data-theme=light] input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--tx) var(--v),#0003 var(--v))}
 #vol{width:100px}
 /* Очередь */
-#qp{position:fixed;right:8px;top:8px;bottom:104px;width:340px;background:var(--p1);border-radius:var(--r);z-index:20;display:none;flex-direction:column;box-shadow:0 0 40px #000a}
+#qp{position:fixed;right:8px;top:8px;bottom:104px;width:340px;background:var(--p1);border-radius:var(--r);z-index:45;display:none;flex-direction:column;box-shadow:0 0 40px #000a}
 #qp.open{display:flex}#qp .hd{display:flex;justify-content:space-between;align-items:center;padding:16px}
 #ql{overflow:auto;flex:1;padding:0 8px 16px}
 .qi{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:6px;cursor:grab;position:relative}
@@ -136,8 +137,22 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 .sorting,.sorting *{cursor:grabbing!important;user-select:none!important}
 .dragging{position:relative;z-index:5;pointer-events:none;background:var(--p2)!important;box-shadow:0 8px 24px #0008;border-radius:6px;opacity:.95}
 .ins-b{box-shadow:inset 0 2px 0 var(--ac)}.ins-a{box-shadow:inset 0 -2px 0 var(--ac)}
-.row.re{grid-template-columns:32px minmax(0,4fr) minmax(0,3fr) 92px minmax(0,1.4fr) 60px 76px}
+.row.re{grid-template-columns:32px minmax(0,4fr) minmax(0,3fr) 92px minmax(76px,1.4fr) 60px 76px}
 .row .mc{display:flex;align-items:center;justify-content:flex-end}
+/* узкая страница (маленькое окно, открытая очередь, телевизор): сначала убираем «Добавлен», затем «Альбом» —
+   чтобы колонки не наезжали друг на друга. Считаем по ширине самой страницы, а не окна */
+#main{container:main/inline-size}
+@media (min-width:769px){
+  @container main (max-width:800px){.row>:nth-child(5){display:none}
+    .row{grid-template-columns:32px minmax(0,4fr) minmax(0,3fr) 92px 60px 40px}.row.re{grid-template-columns:32px minmax(0,4fr) minmax(0,3fr) 92px 60px 76px}}
+  @container main (max-width:700px){.row>:nth-child(3){display:none}
+    .row{grid-template-columns:32px minmax(0,1fr) 92px 60px 40px}.row.re{grid-template-columns:32px minmax(0,1fr) 92px 60px 76px}}
+  /* совсем узко (минимальное окно): место нужнее названию — оценка остаётся в меню «···» и в плеере */
+  @container main (max-width:520px){.row>:nth-child(4){display:none}
+    .row{grid-template-columns:32px minmax(0,1fr) 60px 40px}.row.re{grid-template-columns:32px minmax(0,1fr) 60px 76px}}
+}
+/* открытая очередь не закрывает страницу: на широком окне страница сужается */
+@media (min-width:1100px){#app.q #main{margin-right:348px}}
 /* QR: код на компьютере и сканер на телефоне */
 .qrbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0}.qrbox svg{border-radius:8px;flex:none;width:168px;height:168px}
 #scan{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;padding:16px}
@@ -160,12 +175,12 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 .fld input,.fld select,.inp{background:var(--p3);border:1px solid transparent;border-radius:4px;padding:10px 12px;width:100%}
 .inp:focus{border-color:var(--tx2);outline:none}
 .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
-#menu{position:fixed;z-index:70;background:var(--p2);border-radius:6px;padding:4px;min-width:220px;box-shadow:0 16px 24px #000a;display:none}
-#menu button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:3px;font-size:.9rem}
+#menu{position:fixed;z-index:70;background:var(--p2);border-radius:6px;padding:4px;min-width:220px;max-width:min(360px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 16px 24px #000a;display:none}
+#menu button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:3px;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #menu button:hover,#menu button:focus{background:var(--p3);outline:none}
 #menu hr{border:0;border-top:1px solid var(--p3);margin:4px}
-#toasts{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:80;align-items:center}
-.toast{background:#2e77d0;color:#fff;padding:10px 18px;border-radius:8px;font-size:.9rem;animation:tin .25s;box-shadow:0 8px 20px #0008}
+#toasts{position:fixed;bottom:110px;left:12px;right:12px;display:flex;flex-direction:column;gap:8px;z-index:80;align-items:center;pointer-events:none}
+.toast{background:#2e77d0;color:#fff;padding:10px 18px;border-radius:8px;font-size:.9rem;animation:tin .25s;box-shadow:0 8px 20px #0008;max-width:min(560px,100%);pointer-events:auto}
 .toast.err{background:#c0392b}
 @keyframes tin{from{opacity:0;transform:translateY(10px)}}
 .skel{background:linear-gradient(90deg,var(--p2),var(--p3),var(--p2));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:6px}
@@ -414,6 +429,58 @@ html.tv #viz{height:clamp(140px,24vh,240px)}html.tv #full .wrap{gap:64px}html.tv
 #upd{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:60;background:var(--p2);color:var(--tx);display:flex;gap:12px;align-items:center;padding:8px 8px 8px 16px;border-radius:12px;box-shadow:0 10px 40px #0009;max-width:calc(100% - 32px)}
 #upd .btn{padding:8px 16px}
 .card .cvi{display:grid;place-items:center;height:100%}.card .cvi svg{width:38%;height:38%;color:#fff;fill:#fff;opacity:.9}
+/* ============ Исправления вёрстки 1.9.3 ============ */
+/* «Сейчас играет» всегда на тёмном фоне обложки — в светлой теме текст и значки внутри остаются светлыми */
+:root[data-theme=light] #full{--bg:#121212;--p1:#181818;--p2:#ffffff24;--p3:#ffffff38;--tx:#fff;--tx2:#ffffffb8;color:var(--tx);color-scheme:dark}
+:root[data-theme=light] #full input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,#fff var(--v),#ffffff4d var(--v))}
+:root[data-theme=light] #full input[type=range]:hover::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--ac) var(--v),#ffffff4d var(--v))}
+/* режим текста без текста: обычная подсказка, а не «строки песни» */
+#full.lyr #lyr .lyrE b{font-size:1.5rem;color:#fff}
+#full.lyr #lyr .lyrE p{font-size:1rem;font-weight:500;line-height:1.45;letter-spacing:0;margin:0;color:#fff;opacity:.85;max-width:560px;cursor:default}
+#full.lyr #lyr .lyrE p.sm{font-size:.85rem;opacity:.7}#full.lyr #lyr .lyrE p:hover{opacity:.85}#full.lyr #lyr .lyrE p.sm:hover{opacity:.7}
+#full.lyr #lyr .lyrE .pill{background:#0000004d;color:#fff}
+/* настройки и статистика не шире экрана */
+.set{grid-template-columns:minmax(0,1fr)}.set .line>div:first-child{min-width:0}.set .line>.chips{flex:none;max-width:100%}
+.set .line .rng{display:flex;gap:8px;align-items:center;flex:0 1 220px;min-width:130px}
+.cols2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media (max-width:900px){.cols2{grid-template-columns:minmax(0,1fr)}}
+html.tv .cols2{grid-template-columns:minmax(0,1fr)}
+.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}@media (min-width:1500px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.trow>div:not(.cv){flex:1 1 0}
+/* панель инструментов страницы: сортировка и вид переносятся на новую строку вместе */
+.toolbar .tbr{margin-left:auto;display:flex;gap:12px;align-items:center}
+.qi .muted{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.lite #viz{display:none}
+/* телевизор: шапка списка не занимает весь экран, заголовок не рвётся посреди слова */
+html.tv .hdr{padding:28px 24px 14px;gap:20px}html.tv .hdr .big{width:120px;height:120px}
+html.tv .hdr h1{font-size:2.3rem;-webkit-line-clamp:2}html.tv .hdr h1.long{font-size:1.7rem}html.tv .toolbar{padding:10px 24px}
+html.tv #bar{grid-template-columns:1.25fr 2fr 1fr}html.tv #menu button{padding:9px 12px}
+html.tv .trow{padding:6px 10px}
+/* истории на невысоком экране (ТВ, альбомная ориентация): карточка итогов помещается целиком */
+#wst .card .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#wst .card>div{min-width:0}
+#wst .wbtns button:focus-visible,html.tv #wst .wbtns button:focus{outline:3px solid #fff;outline-offset:2px}
+/* «···» на плитке трека (вид сеткой): мышью — при наведении, на телефоне — всегда; на ТВ меню открывает удержание OK */
+.card .cmore{position:absolute;top:18px;right:18px;width:32px;height:32px;border-radius:50%;background:#000a;color:#fff;opacity:0;transition:opacity .15s}
+.card:hover .cmore,.card .cmore:focus-visible{opacity:1}
+@media (max-width:768px),(hover:none){.card .cmore{opacity:1}}
+html.tv .card .cmore{display:none}
+@media (max-height:620px){#wst .wsl{padding:44px 16px 14px;gap:8px}#wst .card{padding:12px;gap:8px;border-radius:14px}#wst .card .cols{font-size:.78rem;gap:8px}
+  #wst .wbtns{gap:6px}#wst .wbtns button{padding:7px 12px;font-size:.85rem}#wst .wx{top:18px;right:8px;width:32px;height:32px;font-size:1.1rem}}
+@media (max-width:768px){
+  .row.head{display:none}
+  .row a[data-go]{pointer-events:none} /* касание строки — только запуск трека; к исполнителю и альбому — через «···» */
+  .card .fab{display:none} /* невидимая кнопка ▶ перехватывала касание по углу обложки */
+  .toolbar{gap:8px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .set .line{flex-wrap:wrap}.set .line>div:first-child{flex:1 1 150px}.set .line .rng{flex:1 1 200px}
+  .wr{padding:0 12px 16px}.ws{padding:28px 16px;min-height:240px}
+  #upd{left:8px;right:8px;transform:none;max-width:none;bottom:calc(132px + env(safe-area-inset-bottom))}#upd>span{flex:1;min-width:0}
+  body:has(#upd) #toasts{bottom:200px}
+  /* «Сейчас играет»: цели под палец */
+  #full .btns{gap:10px}#full .btns .ib{width:44px;height:44px}#full .btns .pp{width:56px;height:56px}#full .btns .pp svg{width:26px;height:26px}
+  #fStars .stars button{width:34px;height:36px;font-size:24px}
+  #full [data-seek]{height:28px}#full [data-seek]::-webkit-slider-thumb{opacity:1;width:14px;height:14px;margin-top:-5px}
+  #full .ib{width:36px;height:36px}
+}
 /* Android: отступы под системные панели */
 html.native #app{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 html.native #full,html.native #qp{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -1155,6 +1222,9 @@ const Queue = {
     return this.repeat === 'off' && !manual ? -1 : (this.repeat === 'off' ? -1 : 0);
   },
   add(id) { this.list.push(id); this.orig.push(id); if (this.i < 0) this.i = 0; this.save(); UI.renderQueue(); toast('Добавлено в очередь'); },
+  /* несколько треков разом (плейлист) — одно уведомление, а не по одному на трек */
+  addMany(ids) { if (!ids.length) return toast('В плейлисте нет треков', 1); this.list.push(...ids); this.orig.push(...ids); if (this.i < 0) this.i = 0; this.save(); UI.renderQueue();
+    toast(`В очередь добавлено: ${ids.length} ${plural(ids.length, 'трек', 'трека', 'треков')}`); },
   playNext(id) {
     if (this.i < 0) return this.add(id);
     this.list.splice(this.i + 1, 0, id); const oi = this.orig.indexOf(this.current()); this.orig.splice(oi + 1, 0, id);
@@ -1316,8 +1386,8 @@ const Player = {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     // На телефоне без эквалайзера звук идёт напрямую через плеер Android: у него большой буфер,
     // и музыка не заикается, когда телефон занят (прокрутка, другие приложения). Web Audio включается с эквалайзером.
-    if (NATIVE && !TV && this.eq.every(x => !x) && Retro.mode === 'off') { this.lite = true; return; } // на телевизоре — Web Audio: работает визуализатор
-    this.lite = false;
+    if (NATIVE && !TV && this.eq.every(x => !x) && Retro.mode === 'off') { this.lite = true; document.documentElement.classList.add('lite'); return; } // на телевизоре — Web Audio: работает визуализатор
+    this.lite = false; document.documentElement.classList.remove('lite'); // «lite» — визуализатора нет, место под него не держим
     try {
       // latencyHint 'playback' — крупный аудиобуфер: для плеера задержка не важна, важна плавность
       const C = window.AudioContext || window.webkitAudioContext; this.ctx = new C({ latencyHint: 'playback' });
@@ -1511,10 +1581,11 @@ const UI = {
     $$('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === route && (b.dataset.arg || null) == arg));
     this.render(); $('#main').scrollTop = 0;
   },
-  refresh(soft) { const st = $('#main').scrollTop; this.renderSidebar(); this.render(); $('#main').scrollTop = st; this.syncTrack(); },
+  refresh(soft) { const st = $('#main').scrollTop, sk = $('#side').contains(document.activeElement) ? this.fkey(document.activeElement) : null;
+    this.renderSidebar(); if (sk && this.lostFocus()) this.focusKey(sk); this.render(); $('#main').scrollTop = st; this.syncTrack(); },
   currentList() { return this.list; },
   /* режим телевизора: управление пультом, крупный фокус, без загрузки файлов */
-  setTV(on) { TV = on; document.documentElement.classList.toggle('tv', on); if (on) Native.dev?.setRemote?.({ on: true }).catch(() => {});
+  setTV(on) { TV = on; document.documentElement.classList.toggle('tv', on); if (on) { document.documentElement.classList.remove('lite'); Native.dev?.setRemote?.({ on: true }).catch(() => {}); }
     if (on && Player.lite) { Player.lite = false; Player.graph(); } /* телевизор определился после старта — включаем визуализатор */ if (this.route) this.refresh(); setTimeout(() => TVNav.move('down'), 300); },
 
   renderSidebar() {
@@ -1540,6 +1611,9 @@ const UI = {
     if (this.loading) { m.innerHTML = `<div class="hdr"><div class="skel big"></div><div style="flex:1"><div class="skel" style="height:48px;width:60%"></div></div></div>
       <div class="sec">${Array.from({ length: 6 }, () => '<div class="skel" style="height:48px;margin:8px 0"></div>').join('')}</div>`; return; }
     const r = this.route, a = this.arg, all = Library.list();
+    // где стоял фокус до перерисовки (только если страница та же — при переходе на другую фокус не переносим)
+    const same = this.shown === r + '/' + a; this.shown = r + '/' + a;
+    const fk = same && m.contains(document.activeElement) ? this.fkey(document.activeElement) : null;
     const V = {
       home: () => this.home(all),
       search: () => this.searchView(),
@@ -1551,19 +1625,26 @@ const UI = {
         return this.trackPage({ title: p.name, kind: 'Плейлист', tracks: p.tracks.map(id => Library.get(id)).filter(Boolean), cover: this.plCover(p), pl: p, reorder: ids => { p.tracks = [...ids, ...p.tracks.filter(x => !ids.includes(x))]; return Library.savePl(p); }, coverTrack: Library.get(p.tracks[0]) }); },
       artists: () => this.cardsPage('Исполнители', [...Library.artists()].map(([n, ts]) => ({ title: n, sub: `${ts.length} тр.`, t: ts.find(x => x.cover) || ts[0], go: 'artist', arg: n, round: true, ids: ts.map(x => x.id) }))),
       albums: () => this.cardsPage('Альбомы', [...Library.albums()].map(([k, ts]) => ({ title: ts[0].album, sub: ts[0].artist, t: ts.find(x => x.cover) || ts[0], go: 'album', arg: k, ids: ts.map(x => x.id) }))),
-      artist: () => { const ts = Library.artists().get(a) || []; return this.trackPage({ title: a, kind: 'Исполнитель', tracks: ts, coverTrack: ts.find(x => x.cover), round: true, sortable: true, saveAs: a }); },
-      album: () => { const ts = Library.albums().get(a) || []; const t0 = ts[0] || {}; return this.trackPage({ title: t0.album, kind: 'Альбом', saveAs: t0.album, sub: `${esc(t0.artist)}${t0.year ? ' · ' + esc(t0.year) : ''}`, tracks: ts, coverTrack: ts.find(x => x.cover) }); },
+      artist: () => { const ts = Library.artists().get(a) || []; if (!ts.length && all.length) return this.gone('Исполнитель', a, 'artists', 'Все исполнители'); return this.trackPage({ title: a, kind: 'Исполнитель', tracks: ts, coverTrack: ts.find(x => x.cover), round: true, sortable: true, saveAs: a }); },
+      album: () => { const ts = Library.albums().get(a) || []; const t0 = ts[0] || {}, name = String(a || '').split('\u0001')[0] || 'Альбом';
+        if (!ts.length) return all.length ? this.gone('Альбом', name, 'albums', 'Все альбомы') : this.trackPage({ title: name, kind: 'Альбом', tracks: [] });
+        return this.trackPage({ title: t0.album, kind: 'Альбом', saveAs: t0.album, sub: `${esc(t0.artist)}${t0.year ? ' · ' + esc(t0.year) : ''}`, tracks: ts, coverTrack: ts.find(x => x.cover) }); },
       settings: () => this.settings(),
       smart: () => { const x = SMART.find(y => y.k === a); if (!x) return this.go('home');
         return this.trackPage({ title: x.name, kind: 'Умный плейлист', sub: esc(x.desc), tracks: x.get(), cover: `background-image:${x.bg}`, color: x.col, smart: x }); },
       stats: () => this.statsView(),
       wrapped: () => this.wrapped(+a || new Date().getFullYear()),
     };
-    (V[r] || V.home)();
-    fillIcons(m);
-    $$('input[type=range]', m).forEach(i => this.paintRange(i));
+    const done = () => { fillIcons(m); $$('input[type=range]', m).forEach(i => this.paintRange(i));
+      if (fk && this.lostFocus()) this.focusKey(fk); }; // та же страница — фокус возвращается на тот же элемент
+    const res = (V[r] || V.home)();
+    if (res && res.then) res.then(done, e => console.error(e)); else done(); // «Настройки» рисуются асинхронно
   },
   setHeader(color) { $('#main').style.setProperty('--hdr', color); },
+  /* альбом или исполнитель, у которого не осталось треков (удалили, переименовали) — понятная страница вместо «undefined» */
+  gone(kind, title, go, label) { this.setHeader('#333'); this.list = [];
+    $('#main').innerHTML = `<div class="hdr"><div style="min-width:0"><div class="sm" style="font-weight:600">${kind}</div><h1 class="${String(title).length > 26 ? 'long' : ''}">${esc(title)}</h1></div></div>
+      <div class="sec"><div class="empty">${I('note')}<h3>Здесь больше нет треков</h3><p>Их удалили из медиатеки либо у них изменились исполнитель или альбом.</p><button class="btn" data-go="${go}">${label}</button></div></div>`; },
 
   emptyUpload(title = 'Загрузите первый трек', text) {
     if (TV) return `<div class="empty" style="padding:48px 24px">${I('upload')}<h3>Здесь пока нет музыки</h3><p>Перенесите медиатеку с компьютера: на компьютере в MyTunes включите «Синхронизация с телефоном и ТВ», а здесь найдите компьютер в сети и введите код с его экрана.</p>
@@ -1641,7 +1722,7 @@ const UI = {
     const m = $('#main');
     m.innerHTML = `<div class="hdr">
         <div class="cv big ${o.round ? '' : ''}" style="${o.cover || coverCSS(ct, o.title)};${o.round ? 'border-radius:50%' : ''}" ${o.pl ? 'role="button" tabindex="0" id="plCover" aria-label="Сменить обложку плейлиста" title="Сменить обложку"' : ''}></div>
-        <div style="min-width:0"><div class="sm" style="font-weight:600">${o.kind}</div><h1 ${o.pl ? 'id="plName" title="Переименовать" style="cursor:pointer"' : ''}>${esc(o.title)}</h1>
+        <div style="min-width:0"><div class="sm" style="font-weight:600">${o.kind}</div><h1 class="${String(o.title).length > 26 ? 'long' : ''}" ${o.pl ? 'id="plName" title="Переименовать" style="cursor:pointer"' : ''}>${esc(o.title)}</h1>
         <div class="sm">${o.sub ? o.sub + ' · ' : ''}${ts.length} тр. · ${Math.round(total / 60)} мин</div></div></div>
       <div class="toolbar">
         <button class="play-big" id="pgPlay" aria-label="Воспроизвести">${I('play')}</button>
@@ -1651,17 +1732,18 @@ const UI = {
         ${o.smart && ts.length ? '<button class="pill" id="smSave">Сохранить как плейлист</button>' : ''}
         ${o.saveAs && ts.length ? '<button class="pill" id="asPl">Сохранить как плейлист</button>' : ''}
         ${(o.saveAs || o.pl) && ts.length ? '<button class="pill" id="lyrAll" title="Синхронизированные тексты из открытой базы lrclib.net">Найти тексты</button>' : ''}
-        <span style="flex:1"></span>
+        <div class="tbr">
         ${o.sortable ? `<label class="sm muted">Сортировка <select class="inp" id="sortSel" style="width:auto;padding:6px 8px" aria-label="Сортировка">
           ${[['added', 'Дата добавления'], ['title', 'Название'], ['artist', 'Исполнитель'], ['rating', 'Оценка'], ['duration', 'Длительность']].map(([v, n]) => `<option value="${v}" ${this.sort === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
         <button class="ib ${this.view === 'list' ? 'on' : ''}" data-view="list" aria-label="Вид списком">${I('list')}</button>
         <button class="ib ${this.view === 'grid' ? 'on' : ''}" data-view="grid" aria-label="Вид сеткой">${I('gridI')}</button>
+        </div>
       </div>
       ${o.top || ''}
       <div class="sec">${ts.length ? (this.view === 'grid'
-        ? `<div class="grid">${ts.map(t => `<div class="card" role="button" tabindex="0" data-row="${t.id}" aria-label="${esc(t.title)}"><div class="cv" style="${coverCSS(t)}"></div><button class="play-big fab" data-rowplay aria-label="Воспроизвести ${esc(t.title)}">${I('play')}</button><b>${esc(t.title)}</b><span class="muted">${esc(t.artist)}</span></div>`).join('')}</div>`
+        ? `<div class="grid">${ts.map(t => `<div class="card" role="button" tabindex="0" data-row="${t.id}" aria-label="${esc(t.title)}"><div class="cv" style="${coverCSS(t)}"></div><button class="play-big fab" data-rowplay aria-label="Воспроизвести ${esc(t.title)}">${I('play')}</button><button class="ib more cmore" aria-label="Ещё действия: ${esc(t.title)}">${I('more')}</button><b>${esc(t.title)}</b><span class="muted">${esc(t.artist)}</span></div>`).join('')}</div>`
         : this.rows(ts, o)) : o.smart ? `<div class="empty">${I(o.smart.icon)}<h3>Пока пусто</h3><p>${{ mix: 'Добавьте несколько треков — подборка появится сразу.', top: 'Послушайте музыку — здесь соберётся ваш топ за 30 дней.', rated: 'Ставьте оценки трекам: клик по звёздам в списке, в «Сейчас играет» или клавиши 1–5.', forgotten: 'Здесь появятся треки, которые вы не включали больше месяца.', never: 'Вы уже послушали все треки медиатеки!' }[o.smart.k]}</p></div>`
-      : (o.pl ? `<div class="empty">${I('note')}<h3>Плейлист пуст</h3><p>Добавляйте треки через меню «···» или правый клик по треку.</p><button class="btn" data-go="library">Открыть медиатеку</button></div>` : this.emptyUpload())}
+      : (o.pl ? `<div class="empty">${I('note')}<h3>Плейлист пуст</h3><p>${TV ? 'Откройте медиатеку, выберите трек и удерживайте OK (или нажмите «···» справа от трека) — «Добавить в плейлист…».' : NATIVE ? 'Добавляйте треки через меню «···» у трека — «Добавить в плейлист…».' : 'Добавляйте треки через меню «···» или правый клик по треку.'}</p><button class="btn" data-go="library">Открыть медиатеку</button></div>` : this.emptyUpload())}
       </div>`;
     const playFrom = (k, shuffle) => { if (!ts.length) return; if (shuffle && !Queue.shuffle) Queue.toggleShuffle(); Queue.set(ts.map(t => t.id), k); Player.load(true); if (TV) this.toggleFull(true); };
     $('#pgPlay').onclick = () => { if (this.isPlayingSet(ts.map(t => t.id))) Player.toggle(); else playFrom(Queue.shuffle ? Math.random() * ts.length | 0 : 0); }; // играет этот список — пауза/продолжить
@@ -1694,7 +1776,7 @@ const UI = {
     if (o.pl) {
       $('#plName').onclick = () => this.renamePl(o.pl);
       $('#plCover').onclick = () => this.pickImage(async blob => { o.pl.cover = blob; o.pl._u = null; await Library.savePl(o.pl); });
-      $('#pgMore').onclick = e => this.plMenu(e, o.pl);
+      $('#pgMore').onclick = e => { e.stopPropagation(); this.plMenu(e, o.pl); }; // иначе общий обработчик клика тут же закрывал меню
     }
     $$('[data-row]', m).forEach(r => {
       const k = ts.findIndex(t => t.id === r.dataset.row);
@@ -1768,11 +1850,11 @@ const UI = {
     this.list = r.tracks;
     if (!r.tracks.length && !r.artists.length) { box.innerHTML = `<div class="empty"><h3>Ничего не найдено по запросу «${esc(this.q)}»</h3><p>Проверьте написание или попробуйте другое слово.</p></div>`; return; }
     const A = Library.artists();
-    box.innerHTML = `${r.tracks.length ? `<h2>Треки</h2>${this.rows(r.tracks.slice(0, 20))}` : ''}
+    const ts = r.tracks.slice(0, 50);
+    box.innerHTML = `${ts.length ? `<h2>Треки</h2>${this.rows(ts)}${r.tracks.length > ts.length ? `<p class="muted sm" style="margin:8px 16px 0">Показаны первые ${ts.length} из ${r.tracks.length} — уточните запрос, чтобы найти остальные.</p>` : ''}` : ''}
       ${r.artists.length ? `<h2>Исполнители</h2><div class="grid">${r.artists.map(n => { const ts = A.get(n); return this.card({ title: n, sub: 'Исполнитель', t: ts.find(x => x.cover) || ts[0], go: 'artist', arg: n, round: true, ids: ts.map(x => x.id) }); }).join('')}</div>` : ''}
       ${r.albums.length ? `<h2>Альбомы</h2><div class="grid">${r.albums.map(([k, ts]) => this.card({ title: ts[0].album, sub: ts[0].artist, t: ts.find(x => x.cover) || ts[0], go: 'album', arg: k, ids: ts.map(x => x.id) })).join('')}</div>` : ''}`;
     fillIcons(box); this.bindCards(box);
-    const ts = r.tracks.slice(0, 20);
     $$('[data-row]', box).forEach(row => { const k = ts.findIndex(t => t.id === row.dataset.row); const play = () => { Queue.set(ts.map(t => t.id), k); Player.load(true); if (TV) this.toggleFull(true); };
       const id = row.dataset.row;
       row.ondblclick = play; row.onclick = e => { if (e.target.closest('.more')) return; if (e.target.closest('[data-rowplay]')) this.trackTap(id, 'btn', play); else if (window.innerWidth <= 768) this.trackTap(id, 'tap', play); };
@@ -1801,7 +1883,7 @@ const UI = {
     m.innerHTML = `<div class="hdr"><div><div class="sm" style="font-weight:600">Ваша музыка в цифрах</div><h1>Статистика</h1></div></div>
       <div class="toolbar">${per.map(([v, n]) => `<button class="pill ${p === v ? 'on' : ''}" data-per="${v}">${n}</button>`).join('')}</div>
       <div class="sec">
-        <button class="wbanner" data-go="wrapped" data-arg="${years[0] || y}"><div style="font-size:2.4rem">✦</div><div><b>Итоги ${years[0] || y} года</b><div>Главные треки, исполнители и привычки за год</div></div><span style="margin-left:auto;font-size:1.6rem">→</span></button>
+        ${years.length ? `<button class="wbanner" data-go="wrapped" data-arg="${years[0]}"><div style="font-size:2.4rem">✦</div><div><b>Итоги ${years[0]} года</b><div>Главные треки, исполнители и привычки за год</div></div><span style="margin-left:auto;font-size:1.6rem">→</span></button>` : '' /* пока ничего не слушали — итогов нет, баннер вёл бы на пустую страницу */}
         ${!S.n ? `<div class="empty">${I('chart')}<h3>Пока нет данных</h3><p>Статистика копится, пока вы слушаете музыку: засчитывается каждый трек, который играл хотя бы 10 секунд.</p></div>` : `
         <h2>Итого</h2><div class="tiles">
           <div class="tile"><b>${nf(S.sec / 60)}</b><span>минут прослушано</span></div>
@@ -1829,7 +1911,7 @@ const UI = {
       return `<div style="--i:${k}"><span class="n">${k + 1}</span><div class="c ${kind === 'a' ? 'round' : ''}" style="${cv(t, kind === 't' ? x.ti : x.a)}"></div><div style="min-width:0"><b>${esc(kind === 't' ? x.ti : x.a)}</b><span>${kind === 't' ? esc(x.a) + ' · ' + x.n + ' ' + plural(x.n, 'раз', 'раза', 'раз') : nf(x.s / 60) + ' мин'}</span></div></div>`; }).join('')}</div>`;
     const slides = [
       { bg: '#1e3264', html: `${blob('#f573a0', -10, 8, 260)}${blob('#ffc864', 60, 62, 300, 2)}${blob('#1ed760', 70, -6, 160, 4)}
-        <div class="k a">MyTunes · Итоги</div><h1 class="a a2" style="font-size:clamp(4rem,18vh,9rem)">${year}</h1><h2 class="a a3">Ваш год<br>в музыке</h2><div class="k a a4">Нажимайте справа — дальше, слева — назад</div>` },
+        <div class="k a">MyTunes · Итоги</div><h1 class="a a2" style="font-size:clamp(4rem,18vh,9rem)">${year}</h1><h2 class="a a3">Ваш год<br>в музыке</h2><div class="k a a4">${TV ? 'Стрелки пульта: вправо — дальше, влево — назад' : 'Нажимайте справа — дальше, слева — назад'}</div>` },
       { bg: '#ff4632', html: `${blob('#ffcfd2', 55, -10, 280)}${blob('#9b1d20', -20, 70, 320, 3)}
         <div class="k a">В этом году вы слушали</div><div class="num a a2" data-count="${min}">0</div><h2 class="a a3">${plural(min, 'минуту', 'минуты', 'минут')} музыки</h2>
         <div class="k a a4">Это ${nf(min / 60)} ч — как ${Math.max(1, Math.round(min / 110))} ${plural(Math.max(1, Math.round(min / 110)), 'полнометражный фильм', 'полнометражных фильма', 'полнометражных фильмов')} подряд.</div>` },
@@ -1867,16 +1949,26 @@ const UI = {
       bars.forEach((b, j) => { b.className = j < k ? 'done' : ''; }); void bars[k].offsetWidth; bars[k].className = 'cur'; bars[k].style.setProperty('--d', D + 'ms');
       if (x.last) { bars[k].className = 'done'; left = 0; $('#wsPl').onclick = async () => { const ids = S.tracks.map(y => y.id).filter(y => Library.get(y)).slice(0, 50);
           if (!ids.length) return toast('Треков из топа больше нет в медиатеке', 1); close(); const pl = await Library.createPlaylist('Мой топ ' + year, ids); this.go('playlist', pl.id); };
-        $('#wsAgain').onclick = () => show(0); $$('[data-x]', w).forEach(b => b.onclick = close); return; }
+        $('#wsAgain').onclick = () => show(0); $$('[data-x]', w).forEach(b => b.onclick = close);
+        $('#wsPl').focus({ preventScroll: true }); return; } // кнопки последнего слайда — с клавиатуры и пульта
       left = D; t0 = Date.now(); timer = setTimeout(() => show(i + 1), left); };
     const pause = () => { if (w.classList.contains('paused') || !left) return; clearTimeout(timer); left -= Date.now() - t0; w.classList.add('paused'); };
     const resume = () => { if (!w.classList.contains('paused')) return; w.classList.remove('paused'); t0 = Date.now(); timer = setTimeout(() => show(i + 1), left); };
     const key = e => { if (!document.body.contains(w)) return; const k = e.key;
+      // последний слайд: стрелки ходят по кнопкам под карточкой, OK нажимает выбранную; влево с первой и вверх — предыдущий слайд
+      if (slides[i]?.last && ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Enter'].includes(k)) {
+        const bs = $$('.wbtns button', w), ae = document.activeElement, bi = bs.indexOf(ae);
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (k === 'Enter') (bs[bi] || (w.contains(ae) && ae.tagName === 'BUTTON' ? ae : bs[0])).click();
+        else if (k === 'ArrowUp' || (k === 'ArrowLeft' && bi <= 0)) show(i - 1);
+        else bs[Math.min(bs.length - 1, Math.max(0, bi + (k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0)))].focus({ preventScroll: true });
+        return; }
       if (k === 'ArrowRight' || k === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); show(i + 1); }
       else if (k === 'ArrowLeft') { e.preventDefault(); e.stopImmediatePropagation(); show(i - 1); }
       else if (k === ' ') { e.preventDefault(); e.stopImmediatePropagation(); w.classList.contains('paused') ? resume() : pause(); }
       else if (k === 'Escape') close(); };
-    const close = () => { clearTimeout(timer); window.removeEventListener('keydown', key, true); w.remove(); };
+    const prevF = this.fkey(document.activeElement);
+    const close = () => { clearTimeout(timer); window.removeEventListener('keydown', key, true); w.remove(); if (this.lostFocus()) this.focusKey(prevF); };
     window.addEventListener('keydown', key, true);
     $('.tap.l', w).onclick = () => show(i - 1); $('.tap.r', w).onclick = () => show(i + 1); $('.wx', w).onclick = close;
     stage.addEventListener('pointerdown', e => { if (!e.target.closest('button')) pause(); }); stage.addEventListener('pointerup', resume); stage.addEventListener('pointerleave', resume);
@@ -1887,7 +1979,7 @@ const UI = {
   wrapped(year) {
     this.setHeader('#5a1e6e'); this.list = [];
     const S = Stats.agg(Stats.range(String(year))), m = $('#main'), years = Stats.years();
-    const head = `<div class="hdr"><div><div class="sm" style="font-weight:600">MyTunes</div><h1>Итоги ${year}</h1></div></div><div class="toolbar"><button class="play-big" id="wStory" aria-label="Смотреть истории">${I('play')}</button><b style="font-size:1.1rem">Смотреть итоги как истории</b></div>
+    const head = `<div class="hdr"><div><div class="sm" style="font-weight:600">MyTunes</div><h1>Итоги ${year}</h1></div></div>${S.n ? `<div class="toolbar"><button class="play-big" id="wStory" aria-label="Смотреть истории">${I('play')}</button><b style="font-size:1.1rem">Смотреть итоги как истории</b></div>` : ''}
       ${years.length > 1 ? `<div class="toolbar">${years.map(v => `<button class="pill ${v === year ? 'on' : ''}" data-go="wrapped" data-arg="${v}">${v}</button>`).join('')}</div>` : ''}`;
     if (!S.n) { m.innerHTML = head + `<div class="sec"><div class="empty">${I('chart')}<h3>За ${year} год пока ничего</h3><p>Слушайте музыку в MyTunes — итоги года соберутся автоматически.</p><button class="btn" data-go="home">На главную</button></div></div>`; return; }
     const min = S.sec / 60, ta = S.artists[0], tt = S.tracks[0];
@@ -1927,17 +2019,17 @@ const UI = {
     $('#main').innerHTML = `<div class="hdr"><h1>Настройки</h1></div><div class="sec"><div class="set">
       <div class="line"><div><b>Тема</b></div><div class="chips"><button class="pill ${theme === 'dark' ? 'on' : ''}" data-theme-set="dark">Тёмная</button><button class="pill ${theme === 'light' ? 'on' : ''}" data-theme-set="light">Светлая</button></div></div>
       <div class="line"><b>Акцентный цвет</b><div class="chips">${accents.map(c => `<button class="sw ${c === acc ? 'on' : ''}" style="background:${c}" data-acc="${c}" aria-label="Акцент ${c}"></button>`).join('')}</div></div>
-      <div class="line"><div><b>Кроссфейд</b><div class="muted sm">0 — gapless-переход</div></div><div style="display:flex;gap:8px;align-items:center;width:220px"><input type="range" class="xf" min="0" max="12" step="1" value="${Player.xfade}" aria-label="Кроссфейд, секунд"><span class="xfv">${Player.xfade} с</span></div></div>
+      <div class="line"><div><b>Кроссфейд</b><div class="muted sm">0 — gapless-переход</div></div><div class="rng"><input type="range" class="xf" min="0" max="12" step="1" value="${Player.xfade}" aria-label="Кроссфейд, секунд"><span class="xfv">${Player.xfade} с</span></div></div>
       <div class="line"><div><b>Склейка без пауз</b><div class="muted sm">Следующий трек загружается заранее и начинается встык. Внутри одного альбома кроссфейд не применяется — концертные альбомы и миксы звучат непрерывно.</div></div>
         <button class="pill ${Player.gapless ? 'on' : ''}" id="gapT" role="switch" aria-checked="${Player.gapless}">${Player.gapless ? 'Вкл' : 'Выкл'}</button></div>
       <div class="line"><div><b>Звучание</b><div class="muted sm">Кассета — тёплый плотный звук, шипение ленты и лёгкое «плавание» скорости. Пластинка — мягкие верха, тихий треск и щелчки. В «Сейчас играет» вместо обложки — проигрыватель или магнитофон: пластинка и кассета вставляются и вынимаются при смене трека.</div></div><span data-retro-chips></span></div>
-      ${Retro.mode !== 'off' ? `<div class="line"><div><b>Сила эффекта</b><div class="muted sm">Сколько шума, «плавания» и окраски звука</div></div><div style="display:flex;gap:8px;align-items:center;width:220px"><input type="range" id="retroK" min="0" max="1" step="0.05" value="${Retro.k}" aria-label="Сила эффекта"><span id="retroKv">${Math.round(Retro.k * 100)}%</span></div></div>` : ''}
+      ${Retro.mode !== 'off' ? `<div class="line"><div><b>Сила эффекта</b><div class="muted sm">Сколько шума, «плавания» и окраски звука</div></div><div class="rng"><input type="range" id="retroK" min="0" max="1" step="0.05" value="${Retro.k}" aria-label="Сила эффекта"><span id="retroKv">${Math.round(Retro.k * 100)}%</span></div></div>` : ''}
       <div class="line"><div><b>Умное перемешивание</b><div class="muted sm">Порядок случайный, но один исполнитель и альбом не идут подряд. Треки с высокой оценкой и лайком звучат раньше, а недавно прослушанные и с оценкой 1★ — позже.</div></div>
         <button class="pill ${Queue.smart ? 'on' : ''}" id="smShT" role="switch" aria-checked="${Queue.smart}">${Queue.smart ? 'Вкл' : 'Выкл'}</button></div>
       ${App.api ? `<div class="line"><div><b>MyTunes ${esc(App.version)}</b><div class="muted sm" id="updS">${esc(App.status)}</div></div><button class="pill" id="updC">Проверить обновления</button></div>` : ''}
       <div class="line" style="display:block"><b>Хранилище</b><p class="muted sm">Треки: ${Library.tracks.size} · ${fmtBytes(lib)}${est ? ` · занято ${fmtBytes(est.usage)} из ${fmtBytes(est.quota)}` : ''}</p>
         ${est ? `<div class="bar"><i style="width:${Math.min(100, est.usage / est.quota * 100).toFixed(2)}%"></i></div>` : ''}</div>
-      <div class="line" style="display:block"><b>Резервная копия всей медиатеки</b><p class="muted sm">Один .zip-файл: треки, обложки, плейлисты, любимые, оценки, тексты и история прослушиваний. Восстановить можно на любом устройстве — уже имеющиеся треки не дублируются.${NATIVE ? ' Сохранить копию можно в MyTunes на компьютере или перенести всё по Wi‑Fi.' : ''}</p>
+      <div class="line${NATIVE ? ' notv' : '' /* на телевизоре обе кнопки скрыты — пустой блок не показываем */}" style="display:block"><b>Резервная копия всей медиатеки</b><p class="muted sm">Один .zip-файл: треки, обложки, плейлисты, любимые, оценки, тексты и история прослушиваний. Восстановить можно на любом устройстве — уже имеющиеся треки не дублируются.${NATIVE ? ' Сохранить копию можно в MyTunes на компьютере или перенести всё по Wi‑Fi.' : ''}</p>
         <div class="chips">${NATIVE ? '' : '<button class="pill" id="bkSave">Сохранить копию</button>'}<button class="pill notv" id="bkLoad">Восстановить из копии</button></div></div>
       ${App.api ? `<div class="line" style="display:block"><b>Домашний сервер — для компьютера, который работает всегда</b><p class="muted sm">Включите это на мини-ПК: MyTunes будет запускаться вместе с Windows сразу в трей и держать синхронизацию включённой. Затем на остальных компьютерах, телефоне и ТВ: «Найти компьютер в сети» → выберите мини-ПК → введите код. Все устройства будут обмениваться музыкой через него — даже когда основной компьютер выключен. Закрытие окна сворачивает MyTunes в трей; выйти — правой кнопкой по значку в трее.</p>
         <div class="chips"><button class="pill" id="bgT" role="switch">Загрузка…</button></div></div>` : ''}
@@ -1952,7 +2044,8 @@ const UI = {
       ${NATIVE ? `<div class="line"><div><b>MyTunes ${esc(Native.version)}</b><div class="muted sm">Новые версии проверяются при запуске</div></div><button class="pill" id="updN">Проверить обновления</button></div>` : ''}
       ${NATIVE ? '' : `<div class="line"><div><b>Медиатека в JSON</b><div class="muted sm">Только метаданные и плейлисты (без аудиофайлов)</div></div><div class="chips"><button class="pill" id="exp">Экспорт</button><button class="pill" id="imp">Импорт</button></div></div>`}
       ${DEMO ? '<div class="line"><div><b>Демо-версия</b><div class="muted sm">Треки, исполнители и обложки выдуманы и созданы приложением. Ваша настоящая медиатека здесь не видна и не меняется.</div></div><button class="pill" id="demoReset">Пересоздать демо</button></div>' : ''}
-      <div class="line notv" style="display:block"><b>Горячие клавиши</b><p class="muted sm">Пробел — пауза · ←/→ — ±5 сек · Ctrl+←/→ — трек · ↑/↓ — громкость · M — mute · S — shuffle · R — repeat · L — текст песни · 1–5 — оценка, 0 — снять</p></div>
+      ${TV ? '<div class="line" style="display:block"><b>Пульт</b><p class="muted sm">Стрелки — выбор, OK — нажать. Удерживайте OK на треке или плейлисте — откроется меню действий. «Назад» закрывает меню, очередь и плеер.</p></div>'
+        : NATIVE ? '' : '<div class="line" style="display:block"><b>Горячие клавиши</b><p class="muted sm">Пробел — пауза · ←/→ — ±5 сек · Ctrl+←/→ — трек · ↑/↓ — громкость · M — mute · S — shuffle · R — repeat · L — текст песни · 1–5 — оценка, 0 — снять · Esc — закрыть меню, очередь, плеер</p></div>'}
       <div class="line"><b>Очистить медиатеку</b><button class="pill" id="wipe" style="background:#c0392b;color:#fff">Удалить всё</button></div>
     </div></div>`;
     $$('[data-theme-set]').forEach(b => b.onclick = () => { applyTheme(b.dataset.themeSet, null); this.render(); });
@@ -1981,18 +2074,47 @@ const UI = {
   },
 
   /* ---------- Контекстные меню ---------- */
+  /* Запомнить элемент с фокусом и вернуть фокус после перерисовки, закрытия меню, плеера или очереди
+     (иначе пульт ТВ и клавиатура «теряют место» и начинают с начала страницы) */
+  fkey(el) {
+    if (!el || el === document.body || !el.closest) return null;
+    const root = ['#main', '#side', '#bar', '#ql'].find(s => el.closest(s)) || 'body', q = v => `"${String(v).replace(/["\\]/g, '\\$&')}"`;
+    const row = el.closest('[data-row]'); let sel = '';
+    if (row) sel = `[data-row=${q(row.dataset.row)}]` + (el === row ? '' : el.classList.contains('more') ? ' .more' : '');
+    else if (el.id) sel = '#' + CSS.escape(el.id);
+    else { const d = ['go', 'themeSet', 'acc', 'retro', 'per', 'view', 'pl', 'playtop', 'find', 'qk', 'a'].filter(k => k in el.dataset);
+      if (d.length) sel = d.concat('go' in el.dataset && 'arg' in el.dataset ? ['arg'] : []).map(k => `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}=${q(el.dataset[k])}]`).join(''); }
+    return { el, root, sel, idx: sel ? -1 : $$(TVNav.SEL, $(root)).indexOf(el), route: this.route + '/' + this.arg };
+  },
+  focusKey(k) {
+    if (!k) return false; let e = k.el && document.contains(k.el) ? k.el : null; const r = $(k.root);
+    if (!e && r && k.route === this.route + '/' + this.arg) e = k.sel ? $(k.sel, r) : $$(TVNav.SEL, r)[k.idx];
+    if (!e) return false;
+    // «···» в строке трека видна только пока строка в фокусе — тогда достаточно, чтобы была видна сама строка
+    if (!TVNav.visible(e)) { const h = e.closest('[data-row],.card,.qi'); if (!h || h === e || !TVNav.visible(h)) return false; }
+    e.focus({ preventScroll: true }); if (document.activeElement !== e) return false; if (TV) e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); return true;
+  },
+  lostFocus() { const a = document.activeElement; return !a || a === document.body || !document.contains(a) || !TVNav.visible(a); },
   openMenu(e, items) {
-    const m = $('#menu'); m.innerHTML = items.map((it, k) => it === '-' ? '<hr>' : `<button role="menuitem" data-k="${k}">${esc(it[0])}</button>`).join('');
-    m.style.display = 'block';
+    const m = $('#menu'); if (m.style.display !== 'block') this.menuPrev = this.fkey(document.activeElement);
+    m.innerHTML = items.map((it, k) => it === '-' ? '<hr>' : `<button role="menuitem" data-k="${k}">${esc(it[0])}</button>`).join('');
+    m.style.display = 'block'; m.scrollTop = 0;
     let x, y; if (e.clientX !== undefined && e.clientX) { x = e.clientX; y = e.clientY; } else { const r = (e.currentTarget || e.target || e).getBoundingClientRect(); x = r.left; y = r.bottom; }
-    const w = m.offsetWidth, h = m.offsetHeight; m.style.left = Math.min(x, innerWidth - w - 8) + 'px'; m.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
+    const w = m.offsetWidth, h = m.offsetHeight; m.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px'; m.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
     $$('button', m).forEach(b => b.onclick = ev => { ev.stopPropagation(); this.closeMenu(); items[b.dataset.k][1](); });
     m.onkeydown = ev => { const bs = $$('button', m), i = bs.indexOf(document.activeElement);
       if (ev.key === 'ArrowDown') { ev.preventDefault(); bs[(i + 1) % bs.length].focus(); } if (ev.key === 'ArrowUp') { ev.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); }
-      if (ev.key === 'Escape') this.closeMenu(); };
-    $('button', m)?.focus();
+      if (ev.key === 'Escape') { ev.stopPropagation(); this.closeMenu(); } }; // Esc закрывает только меню, а не всё сразу
+    $('button', m)?.focus({ preventScroll: true });
   },
-  closeMenu() { $('#menu').style.display = 'none'; },
+  closeMenu() { const m = $('#menu'); if (m.style.display !== 'block') return; const had = m.contains(document.activeElement);
+    m.style.display = 'none'; if (had) this.focusKey(this.menuPrev); }, // фокус — туда, откуда меню открыли
+  /* подменю «Добавить в плейлист»: список плейлистов не раздувает основное меню */
+  plPickMenu(e, t, pl) {
+    const pls = Library.playlists.filter(p => p !== pl);
+    this.openMenu(e, [['Новый плейлист с этим треком', async () => { const p = await Library.createPlaylist(undefined, [t.id]); toast(`Создан «${p.name}»`); }], ...(pls.length ? ['-'] : []),
+      ...pls.map(p => [p.name, async () => { if (p.tracks.includes(t.id)) return toast('Трек уже в плейлисте'); p.tracks.push(t.id); await Library.savePl(p); toast(`Добавлено в «${p.name}»`); }])]);
+  },
   trackMenu(e, t, pl) {
     if (!t) return;
     const items = [
@@ -2002,9 +2124,8 @@ const UI = {
       ['Радио на основе трека', () => { const ts = Rec.radio(t); Queue.set(ts.map(x => x.id)); Player.load(true); toast(`Радио «${t.title}»: ${ts.length} тр.`); }], '-',
       [`Оценка: ${t.rating ? '★'.repeat(t.rating) + '☆'.repeat(5 - t.rating) : 'нет'}…`, () => setTimeout(() => this.openMenu(e, [...[5, 4, 3, 2, 1].map(v => ['★'.repeat(v) + '☆'.repeat(5 - v), () => Library.rate(t.id, v)]), ...(t.rating ? ['-', ['Снять оценку', () => Library.rate(t.id, 0)]] : [])]), 0)],
       [Library.isLiked(t.id) ? 'Убрать из любимых' : 'Добавить в любимые', () => Library.toggleLike(t.id)],
-      ['Новый плейлист с этим треком', async () => { const p = await Library.createPlaylist(undefined, [t.id]); toast(`Создан «${p.name}»`); }],
-      ...Library.playlists.filter(p => p !== pl).map(p => [`Добавить в «${p.name}»`, async () => { if (p.tracks.includes(t.id)) return toast('Трек уже в плейлисте'); p.tracks.push(t.id); await Library.savePl(p); toast(`Добавлено в «${p.name}»`); }]),
-      ...(pl ? [['Убрать из этого плейлиста', async () => { pl.tracks = pl.tracks.filter(x => x !== t.id); await Library.savePl(pl); }]] : []), '-',
+      ['Добавить в плейлист…', () => setTimeout(() => this.plPickMenu(e, t, pl), 0)],
+      ...(pl ?[['Убрать из этого плейлиста', async () => { pl.tracks = pl.tracks.filter(x => x !== t.id); await Library.savePl(pl); }]] : []), '-',
       ['К исполнителю', () => this.go('artist', t.artist)], ['К альбому', () => this.go('album', t.album + '\u0001' + t.artist)],
       ['Изменить сведения…', () => this.editTrack(t)], ['Текст песни…', () => this.editTrack(t, true)],
       ['Удалить трек', async () => { if (!confirm(`Удалить «${t.title}» из медиатеки?`)) return;
@@ -2016,7 +2137,7 @@ const UI = {
     if (!p) return;
     this.openMenu(e, [
       ['Воспроизвести', () => { if (p.tracks.length) { Queue.set(p.tracks); Player.load(true); } }],
-      ['Добавить в очередь', () => p.tracks.forEach(id => Queue.add(id))],
+      ['Добавить в очередь', () => Queue.addMany(p.tracks.filter(id => Library.get(id)))],
       ['Переименовать', () => this.renamePl(p)],
       ['Сменить обложку', () => this.pickImage(async b => { p.cover = b; p._u = null; await Library.savePl(p); })],
       ...(p.cover ? [['Убрать обложку', async () => { p.cover = null; p._u = null; await Library.savePl(p); }]] : []), '-',
@@ -2159,10 +2280,16 @@ const UI = {
   },
 
   /* ---------- Очередь (drag & drop для смены порядка) ---------- */
-  toggleQueue(on) { const q = $('#qp'); on = on ?? !q.classList.contains('open'); q.classList.toggle('open', on); $('#qBtn').classList.toggle('on', on); if (on) { this.renderQueue(); $('#qClose').focus(); } },
+  toggleQueue(on) { const q = $('#qp'), was = q.classList.contains('open'); on = on ?? !was; if (on && !was) this.qPrev = this.fkey(document.activeElement);
+    q.classList.toggle('open', on); $('#app').classList.toggle('q', on); $('#qBtn').classList.toggle('on', on); // #app.q — на широком окне страница сдвигается, а не прячется под очередью
+    if (on) { this.renderQueue(); if (!was) $('#qClose').focus(); }
+    else if (was && (q.contains(document.activeElement) || this.lostFocus())) this.focusKey(this.qPrev); }, // фокус — туда, откуда очередь открыли
   renderQueue() {
     const box = $('#ql'); if (!$('#qp').classList.contains('open')) return;
-    if (!Queue.list.length) { box.innerHTML = `<div class="empty" style="padding:32px 8px"><p>Очередь пуста. Добавьте треки через меню «···».</p></div>`; return; }
+    // фокус после перерисовки остаётся на том же месте очереди (клавиатура, пульт)
+    const af = document.activeElement, fq = box.contains(af) ? (af.dataset.qrm !== undefined ? ['qrm', af.dataset.qrm] : ['qk', af.closest('.qi')?.dataset.qk]) : null;
+    const keep = () => { if (fq && this.lostFocus()) { const e = $(`[data-${fq[0]}="${fq[1]}"]`, box) || $('.qi.cur', box) || $('#qClose'); e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'nearest' }); } };
+    if (!Queue.list.length) { box.innerHTML = `<div class="empty" style="padding:32px 8px"><p>Очередь пуста. Добавьте треки через меню «···».</p></div>`; keep(); return; }
     const item = (id, k) => { const t = Library.get(id); if (!t) return '';
       return `<div class="qi ${k === Queue.i ? 'cur' : ''}" data-qk="${k}" tabindex="0" aria-label="${esc(t.title)}, позиция ${k + 1}. Alt+стрелки — переместить">
         <span class="grip" aria-hidden="true">${I('grip')}</span><div class="cv" style="${coverCSS(t)}"></div><div style="min-width:0;flex:1"><b class="ell" style="display:block;font-weight:500">${esc(t.title)}</b><span class="muted sm">${esc(t.artist)}</span></div>
@@ -2174,13 +2301,18 @@ const UI = {
     $$('.qi', box).forEach(el => {
       const k = +el.dataset.qk;
       el.ondblclick = () => { Queue.i = k; Player.load(true); };
-      el.onkeydown = e => { if (e.key === 'Enter') { Queue.i = k; Player.load(true); }
+      el.onclick = e => { if (window.innerWidth <= 768 && !e.target.closest('button,.grip')) { Queue.i = k; Player.load(true); } }; // телефон: двойного касания нет — играет одно
+      el.onkeydown = e => { if (e.key === 'Enter' && e.target === el) { Queue.i = k; Player.load(true); }
         if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); const to = k + (e.key === 'ArrowUp' ? -1 : 1); if (to >= 0 && to < Queue.list.length) { Queue.move(k, to); $(`[data-qk="${to}"]`)?.focus(); } } };
     });
     $$('[data-qrm]', box).forEach(b => b.onclick = e => { e.stopPropagation(); const k = +b.dataset.qrm; if (k === Queue.i) return toast('Нельзя убрать текущий трек');
       Queue.list.splice(k, 1); if (k < Queue.i) Queue.i--; if (!Queue.shuffle) Queue.orig = [...Queue.list]; Queue.save(); this.renderQueue(); });
+    keep();
   },
-  toggleFull(on) { const f = $('#full'); on = on ?? !f.classList.contains('open'); f.classList.toggle('open', on); if (on) { (TV && $('#full [data-a=toggle]') || $('#fClose')).focus(); if (this.lyrMode) this.renderLyrics(true); Retro.deck(); } }, // на ТВ фокус сразу на паузе
+  toggleFull(on) { const f = $('#full'), was = f.classList.contains('open'); on = on ?? !was; if (on && !was) this.fPrev = this.fkey(document.activeElement);
+    f.classList.toggle('open', on);
+    if (on) { (TV && $('#full [data-a=toggle]') || $('#fClose')).focus(); if (this.lyrMode) this.renderLyrics(true); Retro.deck(); } // на ТВ фокус сразу на паузе
+    else if (was && (f.contains(document.activeElement) || this.lostFocus())) this.focusKey(this.fPrev); }, // закрыли — фокус на трек, с которого открывали
 
   /* ---------- Drag & drop файлов и папок ---------- */
   bindDropZone() { /* зона подсвечивается глобальным обработчиком */ },
@@ -2205,11 +2337,15 @@ const UI = {
 
   /* ---------- Горячие клавиши ---------- */
   keys() {
+    // Tab не выходит из открытого окна (диалог, истории) на страницу под ним
+    document.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const md = $$('.modal').pop(); if (!md) return;
+      const f = $$(TVNav.SEL, md).filter(x => !x.disabled && x.getClientRects().length), i = f.indexOf(document.activeElement); if (!f.length) return e.preventDefault();
+      if (!md.contains(document.activeElement) || (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }, true);
     document.addEventListener('keydown', e => {
       const tag = e.target.tagName; if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) && e.target.type !== 'range') return;
       if ($('.modal')) return;
       const k = e.key, a = Player.el;
-      if (k === ' ' && !['BUTTON'].includes(tag)) { e.preventDefault(); Player.toggle(); }
+      if (k === ' ' && !['BUTTON', 'SUMMARY', 'A'].includes(tag)) { e.preventDefault(); Player.toggle(); } // на кнопке, раскрывающемся блоке и ссылке пробел — их собственное действие
       else if (k === 'ArrowRight' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); Player.next(); }
       else if (k === 'ArrowLeft' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); Player.prev(); }
       else if (k === 'ArrowRight' && tag !== 'INPUT' && !e.altKey) { e.preventDefault(); Player.seek(a.currentTime + 5); }
@@ -2221,7 +2357,8 @@ const UI = {
       else if (/^[rк]$/i.test(k)) Queue.cycleRepeat();
       else if (/^[lд]$/i.test(k)) { if (!$('#full').classList.contains('open')) { this.toggleLyrics(true); this.toggleFull(true); } else this.toggleLyrics(); }
       else if (/^[0-5]$/.test(k) && !e.ctrlKey && !e.altKey && !e.metaKey && Player.track) Library.rate(Player.track.id, +k);
-      else if (k === 'Escape') { this.closeMenu(); this.toggleFull(false); this.toggleQueue(false); }
+      else if (k === 'Escape') { // закрывается только верхний слой: меню → очередь → плеер
+        if ($('#menu').style.display === 'block') this.closeMenu(); else if ($('#qp').classList.contains('open')) this.toggleQueue(false); else this.toggleFull(false); }
     });
   },
 
@@ -2704,7 +2841,8 @@ const Transfer = {
       show(); if (inp.value.length === 6) go(); };
     $$('[data-d]', pad).forEach(b => b.onclick = () => press(b.dataset.d));
     const keys = e => { if (!document.body.contains(pad)) return document.removeEventListener('keydown', keys, true);
-      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); press(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); press('del'); } };
+      // stopPropagation: иначе цифра ещё и ставила оценку играющему треку, а перерисовка стирала набранный код
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); press(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); press('del'); } };
     document.addEventListener('keydown', keys, true); show(); $('[data-d="1"]', pad).focus({ preventScroll: true }); pad.scrollIntoView({ block: 'center' });
   },
   /* привязка по коду: компьютер отдаёт постоянный ключ, дальше синхронизация идёт сама */
@@ -2879,8 +3017,9 @@ const Transfer = {
    в нужную сторону, OK нажимает, ползунки двигаются стрелками влево/вправо.
    ===================================================================== */
 const TVNav = {
-  SEL: 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"]),[role="button"]',
-  scope() { const m = $$('.modal').pop() || ($('#menu')?.style.display === 'block' ? $('#menu') : null) || $('#full.open') || $('#qp.open'); return m || document.body; },
+  SEL: 'button,a[href],input,select,textarea,summary,[tabindex]:not([tabindex="-1"]),[role="button"]',
+  // слои сверху вниз: окно → меню → очередь (она поверх плеера) → плеер
+  scope() { const m = $$('.modal').pop() || ($('#menu')?.style.display === 'block' ? $('#menu') : null) || $('#qp.open') || $('#full.open'); return m || document.body; },
   /* виден ли элемент на самом деле: с учётом прозрачности и скрытия у родителей */
   visible(e) {
     const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false;
@@ -2958,6 +3097,9 @@ const TVNav = {
     // Android передаёт сюда стрелки и OK пульта (сам браузер их до страницы не доносит)
     window.mtKey = k => {
       const t = document.activeElement || document.body;
+      // удержание OK — меню действий (как правый клик): у трека, плитки трека, плейлиста в боковой панели
+      if (k === 'ContextMenu') { if (t === document.body || $('#wst')) return; const r = t.getBoundingClientRect();
+        t.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: Math.round(r.left + Math.min(r.width / 2, 80)), clientY: Math.round(r.top + r.height / 2) })); return; }
       if (k === 'Enter' && t.matches?.('input:not([type=range]):not([readonly]),textarea')) { Native.dev?.showKeyboard?.().catch(() => {}); return; } // поле ввода — клавиатура ТВ
       t.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
     };
@@ -2980,7 +3122,9 @@ const TVNav = {
         e.preventDefault(); e.stopImmediatePropagation(); this.move(dir); return;
       }
       // OK — нажатие на выбранный элемент (у строк треков и карточек своя реакция на Enter, у полей ввода — своя)
-      if (e.key === 'Enter' && t && t !== document.body && !['INPUT', 'SELECT', 'TEXTAREA'].includes(tag) && !t.matches('[data-row],.card')) { e.preventDefault(); e.stopImmediatePropagation(); t.click(); }
+      // выпадающий список пультом не раскрыть — OK переключает на следующий вариант по кругу
+      if (e.key === 'Enter' && tag === 'SELECT') { e.preventDefault(); e.stopImmediatePropagation(); t.selectedIndex = (t.selectedIndex + 1) % t.options.length; t.dispatchEvent(new Event('change', { bubbles: true })); return; }
+      if (e.key === 'Enter' && t && t !== document.body && !['INPUT', 'SELECT', 'TEXTAREA'].includes(tag) && !t.matches('[data-row],.card,.qi')) { e.preventDefault(); e.stopImmediatePropagation(); t.click(); }
     }, true);
   },
 };
@@ -3436,8 +3580,8 @@ const Native = {
   back() {
     if ($('.modal')) return $('.modal [data-x]').click();
     if ($('#menu').style.display === 'block') return UI.closeMenu();
+    if ($('#qp').classList.contains('open')) return UI.toggleQueue(false); // очередь лежит поверх плеера — закрывается первой
     if ($('#full').classList.contains('open')) return UI.toggleFull(false);
-    if ($('#qp').classList.contains('open')) return UI.toggleQueue(false);
     if (UI.route !== 'home') { const r = UI.route; history.back(); setTimeout(() => { if (UI.route === r) UI.go('home'); }, 250); return; }
     this.app.minimizeApp(); // музыка продолжает играть
   },
@@ -3513,8 +3657,10 @@ function applyTheme(theme, accent) {
   LS.set('theme', theme); LS.set('accent', accent);
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.setProperty('--ac', accent);
-  const n = parseInt(accent.slice(1), 16), L = (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
-  document.documentElement.style.setProperty('--acTx', L > 0.5 ? '#000' : '#fff');
+  // цвет текста на акценте — тот, у которого контраст выше (по формуле WCAG, а не «на глаз» по яркости)
+  const n = parseInt(accent.slice(1), 16), lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const L = 0.2126 * lin(n >> 16) + 0.7152 * lin(n >> 8 & 255) + 0.0722 * lin(n & 255);
+  document.documentElement.style.setProperty('--acTx', (L + 0.05) / 0.05 >= 1.05 / (L + 0.05) ? '#000' : '#fff');
 }
 
 /* =====================================================================
@@ -3524,6 +3670,8 @@ let INTRO_T0 = 0; requestAnimationFrame(() => INTRO_T0 = performance.now()); // 
 (async function boot() {
   try { Native.init(); } catch (e) { console.error(e); }
   applyTheme(); Stats.init(); UI.init(); TVNav.init(); if (TV) document.documentElement.classList.add('tv'); Player.init(); UI.render(); UI.syncVolume();
+  // телефон без эквалайзера и эффектов играет без Web Audio — визуализатора не будет, пустое место под него не держим с самого запуска
+  if (NATIVE && !TV && Player.eq.every(x => !x) && Retro.mode === 'off') document.documentElement.classList.add('lite');
   try { await Storage.open(); await Library.load(); }
   catch (e) { toast('IndexedDB недоступна — треки не будут сохраняться', 1); console.error(e); }
   UI.loading = false;
