@@ -317,21 +317,35 @@ html.tv #viz{height:clamp(140px,24vh,240px)}html.tv #full .wrap{gap:64px}html.tv
 .deck .sheen{position:absolute;inset:3%;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,#fff0,#ffffff17 22deg,#fff0 48deg,#fff0 180deg,#ffffff12 202deg,#fff0 228deg,#fff0);-webkit-mask:radial-gradient(circle,#0000 32.5%,#000 33%);mask:radial-gradient(circle,#0000 32.5%,#000 33%)}
 .deck .arm{position:absolute;right:-3%;top:-3%;width:46%;height:auto;transform-origin:80% 18%;transform:rotate(-26deg);transition:transform 1s cubic-bezier(.3,.7,.3,1);filter:drop-shadow(0 6px 8px #0009)}
 #full.rplay .deck .arm{transform:rotate(0)}
-.deck .cas{position:absolute;inset:18% 0;border-radius:4.5%/7%;background:linear-gradient(#34343b,#1d1d22);box-shadow:0 26px 80px #000d,inset 0 1px 0 #ffffff1a}
-.deck .cas .lbl{position:absolute;left:6%;right:6%;top:7%;height:66%;border-radius:2.5%/4%;background:#efe7d3;overflow:hidden;color:#1d1d22}
-.deck .cas .band{position:absolute;left:0;right:0;top:0;height:30%;display:flex;align-items:center;gap:3%;padding:0 4%;background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 55%,#000))}
-.deck .cas .band .lab{height:76%;aspect-ratio:1;border-radius:6%;flex:none;box-shadow:0 1px 3px #0006}
-.deck .cas .band .tx{min-width:0;color:#fff;line-height:1.15}.deck .cas .tt{display:block;font-size:4.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.deck .cas .ta{display:block;font-size:3.4cqw;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.deck .cas .sd{position:absolute;left:4%;bottom:8%;font:800 7cqw/1 system-ui;color:#1d1d22}.deck .cas .ty{position:absolute;right:4%;bottom:9%;font:700 2.6cqw/1 system-ui;letter-spacing:.08em;opacity:.7}
-.deck .cas .lines{position:absolute;left:4%;right:4%;top:36%;height:10%;border-bottom:1px solid #1d1d2233;border-top:1px solid #1d1d2233}
-.deck .cas .win{position:absolute;left:24%;right:24%;top:46%;height:22%;border-radius:12%/30%;background:#18181c;box-shadow:inset 0 2px 6px #000;overflow:hidden}
-.deck .cas .win::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,#ffffff1c,#fff0 40%)}
-.deck .reel{position:absolute;top:50%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#0000 0 60%,#3b2a1e 61%),#4a3324}
-.deck .reel.l{left:22%;width:calc(26% + 34% * (1 - var(--p,0)))}.deck .reel.r{left:78%;width:calc(26% + 34% * var(--p,0))}
-.deck .reel b{position:absolute;left:50%;top:50%;width:min(100%,8.5cqw);aspect-ratio:1;margin:max(-50%,-4.25cqw);border-radius:50%;background:radial-gradient(circle,#18181c 0 30%,#0000 31%),repeating-conic-gradient(#e9e9e9 0 20deg,#bdbdbd 20deg 60deg);animation:rspin 2.2s linear infinite paused}
-.deck .cas .bt{position:absolute;left:20%;right:20%;bottom:0;height:19%;background:#26262c;clip-path:polygon(7% 0,93% 0,100% 100%,0 100%)}
-.deck .cas .bt i{position:absolute;bottom:28%;width:5%;aspect-ratio:1;border-radius:50%;background:#0c0c0e}
-.deck .cas .sc{position:absolute;width:3%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#777 0 25%,#999 30%,#555)}
+.deck .cas{position:absolute;left:0;top:18.5cqw;width:100cqw;height:63cqw;border-radius:3.2cqw;--cc:#b23a48;
+  background:radial-gradient(120% 90% at 50% 0%,#ffffff14,#0000 60%),linear-gradient(#3d3d44,#27272d 55%,#1d1d22);
+  box-shadow:0 5cqw 14cqw #000c,inset 0 .3cqw 0 #ffffff2e,inset 0 -.4cqw 0 #0009,inset 0 0 0 .5cqw #0003}
+.deck .cas::before{content:'';position:absolute;inset:1.4cqw;border-radius:2.2cqw;border:.25cqw solid #ffffff0f;box-shadow:inset 0 0 0 .25cqw #0000002e}
+.deck .cas .sc{position:absolute;width:2.6cqw;height:2.6cqw;border-radius:50%;background:linear-gradient(90deg,#0000 42%,#2a2a2a 42% 58%,#0000 58%),radial-gradient(circle at 35% 30%,#d6d6d6,#8a8a8a 55%,#4a4a4a);box-shadow:0 .15cqw .3cqw #0009}
+.deck .cas .lbl{position:absolute;left:5.5cqw;right:5.5cqw;top:4.5cqw;height:41cqw;border-radius:1.6cqw;overflow:hidden;color:#1d1d22;
+  background:repeating-linear-gradient(0deg,#0000 0 .35cqw,#0000000a .35cqw .4cqw),linear-gradient(#f4eddc,#ebe1c9);box-shadow:inset 0 0 0 .15cqw #0000001f,0 .25cqw .5cqw #0007}
+.deck .cas .band{position:absolute;left:0;right:0;top:0;height:6.5cqw;display:flex;align-items:center;justify-content:space-between;padding:0 3cqw;color:#fff;background:var(--cc)}
+.deck .cas .band b{font:italic 900 3.6cqw/1 system-ui,sans-serif;letter-spacing:.05em}.deck .cas .band span{font:italic 700 2.6cqw/1 system-ui,sans-serif;letter-spacing:.14em;opacity:.9}
+.deck .cas .stripes{position:absolute;left:0;right:0;top:6.5cqw;height:2.4cqw;background:linear-gradient(var(--cc) 0 .8cqw,color-mix(in srgb,var(--cc) 55%,#fff) .8cqw 1.6cqw,color-mix(in srgb,var(--cc) 25%,#fff) 1.6cqw 2.4cqw)}
+.deck .cas .ln{position:absolute;left:4cqw;right:20cqw;height:0;border-bottom:.18cqw solid #1d1d2229}
+.deck .cas .tt,.deck .cas .ta{position:absolute;left:4.4cqw;right:20.5cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#23307a;font-family:'Segoe Print','Ink Free','Bradley Hand','Comic Sans MS',cursive;line-height:1.25}
+.deck .cas .tt{top:9.6cqw;font-size:4.2cqw;font-weight:700}.deck .cas .ta{top:15.4cqw;font-size:3.2cqw}
+.deck .cas .lab{position:absolute;right:3.2cqw;top:8cqw;width:13cqw;height:13cqw;border:.55cqw solid #fff;border-radius:.6cqw;transform:rotate(4deg);box-shadow:0 .4cqw .9cqw #0006}
+.deck .cas .sd{position:absolute;left:3.6cqw;top:22.6cqw;width:9cqw;height:9cqw;border-radius:50%;display:grid;place-items:center;background:#1d1d22;color:#f4eddc;font:900 6cqw/1 system-ui,sans-serif}
+.deck .cas .mn{position:absolute;right:3.4cqw;top:22.4cqw;text-align:center;font:900 6.4cqw/1 system-ui,sans-serif;color:var(--cc)}.deck .cas .mn small{display:block;font:700 2.2cqw/1.3 system-ui,sans-serif;letter-spacing:.1em;color:#1d1d22}
+.deck .cas .ty{position:absolute;left:0;right:0;bottom:1.6cqw;text-align:center;font:700 2cqw/1 system-ui,sans-serif;letter-spacing:.22em;opacity:.65}
+.deck .cas .wf{position:absolute;left:15cqw;right:15cqw;top:21.5cqw;height:14cqw;border-radius:7cqw;background:linear-gradient(#2f2f35,#1c1c21);box-shadow:inset 0 .3cqw .6cqw #000a,0 .15cqw 0 #ffffff80}
+.deck .cas .win{position:absolute;inset:1.3cqw 1.3cqw;border-radius:5.7cqw;overflow:hidden;background:radial-gradient(80% 120% at 50% 50%,#1a1a20,#0b0b0e)}
+.deck .cas .win::after{content:'';position:absolute;inset:0;background:linear-gradient(168deg,#ffffff2e,#ffffff08 32%,#fff0 55%,#ffffff0d)}
+.deck .cas .scale{position:absolute;left:50%;bottom:1.4cqw;width:13cqw;height:1.1cqw;margin-left:-6.5cqw;background:repeating-linear-gradient(90deg,#ffffff59 0 .16cqw,#0000 .16cqw 2.16cqw)}
+.deck .reel{position:absolute;top:50%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#6b4a33 0 36%,#4b3121 37% 70%,#5c3d29 71% 72%,#3d281b 73%);box-shadow:0 0 0 .2cqw #24170f,inset 0 0 1.2cqw #0008}
+.deck .reel.l{left:7.1cqw;width:calc(11cqw + 15cqw * (1 - var(--p,0)))}.deck .reel.r{left:49.5cqw;width:calc(11cqw + 15cqw * var(--p,0))}
+.deck .reel b{position:absolute;left:50%;top:50%;width:9.6cqw;height:9.6cqw;margin:-4.8cqw;border-radius:50%;box-shadow:0 .2cqw .5cqw #000a;
+  background:radial-gradient(circle,#0000 0 39%,#f0f0f0 40% 46%,#a9a9a9 48%,#0000 50%),radial-gradient(circle,#0d0d10 0 21%,#0000 22%),repeating-conic-gradient(#f0f0f0 0 16deg,#0000 16deg 60deg),radial-gradient(circle,#141418 0 40%,#0000 41%);animation:rspin 2.2s linear infinite paused}
+.deck .cas .bt{position:absolute;left:17cqw;right:17cqw;bottom:0;height:13cqw;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%);background:linear-gradient(#2c2c32,#212126);box-shadow:inset 0 .3cqw 0 #ffffff14}
+.deck .cas .bt i:not(.sc){position:absolute;bottom:3.2cqw;width:3.2cqw;height:3.2cqw;margin-left:-1.6cqw;border-radius:50%;background:#08080a;box-shadow:inset 0 .3cqw .4cqw #000,0 .15cqw 0 #ffffff1a}
+.deck .cas .bt i.q{border-radius:.4cqw;width:2.4cqw;height:2.4cqw;margin-left:-1.2cqw;bottom:3.6cqw}
+.deck .cas .bt .tp{position:absolute;left:28%;right:28%;bottom:0;height:1.6cqw;background:linear-gradient(#4b3121,#2c1c12)}
 #full.rspin .deck .rec,#full.rspin .deck .reel b{animation-play-state:running}
 @media (prefers-reduced-motion:reduce){.deck .rec,.deck .reel b{animation:none}}
 #lyr p{font-size:1.45rem;font-weight:800;margin:0 0 14px;color:var(--tx);opacity:.42;cursor:pointer;transition:opacity .25s,transform .25s;line-height:1.3;transform-origin:left center}
@@ -3220,13 +3234,18 @@ const Retro = {
           + '<svg class="arm" viewBox="0 0 100 100"><circle cx="80" cy="18" r="10" fill="#9a9a9a"/><circle cx="80" cy="18" r="5" fill="#5c5c5c"/>'
           + '<path d="M80 18 L66 66 Q63 76 57 82" fill="none" stroke="#d6d6d6" stroke-width="3.2" stroke-linecap="round"/>'
           + '<rect x="49" y="79" width="11" height="15" rx="2" fill="#bdbdbd" transform="rotate(38 54 86)"/><rect x="83" y="3" width="8" height="9" rx="2" fill="#707070"/></svg>'
-        : '<div class="cas"><i class="sc" style="left:2%;top:4%"></i><i class="sc" style="right:2%;top:4%"></i><i class="sc" style="left:2%;bottom:5%"></i><i class="sc" style="right:2%;bottom:5%"></i>'
-          + '<div class="lbl"><div class="band"><div class="lab"></div><div class="tx"><b class="tt"></b><span class="ta"></span></div></div><div class="lines"></div><b class="sd">A</b><span class="ty">C90 · TYPE I</span>'
-          + '<div class="win"><i class="reel l"><b></b></i><i class="reel r"><b></b></i></div></div><div class="bt"><i style="left:22%"></i><i style="left:73%"></i></div></div>';
+        : '<div class="cas"><i class="sc" style="left:1.5cqw;top:1.5cqw"></i><i class="sc" style="right:1.5cqw;top:1.5cqw"></i><i class="sc" style="left:1.5cqw;bottom:1.5cqw"></i><i class="sc" style="right:1.5cqw;bottom:1.5cqw"></i>'
+          + '<div class="lbl"><div class="band"><b>C-90</b><span>MYTUNES</span></div><div class="stripes"></div>'
+          + '<i class="ln" style="top:15cqw"></i><i class="ln" style="top:20.2cqw"></i><b class="tt"></b><span class="ta"></span><div class="lab"></div>'
+          + '<b class="sd">A</b><div class="mn">90<small>MIN</small></div>'
+          + '<div class="wf"><div class="win"><i class="reel l"><b></b></i><i class="reel r"><b></b></i><i class="scale"></i></div></div>'
+          + '<span class="ty">NORMAL POSITION · TYPE I</span></div>'
+          + '<div class="bt"><i class="q" style="left:9%"></i><i style="left:27%"></i><i style="left:73%"></i><i class="q" style="left:91%"></i><i class="sc" style="left:50%;top:1.4cqw;margin-left:-1.3cqw"></i><span class="tp"></span></div></div>';
       cv.append(d);
     }
     const img = cv.style.backgroundImage, t = Player.track; $$('.lab', d).forEach(e => e.style.backgroundImage = img);
-    if (m === 'tape') { $('.tt', d).textContent = t ? t.title : 'MyTunes'; $('.ta', d).textContent = t ? t.artist : ''; const a = Player.el; this.prog(a.currentTime || 0, a.duration || 0); }
+    if (m === 'tape') { const cas = $('.cas', d); vibrantColor(t).then(c => { if (Player.track === t) cas.style.setProperty('--cc', c.replace(/ 33%\)$/, ' 42%)')); });
+      $('.tt', d).textContent = t ? t.title : 'MyTunes'; $('.ta', d).textContent = t ? t.artist : ''; const a = Player.el; this.prog(a.currentTime || 0, a.duration || 0); }
     this.playing();
   },
   /* переключатели «Обычное / Кассета / Пластинка» — в настройках и в «Сейчас играет» */
