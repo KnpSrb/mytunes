@@ -19,4 +19,12 @@ contextBridge.exposeInMainWorld('mtApp', {
   // фоновый режим (домашний сервер): запуск с Windows, трей
   bgGet: () => ipcRenderer.invoke('bg-get'),
   bgSet: on => ipcRenderer.invoke('bg-set', on),
+  // глобальные горячие клавиши (поверх других окон) и мини-плеер
+  hotkeys: map => ipcRenderer.invoke('hotkeys', map),
+  onHotkey: cb => ipcRenderer.on('hotkey', (_e, a) => cb(a)),
+  mini: on => ipcRenderer.invoke('mini', on),
+  onMiniOpen: cb => ipcRenderer.on('mini', (_e, on) => cb(on)),
+  miniPush: d => ipcRenderer.send('mini-state', d),
+  onMini: cb => ipcRenderer.on('mini-state', (_e, d) => cb(d)),
+  miniCmd: c => ipcRenderer.send('mini-cmd', c),
 });

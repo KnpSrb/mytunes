@@ -1,7 +1,7 @@
 {
   "name": "mytunes",
   "productName": "MyTunes",
-  "version": "1.9.3",
+  "version": "1.10.0",
   "description": "MyTunes — локальный музыкальный плеер",
   "main": "main.js",
   "author": "MyTunes",

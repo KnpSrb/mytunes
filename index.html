@@ -501,6 +501,39 @@ html.native #full,html.native #qp{padding-top:env(safe-area-inset-top);padding-b
 .rmt .rr{display:flex;align-items:center;gap:10px}.rmt .rr input{flex:1}
 .sleeps{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:12px 0}
 .sleeps .btn{padding:12px 10px}
+/* Глобальные горячие клавиши */
+.ghk{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 18px;margin-top:10px}.ghr{display:flex;align-items:center;gap:8px;min-height:36px}.ghr>span{flex:1;min-width:0}
+.ghb{font-variant-numeric:tabular-nums;min-width:150px;justify-content:center}.ghb.bad{box-shadow:inset 0 0 0 2px #e74c3c;color:#e74c3c}.ghx{width:28px;height:28px;font-size:18px;opacity:.7}
+.sw2{display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}.sw2 input{width:18px;height:18px;accent-color:var(--ac)}
+#miniBtn.on{color:var(--ac)}
+/* Вид плеера (Look) */
+.lkrow{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:8px 0}.lkrow>span{min-width:110px}
+#full[data-lbg=color] #fBg,#full[data-lbg=accent] #fBg,#full[data-lbg=black] #fBg,#full[data-lbg=aurora] #fBg{opacity:0}
+#full[data-lbg=accent] .bg{background:var(--ac)}#full[data-lbg=black] .bg{background:#0b0b0c}#full[data-lbg=black] .bg::after{background:none}
+#full[data-lbg=photo] #fBg{inset:0;filter:brightness(.42) saturate(1.1)}
+#full[data-lbg=aurora] .bg{background:radial-gradient(60% 50% at 20% 25%,var(--hdr,#335) 0,#0000 70%),radial-gradient(55% 45% at 80% 70%,var(--ac) 0,#0000 70%),radial-gradient(50% 40% at 60% 15%,color-mix(in srgb,var(--hdr,#335) 55%,#fff) 0,#0000 70%),#08080a;background-size:180% 180%;animation:aur 22s ease-in-out infinite alternate}
+@keyframes aur{0%{background-position:0% 0%,100% 100%,50% 0%}50%{background-position:100% 30%,0% 60%,20% 100%}100%{background-position:30% 100%,70% 0%,100% 40%}}
+@media (prefers-reduced-motion:reduce){#full[data-lbg=aurora] .bg{animation:none}}
+html.tv #full[data-lbg=accent]{background:linear-gradient(180deg,#0000 0%,#0000004d 42%,#121212f2 88%,#121212 100%),var(--ac)}html.tv #full[data-lbg=black]{background:#0b0b0c}
+#full[data-lshape=sharp]:not(.vinyl):not(.tape) #fcv{border-radius:0}
+#full[data-lshape=round]:not(.vinyl):not(.tape) #fcv{border-radius:50%}
+#full[data-lsize=s]:not(.lyr) .wrap{grid-template-columns:minmax(0,.62fr) minmax(0,1fr)}
+#full[data-lsize=l]:not(.lyr) .wrap{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);max-width:1320px}
+#full[data-llayout=center]:not(.lyr) .wrap{grid-template-columns:minmax(0,1fr);max-width:620px;gap:22px;text-align:center}
+#full[data-llayout=center]:not(.lyr) #fcv{max-width:min(440px,52vh);margin:auto}
+#full[data-llayout=center][data-lsize=s]:not(.lyr) #fcv{max-width:min(300px,38vh)}#full[data-llayout=center][data-lsize=l]:not(.lyr) #fcv{max-width:min(600px,64vh)}
+#full[data-llayout=center] #fStars{display:flex;justify-content:center}
+#full[data-ltitle=b]:not(.lyr) #fTi{font-size:clamp(2.4rem,5.4vw,4.6rem)}
+#full[data-ltitle=c]:not(.lyr) #fTi{font-size:clamp(1.3rem,2vw,1.7rem);-webkit-line-clamp:1}
+#full[data-lviz=off] #viz{display:none}
+#full[data-ldeck=black] .deck .tdk{background:repeating-linear-gradient(0deg,#ffffff08 0 .12cqw,#0000 .12cqw .5cqw),linear-gradient(#3d3e43,#24252a 45%,#16171a)}
+#full[data-ldeck=white] .deck .tdk{background:repeating-linear-gradient(0deg,#0000000a 0 .12cqw,#0000 .12cqw .5cqw),linear-gradient(#fbfbf8,#e2e2dd 45%,#cfcfc9)}
+#full[data-ldeck=gold] .deck .tdk{background:repeating-linear-gradient(0deg,#ffffff14 0 .12cqw,#0000 .12cqw .5cqw),linear-gradient(#ead096,#c19a4b 45%,#94712c)}
+#full[data-ldeck=black] .deck .tdk .tbr{color:#d4d5da;text-shadow:0 .12cqw 0 #0009}
+#full[data-ltt=black] .deck .ttb{background:repeating-linear-gradient(93deg,#0000 0 1.3cqw,#ffffff08 1.3cqw 1.45cqw,#0000 1.45cqw 3.1cqw,#ffffff06 3.1cqw 3.2cqw,#0000 3.2cqw 4.4cqw),linear-gradient(165deg,#323236,#1b1b1e 55%,#0f0f11)}
+#full[data-ltt=white] .deck .ttb{background:linear-gradient(165deg,#f6f4ef,#e3e0d8 55%,#cfcbc1)}#full[data-ltt=white] .deck .ttb .tbr{color:#5b544bcc;text-shadow:none}
+#full[data-lvin=cover] .deck .rec{background:radial-gradient(circle,#0000 0 33%,#ffffff1c 33.4% 34%,#0000 34.4% 96%,#ffffff20 96.5% 97%,#0000 97.5%),repeating-radial-gradient(circle,color-mix(in srgb,var(--vc,#c0392b) 78%,#000) 0 1px,color-mix(in srgb,var(--vc,#c0392b) 58%,#000) 1px 3px)}
+#full[data-lvin=clear] .deck .rec{background:radial-gradient(circle,#0000 0 33%,#ffffff26 33.4% 34%,#0000 34.4% 96%,#ffffff30 96.5% 97%,#0000 97.5%),repeating-radial-gradient(circle,#ffffff1f 0 1px,#ffffff0a 1px 3px),#bcd0ff26;box-shadow:0 1.2cqw 2.8cqw #0007,inset 0 0 0 1px #ffffff40}
 </style>
 </head>
 <body>
@@ -542,6 +575,7 @@ html.native #full,html.native #qp{padding-top:env(safe-area-inset-top);padding-b
       <button class="ib" id="qBtn" aria-label="Очередь" title="Очередь"><span data-i="queue"></span></button>
       <button class="ib" id="muteBtn" aria-label="Выключить звук"><span data-i="vol"></span></button>
       <input type="range" id="vol" min="0" max="1" step="0.01" aria-label="Громкость">
+      <button class="ib notv" id="miniBtn" hidden aria-label="Мини-плеер" title="Мини-плеер поверх всех окон"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z"/></svg></button>
       <button class="ib" id="fullBtn" aria-label="Полноэкранный режим" title="Сейчас играет"><span data-i="expand"></span></button>
     </div>
     <div id="mprog"><i></i></div>
@@ -584,6 +618,7 @@ html.native #full,html.native #qp{padding-top:env(safe-area-inset-top);padding-b
           <label class="sm muted" style="flex:1;display:flex;gap:8px;align-items:center">Кроссфейд <input type="range" min="0" max="12" step="1" class="xf" aria-label="Кроссфейд, секунд"><span class="xfv">0 с</span></label>
         </div>
       </details>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Вид плеера</summary><div data-look style="margin-top:6px"></div></details>
     </div>
   </div>
 </section>
@@ -1621,7 +1656,7 @@ const UI = {
       liked: () => this.trackPage({ title: 'Любимые треки', kind: 'Плейлист', tracks: Library.liked.map(id => Library.get(id)).filter(Boolean), reorder: ids => { Library.liked = [...ids, ...Library.liked.filter(x => !ids.includes(x))]; LS.set('liked', Library.liked); }, cover: 'background-image:linear-gradient(135deg,#450af5,#8e8ee5)', color: '#5038a0' }),
       recent: () => this.trackPage({ title: 'Недавно прослушанные', kind: 'Авто-плейлист', tracks: Library.recent.map(id => Library.get(id)).filter(Boolean), cover: 'background-image:linear-gradient(135deg,#1e3264,#e8115b)', color: '#6a1b3f' }),
       added: () => this.trackPage({ title: 'Недавно добавленные', kind: 'Авто-плейлист', tracks: [...all].sort((x, y) => y.added - x.added).slice(0, 50), cover: `background-image:${gradientFor('added')}` }),
-      playlist: () => { const p = Library.pl(a); if (!p) return this.go('home');
+      playlist: () => { const p = Library.pl(a); if (!p) { this.renderSidebar(); return this.go('home'); }
         return this.trackPage({ title: p.name, kind: 'Плейлист', tracks: p.tracks.map(id => Library.get(id)).filter(Boolean), cover: this.plCover(p), pl: p, reorder: ids => { p.tracks = [...ids, ...p.tracks.filter(x => !ids.includes(x))]; return Library.savePl(p); }, coverTrack: Library.get(p.tracks[0]) }); },
       artists: () => this.cardsPage('Исполнители', [...Library.artists()].map(([n, ts]) => ({ title: n, sub: `${ts.length} тр.`, t: ts.find(x => x.cover) || ts[0], go: 'artist', arg: n, round: true, ids: ts.map(x => x.id) }))),
       albums: () => this.cardsPage('Альбомы', [...Library.albums()].map(([k, ts]) => ({ title: ts[0].album, sub: ts[0].artist, t: ts.find(x => x.cover) || ts[0], go: 'album', arg: k, ids: ts.map(x => x.id) }))),
@@ -2023,6 +2058,7 @@ const UI = {
       <div class="line"><div><b>Склейка без пауз</b><div class="muted sm">Следующий трек загружается заранее и начинается встык. Внутри одного альбома кроссфейд не применяется — концертные альбомы и миксы звучат непрерывно.</div></div>
         <button class="pill ${Player.gapless ? 'on' : ''}" id="gapT" role="switch" aria-checked="${Player.gapless}">${Player.gapless ? 'Вкл' : 'Выкл'}</button></div>
       <div class="line"><div><b>Звучание</b><div class="muted sm">Кассета — тёплый плотный звук, шипение ленты и лёгкое «плавание» скорости. Пластинка — мягкие верха, тихий треск и щелчки. В «Сейчас играет» вместо обложки — проигрыватель или магнитофон: пластинка и кассета вставляются и вынимаются при смене трека.</div></div><span data-retro-chips></span></div>
+      <div class="line" style="display:block"><b>Вид плеера</b><div class="muted sm">Как выглядит «Сейчас играет»: фон, обложка, расположение, цвет магнитофона и пластинки. Меняется сразу — то же есть в самом плеере.</div><div data-look></div></div>
       ${Retro.mode !== 'off' ? `<div class="line"><div><b>Сила эффекта</b><div class="muted sm">Сколько шума, «плавания» и окраски звука</div></div><div class="rng"><input type="range" id="retroK" min="0" max="1" step="0.05" value="${Retro.k}" aria-label="Сила эффекта"><span id="retroKv">${Math.round(Retro.k * 100)}%</span></div></div>` : ''}
       <div class="line"><div><b>Умное перемешивание</b><div class="muted sm">Порядок случайный, но один исполнитель и альбом не идут подряд. Треки с высокой оценкой и лайком звучат раньше, а недавно прослушанные и с оценкой 1★ — позже.</div></div>
         <button class="pill ${Queue.smart ? 'on' : ''}" id="smShT" role="switch" aria-checked="${Queue.smart}">${Queue.smart ? 'Вкл' : 'Выкл'}</button></div>
@@ -2045,11 +2081,12 @@ const UI = {
       ${NATIVE ? '' : `<div class="line"><div><b>Медиатека в JSON</b><div class="muted sm">Только метаданные и плейлисты (без аудиофайлов)</div></div><div class="chips"><button class="pill" id="exp">Экспорт</button><button class="pill" id="imp">Импорт</button></div></div>`}
       ${DEMO ? '<div class="line"><div><b>Демо-версия</b><div class="muted sm">Треки, исполнители и обложки выдуманы и созданы приложением. Ваша настоящая медиатека здесь не видна и не меняется.</div></div><button class="pill" id="demoReset">Пересоздать демо</button></div>' : ''}
       ${TV ? '<div class="line" style="display:block"><b>Пульт</b><p class="muted sm">Стрелки — выбор, OK — нажать. Удерживайте OK на треке или плейлисте — откроется меню действий. «Назад» закрывает меню, очередь и плеер.</p></div>'
-        : NATIVE ? '' : '<div class="line" style="display:block"><b>Горячие клавиши</b><p class="muted sm">Пробел — пауза · ←/→ — ±5 сек · Ctrl+←/→ — трек · ↑/↓ — громкость · M — mute · S — shuffle · R — repeat · L — текст песни · 1–5 — оценка, 0 — снять · Esc — закрыть меню, очередь, плеер</p></div>'}
+        : NATIVE ? '' : '<div class="line" style="display:block"><b>Горячие клавиши</b><p class="muted sm">Пробел — пауза · ←/→ — ±5 сек · Ctrl+←/→ — трек · ↑/↓ — громкость · M — mute · S — shuffle · R — repeat · L — текст песни · 1–5 — оценка, 0 — снять · Esc — закрыть меню, очередь, плеер</p></div>' + (App.api?.hotkeys ? Hot.html() : '')}
       <div class="line"><b>Очистить медиатеку</b><button class="pill" id="wipe" style="background:#c0392b;color:#fff">Удалить всё</button></div>
     </div></div>`;
     $$('[data-theme-set]').forEach(b => b.onclick = () => { applyTheme(b.dataset.themeSet, null); this.render(); });
-    $$('[data-acc]').forEach(b => b.onclick = () => { applyTheme(null, b.dataset.acc); this.render(); });
+    $('[data-acc]').forEach(b => b.onclick = () => { applyTheme(null, b.dataset.acc); this.render(); });
+    Hot.bind(); Look.paint();
     $('#smShT').onclick = () => { Queue.smart = !Queue.smart; LS.set('smartShuffle', Queue.smart); if (Queue.shuffle) { Queue.doShuffle(); Queue.save(); UI.renderQueue(); } this.render(); };
     $('#gapT').onclick = () => { Player.gapless = !Player.gapless; LS.set('gapless', Player.gapless); this.render(); };
     Retro.ui(); const rk = $('#retroK'); if (rk) { this.paintRange(rk); rk.oninput = () => { Retro.setK(+rk.value); $('#retroKv').textContent = Math.round(Retro.k * 100) + '%'; this.paintRange(rk); }; }
@@ -2141,7 +2178,7 @@ const UI = {
       ['Переименовать', () => this.renamePl(p)],
       ['Сменить обложку', () => this.pickImage(async b => { p.cover = b; p._u = null; await Library.savePl(p); })],
       ...(p.cover ? [['Убрать обложку', async () => { p.cover = null; p._u = null; await Library.savePl(p); }]] : []), '-',
-      ['Удалить плейлист', async () => { if (!confirm(`Удалить плейлист «${p.name}»?`)) return; await Library.removePl(p.id); toast('Плейлист удалён'); if (this.arg === p.id) this.go('home'); else this.refresh(); }],
+      ['Удалить плейлист', async () => { if (!confirm(`Удалить плейлист «${p.name}»?`)) return; await Library.removePl(p.id); toast('Плейлист удалён'); this.renderSidebar(); if (this.route === 'playlist' && this.arg === p.id) this.go('home'); else this.refresh(); }],
     ]);
   },
   renamePl(p) {
@@ -2504,6 +2541,42 @@ const QR = (() => {
 
 
 /* =====================================================================
+   Sec — шифрование связи между устройствами (AES-256-GCM, WebCrypto).
+   Ключ — из общего секрета (6-значный код или постоянный ключ из QR); сам секрет в сеть не уходит.
+   Формат совпадает с сервером в main.js: метка ?a=, тело и ответ — iv(12) | шифр | тег(16).
+   ===================================================================== */
+const Sec = {
+  _k: new Map(),
+  te: new TextEncoder(),
+  b64u: b => btoa(Array.from(b, c => String.fromCharCode(c)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+  key(s) {
+    s = String(s); let k = this._k.get(s);
+    if (!k) { k = (async () => { const base = await crypto.subtle.importKey('raw', this.te.encode(s), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: this.te.encode('MyTunes sync v2'), iterations: /^\d{6}$/.test(s) ? 200000 : 1000 }, base, 256);
+      return crypto.subtle.importKey('raw', bits, 'AES-GCM', false, ['encrypt', 'decrypt']); })(); this._k.set(s, k); k.catch(() => this._k.delete(s)); }
+    return k;
+  },
+  async seal(k, data, aad) { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: this.te.encode(aad) }, k, data));
+    const o = new Uint8Array(12 + c.length); o.set(iv); o.set(c, 12); return o; },
+  async unseal(k, buf, aad) { const b = new Uint8Array(buf); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: this.te.encode(aad) }, k, b.subarray(12))); },
+  /* запрос к MyTunes на компьютере; возвращает обычный Response с расшифрованным ответом */
+  async fetch(host, path, secret, opt = {}, signal) {
+    const k = await this.key(secret), p = '/mt/' + path, n = this.b64u(crypto.getRandomValues(new Uint8Array(12)));
+    const enc = opt.body != null ? await this.seal(k, new Uint8Array(await new Response(opt.body).arrayBuffer()), 'mt2-req ' + n) : null;
+    const a = this.b64u(await this.seal(k, this.te.encode(JSON.stringify({ m: enc ? 'POST' : 'GET', ts: Date.now(), n, len: enc ? enc.length : 0 })), 'mt2-auth ' + p));
+    const r = await fetch(`http://${host}${p}?a=${a}`, { method: enc ? 'POST' : 'GET', body: enc, signal });
+    if (r.status === 403) { // неверный код — или на компьютере старая MyTunes без шифрования
+      const h = await fetch(`http://${host}/mt/hello`, { signal }).then(x => x.json()).catch(() => null);
+      throw new Error(h && !h.sec ? 'old' : 'code'); }
+    if (r.status === 429) throw new Error('blocked');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const plain = await this.unseal(k, await r.arrayBuffer(), 'mt2-res ' + n);
+    const hl = new DataView(plain.buffer, plain.byteOffset, plain.byteLength).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(plain.subarray(4, 4 + hl)));
+    return new Response([101, 204, 205, 304].includes(h.s) ? null : plain.slice(4 + hl), { status: h.s, headers: { 'Content-Type': h.t } });
+  },
+};
+
+/* =====================================================================
    Demo — демо-медиатека: выдуманные исполнители, музыка синтезируется прямо в приложении
    (аккорды, бас, арпеджио, ударные), обложки рисуются на canvas. История прослушиваний,
    оценки, лайки, плейлисты и текст песни — чтобы все экраны выглядели «живыми».
@@ -2747,7 +2820,7 @@ const Transfer = {
   set(msg, pct = -1) { this.msg = msg; this.pct = pct; this.paint(); },
   async req(path, opt = {}, timeout = 0) {
     const ctl = new AbortController(), tm = timeout && setTimeout(() => ctl.abort(), timeout);
-    try { const r = await fetch(`http://${this.host}/mt/${path}?code=${encodeURIComponent(this.code)}`, { ...opt, signal: ctl.signal });
+    try { const r = await Sec.fetch(this.host, path, this.code, opt, ctl.signal);
       if (r.status === 403) throw new Error('code'); if (!r.ok) throw new Error('HTTP ' + r.status); return r; }
     finally { clearTimeout(tm); }
   },
@@ -2780,13 +2853,13 @@ const Transfer = {
     } catch (e) {
       console.error(e);
       if (silent) { const p = this.pair(); if (p) { p.err = e.message === 'code' ? 'code' : 'offline'; p.tried = Date.now(); LS.set('pair', p); } this.set(''); this.renderPair(); if (sig() !== before) UI.refresh(); return false; }
-      const m = e.message === 'code' ? 'Неверный код — проверьте его на компьютере' : e.message === 'cancel' ? 'Перенос остановлен. Уже перенесённые треки сохранены' :
+      const m = e.message === 'code' ? 'Неверный код — проверьте его на компьютере' : e.message === 'old' ? 'Обновите MyTunes на компьютере — новая версия шифрует синхронизацию' : e.message === 'blocked' ? 'Слишком много неверных попыток — подождите 15 минут' : e.message === 'cancel' ? 'Перенос остановлен. Уже перенесённые треки сохранены' :
         e.name === 'QuotaExceededError' ? 'На устройстве закончилось место' : `Нет связи с ${host}. Проверьте адрес, что перенос включён на компьютере и оба устройства в одной Wi‑Fi сети.`;
       this.set(m); toast(m, 1); UI.refresh();
     } finally { this.busy = false; lock?.release?.().catch(() => {}); const b = !silent && $(id); if (b) b.textContent = label; }
   },
   check() { if (this.cancel) throw new Error('cancel'); },
-  fatal: e => e.message === 'code' || e.message === 'cancel' || e.name === 'QuotaExceededError',
+  fatal: e => e.message === 'code' || e.message === 'old' || e.message === 'blocked' || e.message === 'cancel' || e.name === 'QuotaExceededError',
   /* до 3 попыток: короткий обрыв Wi‑Fi не должен останавливать весь перенос */
   async retry(f) { for (let k = 0; ; k++) { try { return await f(); } catch (e) { if (this.fatal(e) || k >= 2) throw e; this.check(); await new Promise(r => setTimeout(r, 1500 * (k + 1))); } } },
   failNote(f) { return f.length ? ` Не удалось перенести ${f.length} — запустите перенос ещё раз: ${f.slice(0, 3).join(', ')}${f.length > 3 ? '…' : ''}` : ''; },
@@ -3190,7 +3263,7 @@ const Connect = {
     let err;
     for (const h of hosts) {
       const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), h === this.hubHost ? timeout : Math.min(timeout, 4000));
-      try { const r = await fetch('http://' + h + '/mt/connect?code=' + encodeURIComponent(p.code), { method: 'POST', body: JSON.stringify(body), signal: ctl.signal });
+      try { const r = await Sec.fetch(h, 'connect', p.code, { method: 'POST', body: JSON.stringify(body) }, ctl.signal);
         if (!r.ok) throw new Error('HTTP ' + r.status); this.hubHost = h; return await r.json(); }
       catch (e) { err = e; } finally { clearTimeout(tm); }
     }
@@ -3478,7 +3551,7 @@ const Retro = {
   cover(t) { return coverCSS(t).replace(/^background-image:/, ''); },
   fill(e, t) {
     const img = this.cover(t); $$('.lab', e).forEach(x => x.style.backgroundImage = img);
-    if (!e.classList.contains('cas')) return;
+    if (!e.classList.contains('cas')) { vibrantColor(t).then(c => e.style.setProperty('--vc', c)).catch(() => {}); return; }
     $('.tt', e).textContent = t.title; $('.ta', e).textContent = t.artist;
     vibrantColor(t).then(c => e.style.setProperty('--cc', c.replace(/ 33%\)$/, ' 42%)')));
   },
@@ -3611,6 +3684,132 @@ const Native = {
 };
 
 /* =====================================================================
+   Look — вид плеера «Сейчас играет»: фон, обложка, расположение, название, визуализатор,
+   корпус магнитофона, проигрывателя и цвет пластинки. Всё — атрибуты data-l* на #full и CSS.
+   ===================================================================== */
+const Look = {
+  OPT: {
+    bg: ['Фон', { cover: 'Обложка', color: 'Цвет обложки', photo: 'Фото', aurora: 'Сияние', accent: 'Акцент', black: 'Чёрный' }],
+    shape: ['Обложка', { soft: 'Скруглённая', sharp: 'Квадратная', round: 'Круглая' }],
+    size: ['Размер', { s: 'Маленькая', m: 'Средняя', l: 'Большая' }],
+    layout: ['Расположение', { side: 'Рядом', center: 'По центру' }],
+    title: ['Название', { n: 'Обычное', b: 'Крупное', c: 'Компактное' }],
+    viz: ['Визуализатор', { bars: 'Столбики', off: 'Скрыть' }],
+    deck: ['Магнитофон', { silver: 'Серебро', black: 'Чёрный', white: 'Белый', gold: 'Золото' }],
+    tt: ['Проигрыватель', { walnut: 'Орех', black: 'Чёрный', white: 'Белый' }],
+    vin: ['Пластинка', { black: 'Чёрная', cover: 'В цвет обложки', clear: 'Прозрачная' }],
+  },
+  DEF: { bg: 'cover', shape: 'soft', size: 'm', layout: 'side', title: 'n', viz: 'bars', deck: 'silver', tt: 'walnut', vin: 'black' },
+  TVNO: { bg: ['color', 'photo', 'aurora'] }, // на ТВ — без слоёв картинки и постоянной анимации; «Обложка» там и есть цвет обложки
+  get() {
+    const l = { ...this.DEF, ...LS.get('look', {}) };
+    for (const k in l) if (!this.OPT[k] || !this.OPT[k][1][l[k]]) l[k] = this.DEF[k];
+    if (TV && this.TVNO.bg.includes(l.bg)) l.bg = 'cover';
+    return l;
+  },
+  apply() { const f = $('#full'); if (!f) return; const l = this.get(); for (const k in this.DEF) f.setAttribute('data-l' + k, l[k]); },
+  set(k, v) { const l = LS.get('look', {}); l[k] = v; LS.set('look', l); this.apply(); this.paint(); },
+  html() {
+    const l = this.get();
+    return Object.entries(this.OPT).map(([k, [name, vals]]) => `<div class="lkrow"><span class="sm muted">${name}</span><div class="chips">${Object.entries(vals)
+      .filter(([v]) => !(TV && this.TVNO[k] && this.TVNO[k].includes(v)))
+      .map(([v, t]) => `<button class="pill ${l[k] === v ? 'on' : ''}" data-lk="${k}" data-lv="${v}" aria-pressed="${l[k] === v}">${TV && k === 'bg' && v === 'cover' ? 'Цвет обложки' : t}</button>`).join('')}</div></div>`).join('')
+      + '<div class="chips" style="margin-top:6px"><button class="pill" data-lkreset>Как было</button></div>';
+  },
+  paint() { $$('[data-look]').forEach(b => { b.innerHTML = this.html(); }); },
+  init() {
+    this.apply(); this.paint();
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-lk],[data-lkreset]'); if (!b || !b.closest('[data-look]')) return;
+      const box = b.closest('[data-look]'), k = b.dataset.lk, v = b.dataset.lv, focused = document.activeElement === b;
+      if (b.hasAttribute('data-lkreset')) { LS.set('look', {}); this.apply(); this.paint(); } else this.set(k, v);
+      // пульт и клавиатура остаются на той же кнопке после перерисовки
+      if (focused) { const nb = k ? $(`[data-lk="${k}"][data-lv="${v}"]`, box) : $('[data-lkreset]', box); nb && nb.focus({ preventScroll: true }); }
+    });
+  },
+};
+
+/* =====================================================================
+   Hot — глобальные горячие клавиши (Windows): работают поверх других окон.
+   Mini — мини-плеер поверх всех окон (окно создаёт main.js, данные шлёт эта страница).
+   ===================================================================== */
+const Hot = {
+  ACTS: { toggle: 'Пауза / играть', next: 'Следующий трек', prev: 'Предыдущий трек', volUp: 'Громче', volDown: 'Тише', mute: 'Выключить / включить звук',
+    fwd: 'Вперёд на 10 секунд', back: 'Назад на 10 секунд', like: 'Добавить в любимые', mini: 'Мини-плеер', show: 'Показать MyTunes' },
+  DEF: { toggle: 'Ctrl+Alt+P', next: 'Ctrl+Alt+Right', prev: 'Ctrl+Alt+Left', volUp: 'Ctrl+Alt+Up', volDown: 'Ctrl+Alt+Down', mute: 'Ctrl+Alt+0',
+    fwd: '', back: '', like: 'Ctrl+Alt+L', mini: 'Ctrl+Alt+K', show: 'Ctrl+Alt+O' },
+  ok: {},
+  map() { return { ...this.DEF, ...LS.get('ghk', {}) }; },
+  async apply() { if (!App.api?.hotkeys) return; this.ok = LS.get('ghkOn', true) ? await App.api.hotkeys(this.map()) : (await App.api.hotkeys({}), {}); },
+  init() { App.api.onHotkey(a => this.run(a)); this.apply(); },
+  run(a) {
+    if (a && typeof a === 'object') { if (a.a === 'seek' && Player.track) Player.seek((+a.p || 0) * (Player.el.duration || 0)); return; }
+    const f = { toggle: () => Player.track ? Player.toggle() : Player.load(true), next: () => Player.next(), prev: () => Player.prev(),
+      volUp: () => Player.setVolume(Player.volume + 0.05), volDown: () => Player.setVolume(Player.volume - 0.05), mute: () => Player.toggleMute(),
+      fwd: () => Player.seek(Player.el.currentTime + 10), back: () => Player.seek(Player.el.currentTime - 10),
+      like: () => { if (Player.track) { Library.toggleLike(Player.track.id); toast(Library.isLiked(Player.track.id) ? `«${Player.track.title}» — в любимых` : 'Убрано из любимых'); } } }[a];
+    if (f) { f(); Mini.push(true); }
+    if (a === 'volUp' || a === 'volDown' || a === 'mute') { const v = $('#vol'); if (v) v.value = Player.volume; toast(Player.muted ? 'Звук выключен' : `Громкость ${Math.round(Player.volume * 100)}%`); }
+  },
+  /* KeyboardEvent → сочетание Electron ("Ctrl+Alt+Space"); по коду клавиши — не зависит от раскладки */
+  accel(e) {
+    const c = e.code, keyName = /^Key[A-Z]$/.test(c) ? c.slice(3) : /^Digit\d$/.test(c) ? c.slice(5) : /^F\d{1,2}$/.test(c) ? c : /^Numpad\d$/.test(c) ? 'num' + c.slice(6) :
+      { ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Space: 'Space', Enter: 'Enter', Tab: 'Tab', Backspace: 'Backspace', Delete: 'Delete', Insert: 'Insert',
+        Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Backslash: '\\',
+        Comma: ',', Period: '.', Slash: '/', Backquote: '`', NumpadAdd: 'numadd', NumpadSubtract: 'numsub', NumpadMultiply: 'nummult', NumpadDivide: 'numdiv', Pause: 'Pause',
+        MediaPlayPause: 'MediaPlayPause', MediaTrackNext: 'MediaNextTrack', MediaTrackPrevious: 'MediaPreviousTrack', MediaStop: 'MediaStop',
+        AudioVolumeUp: 'VolumeUp', AudioVolumeDown: 'VolumeDown', AudioVolumeMute: 'VolumeMute' }[c];
+    if (!keyName) return null;
+    const mods = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Super'].filter(Boolean);
+    // без Ctrl/Alt/Win обычная клавиша перехватывалась бы во всех программах — разрешаем только F-клавиши и мультимедийные
+    if (!mods.some(m => m !== 'Shift') && !/^(F\d+|Media|Volume|Pause)/.test(keyName)) return '';
+    return [...mods, keyName].join('+');
+  },
+  show: a => a ? a.replace(/\bUp\b/, '↑').replace(/\bDown\b/, '↓').replace(/\bLeft\b/, '←').replace(/\bRight\b/, '→').replace(/\+/g, ' + ').replace('Super', 'Win') : 'не задано',
+  html() {
+    const m = this.map(), on = LS.get('ghkOn', true);
+    return `<div class="line" style="display:block" id="ghkBox"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b>Глобальные горячие клавиши</b>
+      <div class="muted sm">Работают, даже когда MyTunes свёрнут или вы в игре или браузере. Нажмите на сочетание, чтобы задать своё.</div></div>
+      <label class="sw2"><input type="checkbox" id="ghkOn" ${on ? 'checked' : ''}> Включены</label></div>
+      <div class="ghk" ${on ? '' : 'style="opacity:.5;pointer-events:none"'}>${Object.entries(this.ACTS).map(([k, v]) => `<div class="ghr"><span>${v}</span>
+        <button class="pill ghb ${m[k] && this.ok[k] === false ? 'bad' : ''}" data-ghk="${k}" title="${m[k] && this.ok[k] === false ? 'Занято другой программой — выберите другое' : 'Задать сочетание'}">${esc(this.show(m[k]))}</button>
+        <button class="ib ghx" data-ghx="${k}" aria-label="Убрать сочетание «${v}»" ${m[k] ? '' : 'hidden'}>×</button></div>`).join('')}</div>
+      <div class="chips" style="margin-top:10px"><button class="pill" id="ghkReset">Вернуть как было</button></div></div>`;
+  },
+  bind() {
+    const box = $('#ghkBox'); if (!box) return;
+    $('#ghkOn', box).onchange = async e => { LS.set('ghkOn', e.target.checked); await this.apply(); UI.render(); };
+    $('#ghkReset', box).onclick = async () => { LS.set('ghk', {}); await this.apply(); UI.render(); toast('Сочетания по умолчанию'); };
+    $$('[data-ghx]', box).forEach(b => b.onclick = async () => { const m = LS.get('ghk', {}); m[b.dataset.ghx] = ''; LS.set('ghk', m); await this.apply(); UI.render(); });
+    $$('[data-ghk]', box).forEach(b => b.onclick = () => {
+      if (this.rec) return; const act = b.dataset.ghk; this.rec = true; b.textContent = 'Нажмите сочетание… (Esc — отмена)'; b.classList.add('on');
+      App.api.hotkeys({}); // пока ждём нажатия, старые сочетания не мешают
+      const done = async acc => { document.removeEventListener('keydown', key, true); this.rec = false;
+        if (acc) { const m = LS.get('ghk', {}), all = this.map(); for (const [k, v] of Object.entries(all)) if (v === acc && k !== act) m[k] = ''; m[act] = acc; LS.set('ghk', m); }
+        await this.apply(); UI.render();
+        if (acc && this.ok[act] === false) toast(`${this.show(acc)} занято другой программой — выберите другое`, 1); else if (acc) toast(`«${this.ACTS[act]}»: ${this.show(acc)}`); };
+      const key = e => { e.preventDefault(); e.stopPropagation(); if (/^(Control|Alt|Shift|Meta)/.test(e.key)) return;
+        if (e.key === 'Escape' && !e.ctrlKey && !e.altKey) return done(null);
+        const acc = this.accel(e); if (acc === null) return; if (acc === '') return toast('Добавьте Ctrl, Alt или Win — иначе клавиша перестанет работать в других программах', 1); done(acc); };
+      document.addEventListener('keydown', key, true);
+    });
+  },
+};
+const Mini = {
+  on: false, last: {}, cid: null,
+  init() { App.api.onMiniOpen(on => { this.on = on; $('#miniBtn')?.classList.toggle('on', on); if (on) this.push(true, true); }); const b = $('#miniBtn'); if (b) { b.hidden = false; b.onclick = () => App.api.mini(); }
+    setInterval(() => this.on && this.push(), 500); },
+  async push(force, full) {
+    if (!this.on || !App.api?.miniPush) return; const t = Player.track, el = Player.el;
+    const d = { title: t ? t.title : '', artist: t ? t.artist : '', playing: !!t && !el.paused, pos: el.currentTime || 0, dur: el.duration || 0, liked: !!t && Library.isLiked(t.id) };
+    if (full || (t ? t.id : null) !== this.cid) { this.cid = t ? t.id : null; d.cover = t && t.cover ? await t.cover.arrayBuffer() : null; d.coverType = t?.cover?.type || '';
+      if (t) dominantColor(t).then(c => App.api.miniPush({ color: c })).catch(() => {}); }
+    const ch = {}; for (const k in d) if (k === 'cover' || k === 'coverType' || force || full || d[k] !== this.last[k]) ch[k] = d[k];
+    Object.assign(this.last, d); delete this.last.cover; if (Object.keys(ch).length) App.api.miniPush(ch);
+  },
+};
+
+/* =====================================================================
    App — возможности версии для Windows (preload.js → window.mtApp):
    «Открыть с помощью MyTunes» и автообновление. В браузере не используется.
    ===================================================================== */
@@ -3620,6 +3819,7 @@ const App = {
     const A = this.api; if (!A) return;
     this.version = await A.version();
     A.onOpenFiles(list => this.openFiles(list)); A.onUpdate(u => this.onUpdate(u));
+    if (A.hotkeys) { Hot.init(); Mini.init(); }
     A.onShareReq(async q => { let res; try { res = await Transfer.serve(q); } catch (e) { console.error(e); res = { status: 500 }; } A.shareRespond(q.rid, res); });
     const first = await A.ready(); if (first && first.length) this.openFiles(first);
     // синхронизация с телефоном, если была включена
@@ -3636,7 +3836,7 @@ const App = {
     Queue.set(ids); await Player.load(true);
   },
   onUpdate(u) {
-    if (u.state === 'share-locked') { Transfer.share = null; Transfer.renderShare(); toast('Перенос по Wi‑Fi выключен: слишком много попыток с неверным кодом', 1); return; }
+    if (u.state === 'share-guess') { toast(`Устройство ${u.ip} подбирает код синхронизации — заблокировано на 15 минут. Если это не ваше устройство, смените ключ в настройках синхронизации.`, 1); return; }
     const S = { checking: 'Проверяем обновления…', none: 'Установлена последняя версия', available: `Найдена версия ${u.version}, загружаем…`,
       downloading: `Загрузка обновления… ${Math.round(u.percent || 0)}%`, ready: `Версия ${u.version} загружена — установится при перезапуске`,
       portable: `Доступна версия ${u.version} — скачайте её со страницы релиза`, error: 'Не удалось проверить обновления (нет интернета?)', dev: 'Обновления работают только в собранном приложении' };
@@ -3669,7 +3869,7 @@ function applyTheme(theme, accent) {
 let INTRO_T0 = 0; requestAnimationFrame(() => INTRO_T0 = performance.now()); // первый кадр с заставкой
 (async function boot() {
   try { Native.init(); } catch (e) { console.error(e); }
-  applyTheme(); Stats.init(); UI.init(); TVNav.init(); if (TV) document.documentElement.classList.add('tv'); Player.init(); UI.render(); UI.syncVolume();
+  applyTheme(); Stats.init(); UI.init(); Look.init(); TVNav.init(); if (TV) document.documentElement.classList.add('tv'); Player.init(); UI.render(); UI.syncVolume();
   // телефон без эквалайзера и эффектов играет без Web Audio — визуализатора не будет, пустое место под него не держим с самого запуска
   if (NATIVE && !TV && Player.eq.every(x => !x) && Retro.mode === 'off') document.documentElement.classList.add('lite');
   try { await Storage.open(); await Library.load(); }
