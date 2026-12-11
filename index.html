@@ -2167,30 +2167,34 @@ const UI = {
         : NATIVE ? '' : '<div class="line" style="display:block"><b>Горячие клавиши</b><p class="muted sm">Пробел — пауза · ←/→ — ±5 сек · Ctrl+←/→ — трек · ↑/↓ — громкость · M — mute · S — shuffle · R — repeat · L — текст песни · 1–5 — оценка, 0 — снять · Esc — закрыть меню, очередь, плеер</p></div>' + (App.api?.hotkeys ? Hot.html() : '')}
       <div class="line"><b>Очистить медиатеку</b><button class="pill" id="wipe" style="background:#c0392b;color:#fff">Удалить всё</button></div>
     </div></div>`;
-    $$('[data-theme-set]').forEach(b => b.onclick = () => { applyTheme(b.dataset.themeSet, null); this.render(); });
-    $('[data-acc]').forEach(b => b.onclick = () => { applyTheme(null, b.dataset.acc); this.render(); });
-    Hot.bind(); Look.paint();
-    $('#smShT').onclick = () => { Queue.smart = !Queue.smart; LS.set('smartShuffle', Queue.smart); if (Queue.shuffle) { Queue.doShuffle(); Queue.save(); UI.renderQueue(); } this.render(); };
-    $('#gapT').onclick = () => { Player.gapless = !Player.gapless; LS.set('gapless', Player.gapless); this.render(); };
-    Retro.ui(); const rk = $('#retroK'); if (rk) { this.paintRange(rk); rk.oninput = () => { Retro.setK(+rk.value); $('#retroKv').textContent = Math.round(Retro.k * 100) + '%'; this.paintRange(rk); }; }
-    $('#updC') && ($('#updC').onclick = () => App.api.check());
-    $('#exp') && ($('#exp').onclick = () => Library.exportJSON()); $('#imp') && ($('#imp').onclick = () => $('#jsonIn').click());
-    $('#bkSave') && ($('#bkSave').onclick = () => Transfer.exportBackup());
-    $('#bkLoad').onclick = () => { const i = $('#bkIn'); i.onchange = () => { const f = i.files[0]; i.value = ''; if (f) Library.addFiles([f]); }; i.click(); };
-    $('#tfPull').onclick = () => Transfer.run('pull'); $('#tfPush').onclick = () => Transfer.run('push'); $('#tfSync').onclick = () => Transfer.run('sync');
-    $('#demoReset') && ($('#demoReset').onclick = () => Demo.reset());
-    $('#tfScan') && ($('#tfScan').onclick = () => Transfer.scan()); $('#tfFind').onclick = () => Transfer.discover(); Transfer.bindPair();
-    $('#updN') && ($('#updN').onclick = () => Native.checkUpdate(true));
-    if ($('#bgT') && App.api.bgGet) { const paint = on => { const b = $('#bgT'); if (!b) return; b.textContent = on ? 'Работает в фоне и запускается с Windows: вкл' : 'Работать в фоне и запускаться с Windows: выкл'; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); };
-      App.api.bgGet().then(r => paint(r.on));
+    // каждая группа кнопок — отдельно: ошибка в одной (как с цветом акцента в 1.10.0–1.11.0) не отключает остальные —
+    // синхронизацию, поиск компьютера в сети и домашний сервер
+    const safe = f => { try { f(); } catch (e) { console.error('настройки:', e); } };
+    safe(() => $$('[data-theme-set]').forEach(b => b.onclick = () => { applyTheme(b.dataset.themeSet, null); this.render(); }));
+    safe(() => $$('[data-acc]').forEach(b => b.onclick = () => { applyTheme(null, b.dataset.acc); this.render(); }));
+    safe(() => { Hot.bind(); Look.paint(); });
+    safe(() => { $('#smShT').onclick = () => { Queue.smart = !Queue.smart; LS.set('smartShuffle', Queue.smart); if (Queue.shuffle) { Queue.doShuffle(); Queue.save(); UI.renderQueue(); } this.render(); }; });
+    safe(() => { $('#gapT').onclick = () => { Player.gapless = !Player.gapless; LS.set('gapless', Player.gapless); this.render(); }; });
+    safe(() => { Retro.ui(); const rk = $('#retroK'); if (rk) { this.paintRange(rk); rk.oninput = () => { Retro.setK(+rk.value); $('#retroKv').textContent = Math.round(Retro.k * 100) + '%'; this.paintRange(rk); }; } });
+    safe(() => { $('#updC') && ($('#updC').onclick = () => App.api.check());
+      $('#exp') && ($('#exp').onclick = () => Library.exportJSON()); $('#imp') && ($('#imp').onclick = () => $('#jsonIn').click());
+      $('#bkSave') && ($('#bkSave').onclick = () => Transfer.exportBackup()); });
+    safe(() => { $('#bkLoad').onclick = () => { const i = $('#bkIn'); i.onchange = () => { const f = i.files[0]; i.value = ''; if (f) Library.addFiles([f]); }; i.click(); }; });
+    safe(() => { $('#tfPull').onclick = () => Transfer.run('pull'); $('#tfPush').onclick = () => Transfer.run('push'); $('#tfSync').onclick = () => Transfer.run('sync'); });
+    safe(() => { $('#demoReset') && ($('#demoReset').onclick = () => Demo.reset()); });
+    safe(() => { $('#tfScan') && ($('#tfScan').onclick = () => Transfer.scan()); $('#tfFind').onclick = () => Transfer.discover(); });
+    safe(() => Transfer.bindPair());
+    safe(() => { $('#updN') && ($('#updN').onclick = () => Native.checkUpdate(true)); });
+    safe(() => { if ($('#bgT') && App.api.bgGet) { const paint = on => { const b = $('#bgT'); if (!b) return; b.textContent = on ? 'Работает в фоне и запускается с Windows: вкл' : 'Работать в фоне и запускаться с Windows: выкл'; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); };
+      App.api.bgGet().then(r => paint(!!r?.on)).catch(e => { console.error(e); paint(false); });
       $('#bgT').onclick = async () => { const on = !$('#bgT').classList.contains('on'); const r = await App.api.bgSet(on); paint(r);
         if (r && !Transfer.share) { await Transfer.toggleShare(); } // сервер без синхронизации бессмыслен
-        toast(r ? 'Готово: MyTunes будет запускаться с Windows в трей, синхронизация включена' : 'Фоновый режим выключен'); }; }
-    Transfer.renderShare(); if (Transfer.busy) Transfer.paint();
-    $('#wipe').onclick = async () => { if (!confirm('Удалить все треки и плейлисты? Это нельзя отменить.')) return;
+        toast(r ? 'Готово: MyTunes будет запускаться с Windows в трей, синхронизация включена' : 'Фоновый режим выключен'); }; } });
+    safe(() => { Transfer.renderShare(); if (Transfer.busy) Transfer.paint(); });
+    safe(() => { $('#wipe').onclick = async () => { if (!confirm('Удалить все треки и плейлисты? Это нельзя отменить.')) return;
       Player.pause(); for (const id of [...Library.tracks.keys()]) await Library.remove(id); for (const p of [...Library.playlists]) await Library.removePl(p.id);
-      Player.track = null; Queue.set([]); toast('Медиатека очищена'); this.refresh(); };
-    $$('input[type=range]', $('#main')).forEach(i => this.paintRange(i));
+      Player.track = null; Queue.set([]); toast('Медиатека очищена'); this.refresh(); }; });
+    safe(() => $$('input[type=range]', $('#main')).forEach(i => this.paintRange(i)));
   },
 
   /* ---------- Контекстные меню ---------- */

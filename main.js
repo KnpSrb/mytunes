@@ -119,10 +119,14 @@ function unseal(key, buf, aad) {
 }
 function setToken(token) { share.token = token; share.keys = [share.codeKey, ...(token ? [kdf(token)] : [])]; }
 
-function stopShare() { partyTok = null; if (share) { share.srv.close(); share.srv.closeAllConnections?.(); share = null; } }
+function stopShare() { partyTok = null; if (share) { for (const s of [share.srv, share.srv2]) if (s) { s.close(); s.closeAllConnections?.(); } share = null; } }
+let shareStarting = null;
+// порт, на котором MyTunes ищут в сети; в тестах с отдельным профилем 47800 не трогаем — там может работать настоящий MyTunes
+const FIND_PORT = +process.env.MYTUNES_FIND_PORT || (process.env.MYTUNES_PROFILE ? 0 : 47800);
 function startShare(opt = {}) {
   const token = /^[\w-]{16,64}$/.test(opt.token || '') ? opt.token : null; // постоянный ключ привязанных устройств
   if (share) { setToken(token); return Promise.resolve({ ips: lanIPs(), port: share.port, code: share.code }); }
+  if (shareStarting) return shareStarting.then(() => startShare(opt), () => startShare(opt)); // второй запуск, пока первый ещё открывает порт
   const code = String(crypto.randomInt(100000, 1000000)), codeKey = kdf(code);
   const nonces = new Map(), fails = new Map();
   const fail = ip => { const f = fails.get(ip) || { n: 0, until: 0 }; if (++f.n >= 10) { f.until = Date.now() + 15 * 60e3; f.n = 0; send({ state: 'share-guess', ip }); } fails.set(ip, f); };
@@ -165,11 +169,23 @@ function startShare(opt = {}) {
     res.end(seal(key, Buffer.concat([hl, head, r.data ? Buffer.from(r.data) : Buffer.alloc(0)]), 'mt2-res ' + hdr.n));
   });
   srv.requestTimeout = 0; srv.headersTimeout = 20e3;
-  return new Promise((resolve, reject) => {
-    const ok = () => { share = { srv, code, codeKey, port: srv.address().port }; setToken(token); resolve({ ips: lanIPs(), port: share.port, code }); };
-    srv.once('error', e => { if (e.code === 'EADDRINUSE') { srv.removeAllListeners('error'); srv.once('error', reject); srv.listen(0, '0.0.0.0', ok); } else reject(e); });
-    srv.listen(+opt.port > 0 && +opt.port < 65536 ? +opt.port : 47800, '0.0.0.0', ok); // тот же порт, что в прошлый раз — адрес в QR остаётся верным
+  const want = +opt.port > 0 && +opt.port < 65536 ? +opt.port : 47800; // тот же порт, что в прошлый раз — адрес в QR остаётся верным
+  const p = new Promise((resolve, reject) => {
+    let tries = 0;
+    const ok = () => {
+      srv.removeListener('error', onErr); const port = srv.address().port;
+      share = { srv, code, codeKey, port }; setToken(token); resolve({ ips: lanIPs(), port, code });
+      // сервер не на обычном порту — отвечаем и на 47800: его ищут телевизор и телефоны («Найти компьютер в сети»)
+      if (FIND_PORT && port !== FIND_PORT) { const s2 = http.createServer(srv.listeners('request')[0]); s2.requestTimeout = 0; s2.headersTimeout = 20e3;
+        s2.once('error', () => {}); s2.listen(FIND_PORT, '0.0.0.0', () => { if (share && share.srv === srv) share.srv2 = s2; else s2.close(); }); }
+    };
+    // порт занят — обычно это прежний MyTunes, который ещё закрывается (перезапуск после обновления): ждём до 6 с, потом — любой свободный
+    const onErr = e => { if (e.code !== 'EADDRINUSE') return reject(e); if (++tries <= 4) return setTimeout(() => srv.listen(want, '0.0.0.0'), 1500); srv.listen(0, '0.0.0.0'); };
+    srv.on('error', onErr); srv.once('listening', ok);
+    srv.listen(want, '0.0.0.0');
   });
+  shareStarting = p; p.then(() => {}, () => {}).then(() => { if (shareStarting === p) shareStarting = null; });
+  return p;
 }
 
 /* ---------- Вечеринка ----------
