@@ -2,6 +2,12 @@
 // поэтому иконку и сведения о версии вписываем в MyTunes.exe сами — через rcedit.
 const path = require('path');
 exports.default = async ctx => {
+  // macOS: подписи Apple нет, но без хотя бы ad-hoc подписи приложение не запустится на Mac с Apple Silicon
+  if (ctx.electronPlatformName === 'darwin') {
+    const app = path.join(ctx.appOutDir, ctx.packager.appInfo.productFilename + '.app');
+    require('child_process').execFileSync('codesign', ['--force', '--deep', '--sign', '-', app], { stdio: 'inherit' });
+    return console.log('  • ad-hoc подпись:', path.basename(app));
+  }
   if (ctx.electronPlatformName !== 'win32') return;
   const m = require('rcedit'), rcedit = m.rcedit || m.default || m;
   const exe = path.join(ctx.appOutDir, ctx.packager.appInfo.productFilename + '.exe'), v = ctx.packager.appInfo.version;

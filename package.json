@@ -1,7 +1,7 @@
 {
   "name": "mytunes",
   "productName": "MyTunes",
-  "version": "1.10.0",
+  "version": "1.10.1",
   "description": "MyTunes — локальный музыкальный плеер",
   "main": "main.js",
   "author": "MyTunes",
@@ -13,7 +13,8 @@
     "android:sync": "node scripts/prepare-www.js && npx cap sync android",
     "android:apk": "npm run android:sync && cd android && gradlew.bat assembleFullRelease assembleDemoRelease",
     "icons": "electron scripts/icons.js",
-    "dist:demo": "electron-builder --win portable -c.extraMetadata.mytunesDemo=true -c.portable.artifactName=MyTunes-Demo-${version}.exe -c.directories.output=dist-demo --publish never"
+    "dist:demo": "electron-builder --win portable -c.extraMetadata.mytunesDemo=true -c.portable.artifactName=MyTunes-Demo-${version}.exe -c.directories.output=dist-demo --publish never",
+    "dist:mac": "electron-builder --mac --publish never"
   },
   "build": {
     "appId": "app.mytunes.player",
@@ -82,7 +83,27 @@
         "role": "Viewer"
       }
     ],
-    "afterPack": "scripts/after-pack.js"
+    "afterPack": "scripts/after-pack.js",
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.music",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "MyTunes-${version}-mac-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "MyTunes ${version}"
+    }
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.2",

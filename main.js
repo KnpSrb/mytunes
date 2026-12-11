@@ -47,6 +47,7 @@ function queueFiles(paths) {
 
 /* ---------- Обновления ---------- */
 const isPortable = !!process.env.PORTABLE_EXECUTABLE_FILE;
+const MAC = process.platform === 'darwin';
 let updater = null;
 const send = u => { if (win && !win.isDestroyed()) win.webContents.send('update', u); };
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number);
@@ -55,7 +56,8 @@ const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').m
 function setupUpdater() {
   if (DEMO) return;
   // Установленная версия обновляется сама (electron-updater); переносная — только сообщает о новой версии
-  if (!app.isPackaged || isPortable) return;
+  // macOS: приложение без подписи Apple обновляться само не может — как переносная версия, только сообщаем о новой
+  if (!app.isPackaged || isPortable || MAC) return;
   try { updater = require('electron-updater').autoUpdater; } catch (e) { console.error(e); return; }
   updater.autoDownload = true;
   updater.autoInstallOnAppQuit = true;
@@ -301,7 +303,8 @@ function createWindow(visible = !(startHidden && bgOn)) {
     // backgroundThrottling: false — в свёрнутом/скрытом окне сервер синхронизации отвечает без задержек
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, preload: path.join(__dirname, 'preload.js') },
   });
-  Menu.setApplicationMenu(null);
+  // на macOS без меню не работают Cmd+Q и копирование/вставка в полях — оставляем стандартные пункты
+  Menu.setApplicationMenu(MAC ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null);
   win.loadFile(path.join(__dirname, 'index.html'), DEMO ? { query: { demo: '1' } } : {});
   win.once('ready-to-show', () => { if (visible) win.show(); }); // запуск с Windows — сразу в трей
   // в фоновом режиме крестик прячет окно в трей, а не закрывает MyTunes
@@ -331,6 +334,10 @@ else {
     queueFiles(argFiles(argv.slice(1)));
   });
   pending = argFiles(process.argv.slice(1));
+  // macOS: «Открыть с помощью MyTunes» и перетаскивание файлов на значок в Dock приходят событием, а не аргументами
+  app.on('open-file', (e, p) => { e.preventDefault(); if (AUDIO.test(p)) queueFiles([p]); });
+  // macOS: щелчок по значку в Dock, когда окно закрыто или спрятано
+  app.on('activate', () => { if (app.isReady()) showWindow(); });
 
   // Разрешаем звук без жеста пользователя (восстановление воспроизведения и открытие файлов)
   app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');

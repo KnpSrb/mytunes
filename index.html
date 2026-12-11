@@ -3765,7 +3765,7 @@ const Hot = {
     if (!mods.some(m => m !== 'Shift') && !/^(F\d+|Media|Volume|Pause)/.test(keyName)) return '';
     return [...mods, keyName].join('+');
   },
-  show: a => a ? a.replace(/\bUp\b/, '↑').replace(/\bDown\b/, '↓').replace(/\bLeft\b/, '←').replace(/\bRight\b/, '→').replace(/\+/g, ' + ').replace('Super', 'Win') : 'не задано',
+  show: a => a ? a.replace(/\bUp\b/, '↑').replace(/\bDown\b/, '↓').replace(/\bLeft\b/, '←').replace(/\bRight\b/, '→').replace(/\+/g, ' + ').replace('Super', /Mac/.test(navigator.platform) ? 'Cmd' : 'Win') : 'не задано',
   html() {
     const m = this.map(), on = LS.get('ghkOn', true);
     return `<div class="line" style="display:block" id="ghkBox"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b>Глобальные горячие клавиши</b>
