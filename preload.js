@@ -19,6 +19,9 @@ contextBridge.exposeInMainWorld('mtApp', {
   // вечеринка: гости открывают страницу по ссылке из QR-кода
   partySet: tok => ipcRenderer.invoke('party-set', tok),
   partyState: s => ipcRenderer.send('party-state', s),
+  liveSet: tok => ipcRenderer.invoke('live-set', tok),
+  liveChunk: (id, buf) => ipcRenderer.send('live-chunk', id, buf),
+  onLive: cb => { ipcRenderer.on('live-join', (_e, id) => cb('join', id)); ipcRenderer.on('live-leave', (_e, id) => cb('leave', id)); },
   // фоновый режим (домашний сервер): запуск с Windows, трей
   bgGet: () => ipcRenderer.invoke('bg-get'),
   bgSet: on => ipcRenderer.invoke('bg-set', on),

@@ -1461,12 +1461,14 @@ const Player = {
       this.master = this.ctx.createGain(); this.analyser = this.ctx.createAnalyser(); this.analyser.fftSize = 256;
       this.filters = EQ_BANDS.map((f, k) => { const b = this.ctx.createBiquadFilter();
         b.type = k === 0 ? 'lowshelf' : k === EQ_BANDS.length - 1 ? 'highshelf' : 'peaking'; b.frequency.value = f; b.Q.value = 1.1; b.gain.value = this.eq[k]; return b; });
-      Retro.build(this.ctx, this.filters.reduce((a, b) => (a.connect(b), b)), this.master); // эквалайзер → кассета/пластинка → громкость
+      this.post = this.ctx.createGain(); this.post.connect(this.master); // готовый звук до громкости — для прямого эфира на телевизор
+      Retro.build(this.ctx, this.filters.reduce((a, b) => (a.connect(b), b)), this.post); // эквалайзер → кассета/пластинка → громкость
       this.master.connect(this.analyser); this.analyser.connect(this.ctx.destination);
       // у каждого <audio>: громкость перехода → «бас» (для диджейской смены баса) → караоке → эквалайзер
       this.kIn = this.ctx.createGain(); this.boost = this.ctx.createBiquadFilter(); this.boost.type = 'lowshelf'; this.boost.frequency.value = 110; this.boost.gain.value = 0;
       this.limit = this.ctx.createDynamicsCompressor(); Bass.neutral(this.limit); this.an0 = this.ctx.createAnalyser(); this.an0.fftSize = 2048; this.kIn.connect(this.an0);
-      Karaoke.build(this.ctx, this.kIn, this.boost); this.boost.connect(this.limit); this.limit.connect(this.filters[0]); if (Bass.on) Bass.limitOn();
+      Karaoke.build(this.ctx, this.kIn, this.boost); this.boost.connect(this.limit);
+      this.fx = this.ctx.createBiquadFilter(); this.fx.type = 'lowpass'; this.fx.frequency.value = 20000; this.fx.Q.value = 0.5; this.limit.connect(this.fx); this.fx.connect(this.filters[0]); // мягкий фильтр «Звука вечеринки» if (Bass.on) Bass.limitOn();
       this.els.forEach((a, k) => { const s = this.ctx.createMediaElementSource(a), g = this.ctx.createGain(), lo = this.ctx.createBiquadFilter();
         lo.type = 'lowshelf'; lo.frequency.value = 180; lo.gain.value = 0;
         g.gain.value = k === this.cur ? 1 : 0; s.connect(g); g.connect(lo); lo.connect(this.kIn); this.gains[k] = g; this.lo[k] = lo; a.volume = 1; });
@@ -1568,8 +1570,11 @@ const Player = {
   },
   switchTo(n, id, dur, plan) {
     const nk = 1 - this.cur, ok = this.cur, old = this.el; this.fading = true; this.pre = null;
+    if (plan && PSound.active()) plan = { ...plan, rate: plan.rate * PSound._rate };
     if (plan && plan.rate !== 1) { const e = this.els[nk]; e.preservesPitch = true; e.playbackRate = plan.rate; clearInterval(this.rateTimer); const t0 = performance.now() + dur * 1000, r0 = plan.rate;
-      this.rateTimer = setInterval(() => { const p = Math.max(0, Math.min(1, (performance.now() - t0) / 8000)); e.playbackRate = r0 + (1 - r0) * p; if (p >= 1) clearInterval(this.rateTimer); }, 100); }
+      this.rateTimer = setInterval(() => { const p = Math.max(0, Math.min(1, (performance.now() - t0) / 8000)), base = PSound.active() ? PSound._rate : 1; e.playbackRate = r0 + (base - r0) * p; if (p >= 1) clearInterval(this.rateTimer); }, 100); }
+    if (plan) this.rateUntil = performance.now() + dur * 1000 + 8200;
+    if (plan) PSound.riser(dur);
     if (plan && this.gains.length) { const now = this.ctx.currentTime, mid = now + dur / 2, g0 = this.gains[ok].gain, g1 = this.gains[nk].gain, l0 = this.lo[ok].gain, l1 = this.lo[nk].gain;
       g0.cancelScheduledValues(now); g0.setValueAtTime(1, now); g0.setValueAtTime(1, mid); g0.linearRampToValueAtTime(0, now + dur);
       g1.cancelScheduledValues(now); g1.setValueAtTime(0, now); g1.linearRampToValueAtTime(1, mid);
@@ -3423,6 +3428,7 @@ const Connect = {
     const t = Player.track, el = Player.el;
     return { t: t ? { id: t.id, title: t.title, artist: t.artist, fileName: t.fileName, size: t.size, dur: el.duration || t.duration || 0 } : null,
       pos: el.currentTime || 0, playing: !!t && !el.paused, vol: Player.muted ? 0 : Player.volume, at: Date.now() + this.off, sleep: Sleep.left(), eq: Player.eq.slice(),
+      rate: +(el.playbackRate || 1).toFixed(4), ps: Party.on ? PSound.brief() : null, live: PSound.liveInfo(),
       lead: this.lead || '', lat: this.lat, alarm: { ...Alarm.a, fired: undefined }, kar: Karaoke.on };
   },
   me() { return { id: this.id, name: this.myName(), kind: this.kind(), state: this.state() }; },
@@ -3515,6 +3521,8 @@ const Connect = {
       case 'handoff': return this.handoff(c.to);
       case 'load': return this.load(c);
       case 'notice': return toast(String(c.text || ''), !!c.err);
+      case 'beep': return this.beep(+c.at || 0);
+      case 'psound': PSound.set(c.v); break;
     }
     this.changed();
   },
@@ -3547,7 +3555,8 @@ const Connect = {
     this.changed();
   },
   follow() {
-    if (!this.lead) return; const L = this.devices.find(d => d.id === this.lead), el = Player.el; if (!L) return;
+    if (!this.lead) return this.liveOff(); const L = this.devices.find(d => d.id === this.lead), el = Player.el; if (!L) return;
+    if (this.liveTV(L)) return;
     const st = L.state || {}; if (!st.t) { if (!el.paused) el.pause(); return; }
     const loc = Library.get(st.t.id) || Transfer.findLocal(st.t) || Library.list().find(t => t.title === st.t.title && t.artist === st.t.artist);
     if (!loc) { if (this._miss !== st.t.id) { this._miss = st.t.id; toast('Здесь нет трека «' + st.t.title + '» — синхронизируйте медиатеки', 1); } return; }
@@ -3556,11 +3565,150 @@ const Connect = {
     if (!st.playing) { if (!el.paused) el.pause(); if (Math.abs(el.currentTime - target) > 0.5) el.currentTime = Math.max(0, target); return; }
     if (el.paused) { el.currentTime = Math.max(0, target + 0.12); Player.play(); return; }
     const d = el.currentTime - target;
-    if (Math.abs(d) > 0.35) { el.currentTime = Math.max(0, target + 0.06); el.playbackRate = 1; }
-    else el.playbackRate = 1 - Math.max(-0.05, Math.min(0.05, d * 0.6));
+    const R = st.rate || 1; el.preservesPitch = true; // темп вечеринки у ведущего — и здесь
+    if (Math.abs(d) > 0.35) { el.currentTime = Math.max(0, target + 0.06); el.playbackRate = R; }
+    else el.playbackRate = R * (1 - Math.max(-0.05, Math.min(0.05, d * 0.6)));
+  },
+  /* ---------- весь дом ----------
+     «Дом» — устройства, которые идут за одним ведущим. Колонка в комнате (например, «Алиса») подключена по Bluetooth к своему устройству:
+     мини‑ПК, старому телефону, ПК. Пульт: включить весь дом одной очередью, выключить комнату, громкость по комнатам.
+     Задержка колонок замеряется микрофоном: каждое устройство по очереди щёлкает по рисунку CAL в заданный момент (по часам центра),
+     телефон слушает и находит, насколько позже пришёл звук. Одинаковая задержка самого микрофона при этом сокращается:
+     колонкам выставляется разница с самой быстрой. */
+  CAL: [0, 420, 900, 1290, 1800, 2240], cal: false, calMsg: '',
+  houseLead(list = this.devices) {
+    const n = {}; list.forEach(d => { const l = d.state?.lead; if (l && l !== d.id && list.some(x => x.id === l)) n[l] = (n[l] || 0) + 1; });
+    return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || '';
+  },
+  canCal() { return !TV && !!navigator.mediaDevices?.getUserMedia && !!(window.AudioContext || window.webkitAudioContext); },
+  house(list) {
+    const H = this.houseLead(list), L = list.find(d => d.id === H);
+    let h = '<div class="rmt house" style="margin:4px 0 12px"><b>Весь дом</b> ';
+    if (!L) return h + '<span class="muted sm">Сейчас каждое устройство играет своё. Включите весь дом — все комнаты заиграют одну очередь в такт.</span>'
+      + '<div class="chips" style="margin-top:8px"><button class="btn" data-hz="on">Включить весь дом</button></div></div>';
+    const st = L.state || {}, t = st.t;
+    h += '<span class="muted sm">Ведущее: «' + esc(L.name) + '» · ' + (t ? (st.playing ? '▶ ' : '❚❚ ') + esc(t.title) + ' — ' + esc(t.artist) : 'ничего не играет') + '</span>'
+      + '<div class="chips" style="margin-top:8px"><button class="btn" data-hz="' + (st.playing ? 'pause' : 'play') + '">' + (st.playing ? 'Пауза везде' : 'Играть везде') + '</button>'
+      + '<button class="btn ghost" data-hz="next">Следующий трек</button>'
+      + (this.canCal() ? '<button class="btn ghost" data-hz="cal"' + (this.cal ? ' disabled' : '') + '>Выровнять задержку микрофоном</button>' : '')
+      + '<button class="btn ghost" data-hz="split">Разъединить комнаты</button></div>';
+    if (this.calMsg) h += '<p class="muted sm" data-calmsg style="margin:6px 0 0">' + esc(this.calMsg) + '</p>';
+    h += '<div class="devs">' + list.map(d => {
+      const ld = d.id === H, inn = ld || d.state?.lead === H, s = d.state || {};
+      return '<div class="dev"><div class="di"><b>' + esc(d.name) + (d.id === this.id ? ' <span class="muted sm" style="display:inline">· это устройство</span>' : '') + '</b><span class="muted sm">'
+        + (ld ? 'ведущее' : inn ? 'играет со всеми' : 'выключено из дома' + (s.playing ? ' · играет своё' : '')) + (inn && s.lat ? ' · задержка ' + s.lat + ' мс' : '') + '</span></div>'
+        + '<div class="da" style="flex:1;min-width:180px;display:flex;align-items:center;gap:8px"><input type="range" data-r="hvol" data-dv="' + d.id + '" min="0" max="1" step="0.01" value="' + (s.vol ?? 0.8) + '" aria-label="Громкость: ' + esc(d.name) + '" style="flex:1">'
+        + (ld ? '' : '<button class="pill' + (inn ? ' on' : '') + '" data-hz="' + (inn ? 'out' : 'in') + '" data-dv="' + d.id + '" aria-pressed="' + inn + '" aria-label="' + esc(d.name) + ': ' + (inn ? 'выключить из дома' : 'включить в дом') + '">' + (inn ? 'Вкл' : 'Выкл') + '</button>') + '</div></div>';
+    }).join('') + '</div>';
+    return h + '</div>';
+  },
+  async houseAct(a, id) {
+    const list = this.devices.length ? this.devices : [this.me()], H = this.houseLead(list);
+    if (a === 'on') {
+      const pick = list.find(d => d.id === this.id && d.state?.playing) || list.find(d => d.state?.playing) || list.find(d => d.id === this.id && d.state?.t) || list.find(d => d.state?.t);
+      if (!pick) return toast('Сначала включите музыку на одном из устройств — весь дом заиграет то же');
+      if (pick.state?.lead) await this.send(pick.id, { type: 'follow', lead: '' });
+      for (const d of list) if (d.id !== pick.id) await this.send(d.id, { type: 'follow', lead: pick.id });
+      if (!pick.state?.playing) await this.send(pick.id, { type: 'play' });
+      toast('Весь дом играет с «' + pick.name + '»');
+    } else if (!H) return;
+    else if (a === 'play' || a === 'pause' || a === 'next') await this.send(H, { type: a });
+    else if (a === 'in') await this.send(id, { type: 'follow', lead: H });
+    else if (a === 'out') { await this.send(id, { type: 'follow', lead: '' }); await this.send(id, { type: 'pause' }); }
+    else if (a === 'split') { for (const d of list) if (d.state?.lead === H) { await this.send(d.id, { type: 'follow', lead: '' }); await this.send(d.id, { type: 'pause' }); } toast('Комнаты разъединены'); }
+    else if (a === 'cal') return this.calibrate();
+    this.renderPanel();
+  },
+  /* щелчки для замера: в момент at по часам центра и дальше по рисунку CAL — через тот же звуковой тракт, что и музыка */
+  async beep(at) {
+    let ctx = !Player.lite && Player.ctx; if (!ctx) ctx = this._bctx ||= new (window.AudioContext || window.webkitAudioContext)();
+    try { await ctx.resume?.(); } catch {}
+    const sr = ctx.sampleRate, n = Math.round(sr * 0.03), b = ctx.createBuffer(1, n, sr), x = b.getChannelData(0);
+    for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.004));
+    const t0 = ctx.currentTime + (at - (Date.now() + this.off)) / 1000;
+    if (t0 < ctx.currentTime + 0.05) return toast('Замер задержки: команда пришла слишком поздно', 1);
+    const g = ctx.createGain(); g.gain.value = 0.9; g.connect(ctx.destination);
+    this.CAL.forEach(ms => { const s = ctx.createBufferSource(); s.buffer = b; s.connect(g); s.start(t0 + ms / 1000); });
+    setTimeout(() => g.disconnect(), (t0 - ctx.currentTime) * 1000 + this.CAL.at(-1) + 500);
+  },
+  /* bins — энергия сигнала микрофона по ~1 мс, t0 — время первого отрезка по часам центра.
+     Ищем сдвиг, при котором все шесть щелчков рисунка совпадают с громкими местами; возвращаем задержку в мс или null */
+  detect(bins, t0, bm, at) {
+    const idx = ms => Math.round((ms - t0) / bm), lo = -300, hi = 1500;
+    const i0 = idx(at + lo), i1 = idx(at + this.CAL.at(-1) + hi + 40); if (i0 < 0 || i1 >= bins.length) return null;
+    const seg = bins.slice(i0, i1).sort((a, b) => a - b), floor = seg[seg.length >> 1] || 1e-12;
+    const pk = i => Math.max(bins[i] || 0, bins[i + 1] || 0, bins[i + 2] || 0);
+    let best = -1, bl = 0;
+    for (let L = lo; L <= hi; L++) { let s = 0; for (const c of this.CAL) s += Math.log1p(pk(idx(at + c + L)) / floor); if (s > best) { best = s; bl = L; } }
+    if (this.CAL.filter(c => pk(idx(at + c + bl)) > floor * 8).length < 4) return null; // щелчков не слышно
+    const on = this.CAL.map(c => { const i = idx(at + c + bl); let p = 0; for (let j = i - 8; j <= i + 12; j++) p = Math.max(p, bins[j] || 0);
+      for (let j = i - 8; j <= i + 12; j++) if ((bins[j] || 0) > floor + (p - floor) * 0.3) return (j - i) * bm; return 0; }).sort((a, b) => a - b);
+    return bl + on[on.length >> 1];
+  },
+  async calibrate() {
+    const H = this.houseLead(); if (this.cal || !H) return;
+    const ids = this.devices.filter(d => d.id === H || d.state?.lead === H).map(d => d.id); if (ids.length < 2) return toast('В доме должно быть хотя бы два устройства');
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+    catch { return toast('Нет доступа к микрофону — разрешите его MyTunes', 1); }
+    const name = id => this.devices.find(x => x.id === id)?.name || '?', say = m => { this.calMsg = m; this.renderPanel(); };
+    const was = !!this.devices.find(d => d.id === H)?.state?.playing, res = {}; this.cal = true;
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(), sr = ctx.sampleRate, B = Math.max(1, Math.round(sr / 1000)), bm = B / sr * 1000;
+    const src = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 1, 1), mute = ctx.createGain(); mute.gain.value = 0;
+    const bins = []; let acc = 0, cnt = 0, total = 0, prev = 0, t0 = Infinity;
+    sp.onaudioprocess = e => { const x = e.inputBuffer.getChannelData(0), now = Date.now() + this.off;
+      for (let i = 0; i < x.length; i++) { const d = x[i] - prev; prev = x[i]; acc += d * d; if (++cnt === B) { bins.push(acc); acc = 0; cnt = 0; } }
+      total += x.length; t0 = Math.min(t0, now - Math.floor(total / B) * bm); }; // отрезки с начала записи; самая ранняя оценка — самая точная
+    src.connect(sp); sp.connect(mute); mute.connect(ctx.destination);
+    const nap = ms => new Promise(r => setTimeout(r, ms));
+    try {
+      try { await ctx.resume(); } catch {}
+      if (was) await this.send(H, { type: 'pause' });
+      await nap(800);
+      for (const [k, id] of ids.entries()) {
+        say('Замер ' + (k + 1) + ' из ' + ids.length + ': слушаю «' + name(id) + '». Держите телефон посередине между колонками, в комнате тихо.');
+        const at = Date.now() + this.off + 2500; await this.send(id, { type: 'beep', at });
+        const need = at + this.CAL.at(-1) + 1600, stop = Date.now() + this.off + this.CAL.at(-1) + 9000; // ждём, пока запись дойдёт до конца окна поиска
+        while (Date.now() + this.off < stop && (Date.now() + this.off < need || bins.length * bm + t0 < need)) await nap(100);
+        res[id] = this.detect(bins, t0, bm, at);
+      }
+    } finally { sp.disconnect(); src.disconnect(); stream.getTracks().forEach(t => t.stop()); ctx.close?.(); this.cal = false; }
+    const ok = ids.filter(id => res[id] != null), miss = ids.filter(id => res[id] == null);
+    if (ok.length < 2) say('Не получилось расслышать щелчки' + (miss.length ? ' («' + miss.map(name).join('», «') + '»)' : '') + '. Сделайте громче и поднесите телефон ближе, потом повторите.');
+    else {
+      const base = Math.min(...ok.map(id => res[id]));
+      for (const id of ok) await this.send(id, { type: 'lat', v: Math.round(res[id] - base) });
+      say('Готово: ' + ok.map(id => '«' + name(id) + '» ' + Math.round(res[id] - base) + ' мс').join(', ') + (miss.length ? '. Не расслышал «' + miss.map(name).join('», «') + '» — там задержка прежняя.' : '. Колонки выровнены.'));
+    }
+    if (was) await this.send(H, { type: 'play' });
+  },
+  /* телевизор за ведущим, который отдаёт готовый звук вечеринки: играет поток с него, сам ничего не считает.
+     Поток не идёт или застрял — 30 с телевизор играет сам, потом пробует снова */
+  liveTV(L) {
+    const lv = L.state?.live; if (!TV || !lv?.tok || !LS.get('liveTV', true) || Date.now() < (this._liveBad || 0)) { this.liveOff(); return false; }
+    const url = L.hub && this.hubHost ? 'http://' + this.hubHost + '/mt/live/' + lv.tok : lv.url; if (!url) { this.liveOff(); return false; }
+    const el = Player.el; if (!el.paused) el.pause();
+    let a = this.liveEl;
+    if (!a || a.dataset.u !== url) {
+      this.liveOff(); a = this.liveEl = new Audio(); a.dataset.u = url; a.preload = 'auto'; a._t = 0; a._at = Date.now();
+      a.onerror = () => this.liveFail(); a.src = url; a.play().catch(() => {});
+      toast('Телевизор играет готовый звук вечеринки с «' + L.name + '»');
+    }
+    a.volume = Player.muted ? 0 : Player.volume;
+    if (a.currentTime > a._t + 0.05 || !L.state?.playing) { a._t = a.currentTime; a._at = Date.now(); } else if (Date.now() - a._at > 12e3) this.liveFail(); // музыка там играет, а сюда звук не идёт 12 с
+    return true;
+  },
+  liveFail() { this._liveBad = Date.now() + 30e3; this.liveOff(); toast('Готовый звук с компьютера не идёт — телевизор играет сам', 1); },
+  liveOff() { const a = this.liveEl; if (!a) return; this.liveEl = null; a.onerror = null; a.pause(); a.removeAttribute('src'); a.load(); },
+  psBlock(d, p) {
+    const P = (k, v, lb, on) => '<button class="pill' + (on ? ' on' : '') + '" data-dv="' + d.id + '" data-act="ps" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + !!on + '">' + lb + '</button>';
+    return '<div class="rooms"><b class="sm">Звук вечеринки' + (p.on ? ' · энергия сейчас ' + (+p.e || 0) + ' %' : '') + '</b><div class="chips">' + P('on', p.on ? 0 : 1, p.on ? 'Вкл' : 'Выкл', p.on) + '</div>'
+      + (p.on ? '<div class="chips"><span class="muted sm">Кривая:</span>' + Object.entries(PSound.CURVES).map(([k, [n]]) => P('curve', k, n, p.curve === k)).join('')
+        + '<button class="pill' + (p.curve === 'own' ? ' on' : '') + '" data-dv="' + d.id + '" data-act="psdraw">' + (p.curve === 'own' ? '✎ Своя' : '✎ Нарисовать') + '</button></div>'
+        + '<div class="chips"><span class="muted sm">Ускорение до:</span>' + [0, 2, 4, 6, 8].map(v => P('acc', v, v ? '±' + v + ' %' : 'без', p.acc === v)).join('') + '</div>'
+        + '<div class="chips">' + P('riser', p.riser ? 0 : 1, 'Нарастание', p.riser) + P('bass', p.bass ? 0 : 1, 'Бас на пике', p.bass) + P('filt', p.filt ? 0 : 1, 'Фильтр на спаде', p.filt) + P('live', p.live ? 0 : 1, 'Готовый звук на ТВ', p.live) + '</div>' : '') + '</div>';
   },
   // ---------- окно «Устройства» ----------
-  pos(st) { return Math.min(st.t?.dur || 0, (st.pos || 0) + (st.playing ? (Date.now() + this.off - st.at) / 1000 : 0)); },
+  pos(st) { return Math.min(st.t?.dur || 0, (st.pos || 0) + (st.playing ? (Date.now() + this.off - st.at) / 1000 * (st.rate || 1) : 0)); },
   others() { return this.devices.filter(d => d.id !== this.id); },
   render() {
     const pl = this.others().find(d => d.state?.playing);
@@ -3577,6 +3725,7 @@ const Connect = {
     $('[data-x]', w).onclick = close; w.onclick = e => { if (e.target === w) close(); };
     w.onkeydown = e => { if (e.key === 'Escape') close(); };
     w.addEventListener('click', e => {
+      const hz = e.target.closest('button[data-hz]'); if (hz) return this.houseAct(hz.dataset.hz, hz.dataset.dv);
       const b = e.target.closest('button[data-dv]'); if (!b) return; const id = b.dataset.dv, a = b.dataset.act;
       if (a === 'there') this.handoff(id).then(() => { this.ctl = id; this.renderPanel(); });
       else if (a === 'here') this.send(id, { type: 'handoff', to: this.id });
@@ -3585,12 +3734,16 @@ const Connect = {
       else if (a === 'eqp' && this.ctl) this.send(this.ctl, { type: 'eq', v: EQ_PRESETS[b.dataset.v] });
       else if (a === 'lead' && this.ctl) this.send(this.ctl, { type: 'follow', lead: b.dataset.v || '' });
       else if (a === 'lat' && this.ctl) { const d = this.devices.find(x => x.id === this.ctl), v = b.dataset.v, cur = d?.state?.lat || 0; this.send(this.ctl, { type: 'lat', v: v[0] === '=' ? +v.slice(1) : cur + +v }); }
+      else if (a === 'ps' && this.ctl) { const k = b.dataset.k, v = b.dataset.v; this.send(this.ctl, { type: 'psound', v: { [k]: k === 'curve' ? v : k === 'acc' ? +v : !!+v } }); }
+      else if (a === 'psdraw' && this.ctl) { const d = this.devices.find(x => x.id === this.ctl), to = this.ctl; PSound.draw(d?.state?.ps?.pts, p => this.send(to, { type: 'psound', v: { pts: p } })); }
       else if (a === 'alarm' && this.ctl) { const d = this.devices.find(x => x.id === this.ctl); Alarm.menu(d?.state?.alarm || Alarm.a, x => this.send(this.ctl, { type: 'alarm', a: x }), d?.name); }
       else if (this.ctl) this.send(this.ctl, a === 'sleep' ? { type: 'sleep', v: b.dataset.v === 'end' ? 'end' : +b.dataset.v } : { type: a });
     });
+    w.addEventListener('input', e => { if (e.target.dataset?.r === 'hvol') this._hvAt = Date.now(); });
     w.addEventListener('toggle', e => { if (e.target.matches?.('details[data-eqd]')) this.eqOpen = e.target.open; }, true); // блок эквалайзера остаётся открытым при обновлениях
     w.addEventListener('change', e => {
-      const r = e.target; if (!this.ctl) return; const d = this.devices.find(x => x.id === this.ctl); if (!d) return;
+      const r = e.target; if (r.dataset.r === 'hvol') { this.send(r.dataset.dv, { type: 'vol', v: +r.value }); return; }
+      if (!this.ctl) return; const d = this.devices.find(x => x.id === this.ctl); if (!d) return;
       if (r.dataset.r === 'seek') this.send(this.ctl, { type: 'seek', pos: r.value / 1000 * (d.state.t?.dur || 0) });
       if (r.dataset.r === 'vol') this.send(this.ctl, { type: 'vol', v: +r.value });
       if (r.dataset.r === 'eq') { const v = $$('[data-r=eq]', w).map(x => +x.value); this.send(this.ctl, { type: 'eq', v }); if (d.state) d.state.eq = v; }
@@ -3618,6 +3771,7 @@ const Connect = {
   },
   renderPanel() {
     const w = this.panel; if (!w) return; const body = $('[data-body]', w), m = this.mode(), foc = document.activeElement, fk = foc && w.contains(foc) ? (foc.dataset.dv || '') + (foc.dataset.act || foc.dataset.r || '') : '';
+    if (foc?.dataset?.r === 'hvol' && w.contains(foc) && (foc.matches(':active') || this._hvAt > Date.now() - 1500)) return; // громкость комнаты под пальцем — не перерисовываем
     let h;
     if (m === 'off') h = '<p class="muted">Пульт работает через компьютер, к которому привязаны устройства для синхронизации (лучше — мини‑ПК, который включён всегда). '
       + 'Привяжите это устройство: <b>Настройки → Синхронизация</b>. На самом компьютере-центре включите синхронизацию.</p>';
@@ -3626,19 +3780,19 @@ const Connect = {
       if (m === 'hub') this.devices = this.list();
       const list = [...this.devices].sort((a, b) => (b.id === this.id) - (a.id === this.id));
       if (!list.some(d => d.id === this.id)) list.unshift(this.me());
-      h = '<div class="devs">' + list.map(d => this.row(d)).join('') + '</div>';
+      h = (list.length > 1 ? this.house(list) : '') + '<div class="devs">' + list.map(d => this.row(d)).join('') + '</div>';
       if (list.length < 2) h += '<p class="muted sm">Других устройств пока нет — откройте MyTunes на телефоне, телевизоре или другом компьютере, привязанных к тому же центру.</p>';
       if (this.ctl && !list.some(d => d.id === this.ctl)) this.ctl = null;
       if (this.ctl) h = '<div class="rmt" data-rmt style="margin:4px 0 12px"></div>' + h;
     }
-    body.innerHTML = h; this.renderCtl();
+    body.innerHTML = h; $$('[data-r=hvol]', body).forEach(r => UI.paintRange?.(r)); this.renderCtl();
     if (fk) { const f = [...w.querySelectorAll('button,input')].find(e => (e.dataset.dv || '') + (e.dataset.act || e.dataset.r || '') === fk); f?.focus(); }
   },
   /* пульт выбранного устройства */
   renderCtl(tick) {
     const box = this.panel && $('[data-rmt]', this.panel), d = this.devices.find(x => x.id === this.ctl); if (!box || !d) return;
     const st = d.state || {}, t = st.t, p = this.pos(st), dur = t?.dur || 0;
-    const ek = (t?.id || '') + st.playing + st.vol + (st.eq || []).join() + '|' + (st.lead || '') + st.lat + JSON.stringify(st.alarm || '') + this.devices.length;
+    const ek = (t?.id || '') + st.playing + st.vol + (st.eq || []).join() + '|' + (st.lead || '') + st.lat + JSON.stringify(st.alarm || '') + this.devices.length + JSON.stringify(st.ps || '');
     if (tick && box.dataset.k === ek) { // только позиция
       const sk = $('[data-r=seek]', box); if (sk && document.activeElement !== sk) { sk.value = dur ? p / dur * 1000 : 0; UI.paintRange?.(sk); } const c = $('[data-cur]', box); if (c) c.textContent = fmt(p); return; }
     if (box.contains(document.activeElement) && document.activeElement.dataset.r === 'eq' && box.dataset.k?.startsWith((t?.id || '') + st.playing + st.vol)) return; // не перерисовывать под пальцем
@@ -3661,7 +3815,8 @@ const Connect = {
         + [['', 'Своё'], ...this.devices.filter(x => x.id !== d.id).map(x => [x.id, 'То же, что «' + x.name + '»'])].map(([id, n]) => '<button class="pill ' + ((st.lead || '') === id ? 'on' : '') + '" data-dv="' + d.id + '" data-act="lead" data-v="' + esc(id) + '" aria-pressed="' + ((st.lead || '') === id) + '">' + esc(n) + '</button>').join('')
         + '</div><div class="chips"><span class="muted sm">Задержка звука (Bluetooth-колонка): ' + (st.lat || 0) + ' мс</span><button class="pill" data-dv="' + d.id + '" data-act="lat" data-v="-20" aria-label="Задержка меньше">−20</button><button class="pill" data-dv="' + d.id + '" data-act="lat" data-v="20" aria-label="Задержка больше">+20</button>'
         + '<button class="pill" data-dv="' + d.id + '" data-act="lat" data-v="=200" title="Типичная задержка Bluetooth">200 мс</button><button class="pill" data-dv="' + d.id + '" data-act="lat" data-v="=0">0</button></div>'
-        + '<div class="chips"><span class="muted sm">Будильник: ' + esc(Alarm.when(st.alarm || {})) + '</span><button class="pill" data-dv="' + d.id + '" data-act="alarm">Настроить</button></div></div>' : '');
+        + '<div class="chips"><span class="muted sm">Будильник: ' + esc(Alarm.when(st.alarm || {})) + '</span><button class="pill" data-dv="' + d.id + '" data-act="alarm">Настроить</button></div></div>' : '')
+      + (st.ps ? this.psBlock(d, st.ps) : '');
     fillIcons(box); $$('input[type=range]', box).forEach(r => UI.paintRange?.(r));
   },
 };
@@ -4253,6 +4408,187 @@ const Bass = {
   },
 };
 
+/* =====================================================================
+   Звук вечеринки. Кривая энергии вечера (разогрев → пик → спад); под неё:
+   — порядок треков: следующим ставится трек с той «бодростью», какая нужна в момент его начала (заказы гостей — как были, первыми);
+   — темп: на подъёме чуть быстрее, на спаде чуть медленнее (до ±8 %, без изменения высоты), меняется плавно;
+   — эффекты: «нарастание» (шум уходит вверх к середине перехода, где меняются басы), подъём баса на пике, мягкий фильтр верхов на спаде.
+   Всё считает устройство, на котором идёт вечеринка (лучше — мини‑ПК). Телевизор, который идёт за ним (Где играть → Весь дом),
+   может играть уже готовый звук: компьютер отдаёт его прямым эфиром (webm/opus) по Wi‑Fi — телевизору нечего считать.
+   ===================================================================== */
+const PSound = {
+  s: { on: false, curve: 'arc', pts: null, hours: 3, acc: 4, riser: true, bass: true, filt: true, bassDb: 4, live: true, ...LS.get('pSound', {}) },
+  CURVES: { arc: ['Разогрев → пик → спад', [0.35, 0.45, 0.6, 0.75, 0.9, 1, 0.9, 0.6, 0.35]], rise: ['Нарастание до конца', [0.3, 0.38, 0.46, 0.55, 0.64, 0.73, 0.82, 0.91, 1]],
+    flat: ['Ровно бодро', [0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75]], chill: ['Спокойно', [0.3, 0.35, 0.4, 0.45, 0.45, 0.42, 0.38, 0.32, 0.25]] },
+  t0: 0, timer: null, I: null, recs: new Map(), liveTok: '', _rate: 1, fxOn: false, e: 0, f: 20000, db: 0,
+  active() { return Party.on && this.s.on; },
+  pts() { const p = this.s.pts; return Array.isArray(p) && p.length >= 2 ? p : (this.CURVES[this.s.curve] || this.CURVES.arc)[1]; },
+  pos(ms = Date.now()) { return this.t0 ? Math.max(0, Math.min(1, (ms - this.t0) / (this.s.hours * 3600e3))) : 0; },
+  at(ms = Date.now()) { const p = this.pts(), x = this.pos(ms) * (p.length - 1), i = Math.min(p.length - 2, Math.floor(x)); return p[i] + (p[i + 1] - p[i]) * (x - i); },
+  rate(ms) { if (!this.active() || !this.s.acc) return 1; return 1 + this.s.acc / 100 * Math.max(-1, Math.min(1, (this.at(ms) - 0.6) / 0.4)); },
+  /* настройки целиком или частично: из окна вечеринки или с пульта телефона */
+  set(v) {
+    if (!v || typeof v !== 'object') return; const s = this.s, n = (x, a, b) => Math.max(a, Math.min(b, +x || 0));
+    if ('on' in v) s.on = !!v.on;
+    if (typeof v.curve === 'string' && this.CURVES[v.curve]) { s.curve = v.curve; s.pts = null; }
+    if (Array.isArray(v.pts) && v.pts.length >= 2 && v.pts.length <= 24) { s.pts = v.pts.map(x => Math.round(n(x, 0, 1) * 100) / 100); s.curve = 'own'; }
+    if ('hours' in v) s.hours = n(v.hours, 0.5, 12); if ('acc' in v) s.acc = n(v.acc, 0, 8); if ('bassDb' in v) s.bassDb = n(v.bassDb, 0, 8);
+    for (const k of ['riser', 'bass', 'filt', 'live']) if (k in v) s[k] = !!v[k];
+    LS.set('pSound', s);
+    if (Party.on) { if (s.on) this.begin(false); else this.end(); }
+    if ($('#partyDlg')) Party.panel(); Connect.changed();
+  },
+  brief() { const s = this.s; return { on: s.on, curve: s.curve, pts: this.pts(), hours: s.hours, acc: s.acc, riser: s.riser, bass: s.bass, filt: s.filt, live: s.live, e: Math.round(this.at() * 100) }; },
+  /* вечеринка началась или звук включили посреди неё */
+  begin(fresh) {
+    if (!this.active()) return; if (fresh || !this.t0) this.t0 = Date.now();
+    if (Player.lite) { Player.lite = false; clearInterval(Player.fadeTimer); } Player.graph();
+    this._rate = Player.el.playbackRate || 1;
+    clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 1000); this.tick();
+    this.plan(); this.live();
+  },
+  end() {
+    clearInterval(this.timer); this.timer = null; if (!Party.on) this.t0 = 0; this.I = null;
+    const c = Player.ctx;
+    if (c) { Player.fx?.frequency.setTargetAtTime(20000, c.currentTime, 0.8); if (!Bass.on) { Player.boost?.gain.setTargetAtTime(0, c.currentTime, 0.8); if (this.fxOn && Player.limit) setTimeout(() => !Bass.on && !this.active() && Bass.neutral(Player.limit), 1500); } }
+    this.fxOn = false; this._rate = 1; this.db = 0; this.f = 20000;
+    if (!Connect.lead && !Player.fading) Player.els.forEach(a => { a.playbackRate = 1; });
+    this.live();
+  },
+  tick() {
+    if (!this.active()) return; const c = Player.ctx, e = this.at(), down = this.at(Date.now() + 10 * 60e3) < e - 0.02, el = Player.el;
+    // темп — плавно (не больше 0,1 % в секунду) и не во время перехода между треками
+    if (!Connect.lead && !Player.fading && performance.now() > (Player.rateUntil || 0)) {
+      this._rate += Math.max(-0.001, Math.min(0.001, this.rate() - this._rate));
+      if (Math.abs(el.playbackRate - this._rate) > 0.0004) { el.preservesPitch = true; el.playbackRate = this._rate; }
+    }
+    this.e = e;
+    if (c) {
+      const bass = this.s.bass && !Bass.on ? this.s.bassDb * Math.max(0, Math.min(1, (e - 0.7) / 0.3)) : null;
+      if (bass != null && Player.boost) { Player.boost.gain.setTargetAtTime(bass, c.currentTime, 2); if (bass > 0.5 && !this.fxOn) { Bass.limitOn(); this.fxOn = true; } }
+      this.db = bass ?? 0;
+      this.f = this.s.filt && down && e < 0.55 ? 20000 * Math.pow(0.2, Math.min(1, (0.55 - e) / 0.3)) : 20000;
+      Player.fx?.frequency.setTargetAtTime(this.f, c.currentTime, 3);
+    }
+    const st = $('#psNow'); if (st) st.textContent = this.now();
+  },
+  now() {
+    const r = (this._rate - 1) * 100, m = Math.round(this.pos() * this.s.hours * 60);
+    return 'Сейчас: энергия ' + Math.round(this.at() * 100) + ' %' + (Math.abs(r) >= 0.1 ? ', темп ' + (r > 0 ? '+' : '−') + Math.abs(r).toFixed(1) + ' %' : '')
+      + (this.db >= 0.5 ? ', бас +' + this.db.toFixed(0) + ' дБ' : '') + (this.f < 19000 ? ', верха мягче' : '') + ' · ' + m + ' мин из ' + Math.round(this.s.hours * 60);
+  },
+  /* порядок: каждый следующий — под энергию в момент его начала, и чтобы сводился с предыдущим по темпу и тональности */
+  async plan() {
+    if (!this.active() || this._planning) return; this._planning = true;
+    try {
+      const pool = Library.list().filter(t => (!Party.pool || Party.pool.has(t.id)) && Party.ok(t));
+      const need = pool.filter(t => !Analyzer.has(t) && Analyzer.can(t)).sort((a, b) => (Library.isLiked(b.id) - Library.isLiked(a.id)) || (b.plays || 0) - (a.plays || 0)).slice(0, 40);
+      if (need.length) await Analyzer.ensure(need); if (!this.active()) return;
+      const ts = pool.filter(t => Analyzer.has(t) && t.an.energy > -50); if (ts.length < 3) return;
+      const E = Analyzer.ranks(ts, 'energy'), B = Analyzer.ranks(ts, 'bass'), D = Analyzer.ranks(ts, 'beat'), wt = ts.filter(t => t.an.bpm > 0), T = wt.length > 1 ? Analyzer.ranks(wt, 'bpm') : () => 0.5, bw = Party.type === 'bass' ? 1.4 : 1;
+      const I = this.I = t => (E(t) * 1.2 + B(t) * bw + D(t) * 0.6 + (t.an.bpm > 0 ? T(t) : 0.5) * 0.8) / (2.6 + bw);
+      const gIds = new Set(Party.req.map(r => r.id)), head = Queue.list.slice(0, Queue.i + 1), tail = Queue.list.slice(Queue.i + 1), was = tail[0];
+      const g = tail.filter(id => gIds.has(id)), rest = tail.filter(id => !gIds.has(id)), byId = new Map(ts.map(t => [t.id, t]));
+      const left = rest.filter(id => byId.has(id)).map(id => byId.get(id)), other = rest.filter(id => !byId.has(id)), out = [];
+      const el = Player.el; let T0 = Date.now() + Math.max(0, ((el.duration || 0) - (el.currentTime || 0)) * 1000);
+      for (const id of g) T0 += (Library.get(id)?.duration || 200) * 1000;
+      let prev = Player.track && Analyzer.has(Player.track) ? Player.track : null;
+      for (let k = 0, N = Math.min(left.length, 12); k < N; k++) {
+        const want = this.at(T0); let bi = 0, bc = Infinity;
+        left.forEach((t, i) => { const c = Math.abs(I(t) - want) * 4 + (prev ? Mix.cost(prev, t) * 0.12 : 0) + Math.random() * 0.03; if (c < bc) { bc = c; bi = i; } });
+        const t = left.splice(bi, 1)[0]; out.push(t); prev = t; T0 += (t.an.dur || t.duration || 200) * 1000 / this.rate(T0);
+      }
+      Queue.list = [...head, ...g, ...out.map(t => t.id), ...left.map(t => t.id), ...other]; Queue.save(); UI.renderQueue();
+      if (Queue.list[Queue.i + 1] !== was) Player.pre = null; Party.push();
+    } finally { this._planning = false; }
+  },
+  /* нарастание: шум в полосе, уходящей вверх, громче к середине перехода — там меняются басы («дроп») */
+  riser(dur) {
+    const c = Player.ctx, e = this.at(); if (!c || !this.active() || !this.s.riser || e < 0.7 || dur < 5 || !Player.filters[0]) return false;
+    const len = dur / 2, now = c.currentTime, end = now + len, n = Math.round(c.sampleRate * len), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+    for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; bp.type = 'bandpass'; bp.Q.value = 1.2;
+    bp.frequency.setValueAtTime(300, now); bp.frequency.exponentialRampToValueAtTime(7000, end);
+    g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.03 + 0.09 * Math.min(1, (e - 0.7) / 0.3), end - 0.04); g.gain.linearRampToValueAtTime(0, end);
+    s.connect(bp); bp.connect(g); g.connect(Player.filters[0]); s.start(now); s.stop(end + 0.05); s.onended = () => g.disconnect();
+    this.lastRiser = Date.now(); return true;
+  },
+  /* прямой эфир для телевизора: звук после темпа, эффектов и эквалайзера, но до громкости этого компьютера.
+     Каждому слушателю — своя запись с начала (иначе плеер не может начать с середины потока) */
+  live() {
+    const on = this.active() && this.s.live && !!App.api?.liveSet && !!Transfer.share && !!Player.post && typeof MediaRecorder !== 'undefined';
+    if (!on) { if (this.liveTok) { this.liveTok = ''; App.api.liveSet(null).catch?.(() => {}); for (const id of [...this.recs.keys()]) this.leave(id); if (this._dest) try { Player.post.disconnect(this._dest); } catch {} Connect.changed(); } return; }
+    if (this.liveTok) return;
+    if (!this._hooked) { this._hooked = true; App.api.onLive?.((k, id) => k === 'join' ? this.join(id) : this.leave(id)); }
+    this._dest ||= Player.ctx.createMediaStreamDestination(); Player.post.connect(this._dest);
+    this.liveTok = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+    App.api.liveSet(this.liveTok); Connect.changed();
+  },
+  join(id) {
+    if (!this.liveTok || !this._dest || this.recs.has(id)) return;
+    const mt = ['audio/webm;codecs=opus', 'audio/webm'].find(m => MediaRecorder.isTypeSupported(m)); if (!mt) return;
+    const r = new MediaRecorder(this._dest.stream, { mimeType: mt, audioBitsPerSecond: 192000 }); this.recs.set(id, r);
+    r.ondataavailable = async e => { if (e.data.size && this.recs.get(id) === r) App.api.liveChunk(id, await e.data.arrayBuffer()); };
+    r.onerror = () => this.leave(id); r.start(250);
+  },
+  leave(id) { const r = this.recs.get(id); this.recs.delete(id); try { r?.stop(); } catch {} },
+  liveInfo() { const s = Transfer.share; return this.liveTok && s ? { tok: this.liveTok, url: s.ips?.length ? 'http://' + s.ips[0] + ':' + s.port + '/mt/live/' + this.liveTok : '' } : null; },
+  // ---------- окно ----------
+  svg(p, big) {
+    const W = big ? 560 : 360, H = big ? 220 : 80, X = i => 8 + i * (W - 16) / (p.length - 1), Y = v => H - 8 - v * (H - 16);
+    const line = p.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' '), now = Party.on && this.t0 ? 8 + this.pos() * (W - 16) : -1;
+    return '<svg class="pscurve" viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="width:100%;height:auto;max-width:' + W + 'px;display:block;touch-action:none;margin:6px 0" role="img" aria-label="Кривая энергии вечера">'
+      + '<path d="' + line + ' L' + X(p.length - 1) + ' ' + (H - 8) + ' L8 ' + (H - 8) + ' Z" fill="var(--ac)" opacity=".18"/><path d="' + line + '" fill="none" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round"/>'
+      + (big ? p.map((v, i) => '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="8" fill="var(--ac)"/>').join('') : '')
+      + (now >= 0 ? '<line x1="' + now + '" x2="' + now + '" y1="2" y2="' + (H - 2) + '" stroke="var(--tx)" stroke-dasharray="3 3" opacity=".7"/>' : '') + '</svg>';
+  },
+  /* нарисовать свою кривую: провести пальцем или мышью */
+  draw(pts, cb) {
+    let p = Array.isArray(pts) && pts.length === 9 ? [...pts] : this.CURVES.arc[1].slice();
+    const w = document.createElement('div'); w.className = 'modal'; w.id = 'psDrawDlg'; const prev = document.activeElement;
+    w.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-label="Кривая вечера" style="width:min(640px,94vw)"><h3>Кривая вечера</h3>'
+      + '<p class="muted sm">Проведите пальцем или мышью: выше — бодрее, быстрее и с басами, ниже — спокойнее. Слева начало вечеринки, справа конец.</p><div data-c style="cursor:crosshair"></div>'
+      + '<div class="chips">' + Object.entries(this.CURVES).map(([k, [n]]) => '<button class="pill" data-from="' + k + '">' + n + '</button>').join('') + '</div>'
+      + '<div class="actions"><button class="btn ghost" data-x>Отмена</button><button class="btn" data-ok>Готово</button></div></div>';
+    document.body.append(w); const box = $('[data-c]', w), paint = () => { box.innerHTML = this.svg(p, true); };
+    paint(); let down = false;
+    const at = e => { const r = box.firstChild.getBoundingClientRect(), W = 560, H = 220, x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+      const i = Math.max(0, Math.min(p.length - 1, Math.round((x - 8) / ((W - 16) / (p.length - 1)))));
+      p[i] = Math.max(0, Math.min(1, Math.round((H - 8 - y) / (H - 16) * 100) / 100)); paint(); };
+    box.onpointerdown = e => { down = true; try { box.setPointerCapture(e.pointerId); } catch {} at(e); e.preventDefault(); };
+    box.onpointermove = e => { if (down) at(e); }; box.onpointerup = box.onpointercancel = () => { down = false; };
+    $$('[data-from]', w).forEach(b => b.onclick = () => { p = this.CURVES[b.dataset.from][1].slice(); paint(); });
+    const close = () => { w.remove(); prev?.focus?.(); };
+    $('[data-x]', w).onclick = close; $('[data-ok]', w).onclick = () => { close(); cb(p); };
+    w.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    $('[data-ok]', w).focus();
+  },
+  html() {
+    const s = this.s, P = (at, lb, on) => '<button class="pill' + (on ? ' on' : '') + '" ' + at + ' aria-pressed="' + !!on + '">' + lb + '</button>';
+    let h = '<div class="chips"><button class="pill ' + (s.on ? 'on' : '') + '" id="psOn" role="switch" aria-checked="' + s.on + '">Звук вечеринки: ' + (s.on ? 'вкл — порядок, темп и эффекты по кривой вечера' : 'выкл') + '</button></div>';
+    if (!s.on) return h;
+    h += '<div class="psbox">' + this.svg(this.pts(), false) + '<div class="chips"><span class="muted sm">Кривая:</span>' + Object.entries(this.CURVES).map(([k, [n]]) => P('data-psc="' + k + '"', n, s.curve === k)).join('')
+      + P('id="psDraw"', s.curve === 'own' ? '✎ Своя' : '✎ Нарисовать свою', s.curve === 'own') + '</div>'
+      + '<div class="chips"><span class="muted sm">Длина вечера:</span>' + [1, 2, 3, 4, 6].map(v => P('data-psh="' + v + '"', v + ' ч', s.hours === v)).join('') + '</div>'
+      + '<div class="chips"><span class="muted sm">Ускорение до:</span>' + [0, 2, 4, 6, 8].map(v => P('data-psa="' + v + '"', v ? '±' + v + ' %' : 'без', s.acc === v)).join('') + '</div>'
+      + '<div class="chips"><span class="muted sm">Эффекты:</span>' + P('data-psf="riser"', 'Нарастание перед сменой трека', s.riser) + P('data-psf="bass"', 'Подъём баса на пике', s.bass) + P('data-psf="filt"', 'Мягкий фильтр на спаде', s.filt) + '</div>'
+      + (s.bass ? '<div class="chips"><span class="muted sm">Бас на пике:</span>' + [2, 4, 6, 8].map(v => P('data-psb="' + v + '"', '+' + v + ' дБ', s.bassDb === v)).join('') + (Party.type === 'bass' ? '<span class="muted sm">в «Раскалбасе» басом управляет он</span>' : '') + '</div>' : '')
+      + (App.api?.liveSet ? '<div class="chips">' + P('data-psf="live"', 'Телевизор играет готовый звук с этого компьютера', s.live) + '</div>'
+        + (s.live ? '<p class="muted sm" style="margin:0">Телевизору нечего считать: он получает уже обработанный звук по Wi‑Fi. На телевизоре: Где играть → Весь дом → Вкл. Готовый звук отстаёт от других комнат на 1–2 с; если компьютер выключится, телевизор играет сам.</p>' : '') : '')
+      + (Party.on ? '<p class="muted sm" id="psNow" style="margin:6px 0 0">' + esc(this.now()) + '</p>' : '') + '</div>';
+    return h;
+  },
+  bind(w) {
+    $('#psOn', w) && ($('#psOn', w).onclick = () => this.set({ on: !this.s.on }));
+    $$('[data-psc]', w).forEach(b => b.onclick = () => this.set({ curve: b.dataset.psc }));
+    $$('[data-psh]', w).forEach(b => b.onclick = () => this.set({ hours: +b.dataset.psh }));
+    $$('[data-psa]', w).forEach(b => b.onclick = () => this.set({ acc: +b.dataset.psa }));
+    $$('[data-psb]', w).forEach(b => b.onclick = () => this.set({ bassDb: +b.dataset.psb }));
+    $$('[data-psf]', w).forEach(b => b.onclick = () => this.set({ [b.dataset.psf]: !this.s[b.dataset.psf] }));
+    $('#psDraw', w) && ($('#psDraw', w).onclick = () => this.draw(this.pts(), p => this.set({ pts: p })));
+  },
+};
+
 const Native = {
   on: NATIVE, ms: null, app: null, version: '', artFor: null, artURL: null,
   init() {
@@ -4456,7 +4792,7 @@ const Party = {
     if (Player.track) this.played(Player.track, true); this.push(); this.panel();
     if (this.type === 'bass') this.setType('bass', true);
     if (!Player.track && Queue.list.length) { if (Queue.i < 0) Queue.i = 0; await Player.load(true); } else if (Player.el.paused && Player.track) Player.play(); // музыка — сразу, разогрев встанет следом
-    if (this.warm) this.warmUp();
+    if (PSound.s.on) PSound.begin(true); else if (this.warm) this.warmUp(); // кривая вечера сама начинает с разогрева
     toast('Вечеринка началась' + (this.srcIds() ? ': ' + this.srcName() : '') + (this.guestsOn ? '' : ' · без гостей'));
   },
   /* что играет на вечеринке */
@@ -4467,7 +4803,7 @@ const Party = {
     return null; // «как сейчас в очереди»
   },
   srcName(v = this.src) { return v === 'all' ? 'вся медиатека' : v === 'liked' ? 'любимые треки' : v.startsWith('pl:') ? '«' + (Library.pl(v.slice(3))?.name || 'плейлист') + '»' : 'текущая очередь'; },
-  setSrc(v) { this.src = v; LS.set('partySrc', v); if (this.on) { this.useSrc(false); if (this.warm) this.warmUp(); if (!Player.track && Queue.list.length) Player.load(true); toast('Теперь играет: ' + this.srcName()); } },
+  setSrc(v) { this.src = v; LS.set('partySrc', v); if (this.on) { this.useSrc(false); if (PSound.active()) PSound.plan(); else if (this.warm) this.warmUp(); if (!Player.track && Queue.list.length) Player.load(true); toast('Теперь играет: ' + this.srcName()); } },
   /* перемешать выбранное в очередь; текущий трек доигрывает, если он оттуда (или если вечеринка уже идёт) */
   useSrc(first) {
     const ids = this.srcIds(); this.pool = ids ? new Set(ids) : null; if (!ids) return;
@@ -4504,7 +4840,7 @@ const Party = {
     this.warmIds = ids;
   },
   async stop() {
-    const had = !!this.tok; this.on = false; this.pool = null; clearInterval(this.timer); await this.closeGuests(); Bass.stop(); if (this.djWas === false) { UI.setDj(false, true); this.djWas = undefined; }
+    const had = !!this.tok; this.on = false; this.pool = null; clearInterval(this.timer); PSound.end(); await this.closeGuests(); Bass.stop(); if (this.djWas === false) { UI.setDj(false, true); this.djWas = undefined; }
     document.documentElement.classList.remove('party'); $('#partyBtn')?.classList.remove('on'); $('#partyQR')?.remove(); $('#partyDlg')?.remove();
     toast(had ? 'Вечеринка окончена — ссылка для гостей больше не работает' : 'Вечеринка окончена');
   },
@@ -4536,6 +4872,7 @@ const Party = {
     if (!this.on) return; const k = this.req.findIndex(r => r.id === t.id);
     if (k >= 0) this.cur = this.req.splice(k, 1)[0]; else if (!keep) this.cur = null;
     this.color = null; dominantColor(t).then(c => { this.color = c; }).catch(() => {}); this.push();
+    if (PSound.active() && !keep) setTimeout(() => PSound.plan(), 600);
   },
   async audio(id, range) {
     const t = Library.get(id); if (!t) return { status: 404 };
@@ -4596,7 +4933,8 @@ const Party = {
       ${this.guestsOn ? `<div class="chips"><button class="pill ${this.approve ? 'on' : ''}" id="pAp" role="switch" aria-checked="${this.approve}">Треки гостей: ${this.approve ? 'после моего одобрения' : 'сразу в очередь'}</button><button class="pill ${this.disco ? 'on' : ''}" id="pDi" role="switch" aria-checked="${this.disco}">Тихая дискотека: ${this.disco ? 'вкл' : 'выкл'}</button></div>` : ''}
       <div class="chips"><span class="muted sm">Тип вечеринки:</span><button class="pill ${this.type === 'normal' ? 'on' : ''}" data-ptype="normal" aria-pressed="${this.type === 'normal'}">Обычная</button><button class="pill ${this.type === 'bass' ? 'on' : ''}" data-ptype="bass" aria-pressed="${this.type === 'bass'}">🔊 Раскалбас</button>${this.type === 'bass' ? '<span class="sm">Басы сейчас: <b id="pBassV">+' + Math.round(Bass.db) + ' дБ</b></span>' : ''}</div>
       ${this.type === 'bass' ? '<p class="muted sm" style="margin:0">Басы подкручиваются сами: где в треке баса мало — добавляется больше, в припевах и «дропах» — ещё сильнее; ограничитель не даёт колонке хрипеть. Треки сводятся без пауз, как у диджея. Эквалайзер не меняется — после вечеринки всё вернётся.</p>' : ''}
-      <div class="chips"><button class="pill ${this.warm ? 'on' : ''}" id="pWa" role="switch" aria-checked="${this.warm}">Разогрев в начале: ${this.warm ? 'вкл' : 'выкл'}</button>${this.warm && this.on ? '<button class="pill" id="pWaN">Разогреть ещё раз</button>' : ''}</div>
+      ${PSound.html()}
+      ${PSound.s.on ? '' : `<div class="chips"><button class="pill ${this.warm ? 'on' : ''}" id="pWa" role="switch" aria-checked="${this.warm}">Разогрев в начале: ${this.warm ? 'вкл' : 'выкл'}</button>${this.warm && this.on ? '<button class="pill" id="pWaN">Разогреть ещё раз</button>' : ''}</div>`}
       ${this.guestsOn ? `<div class="chips"><button class="pill ${this.allow.on ? 'on' : ''}" id="pAl" role="switch" aria-checked="${this.allow.on}">Гостям видна: ${this.allow.on ? `только выбранная музыка (${this.allowNote()})` : 'вся медиатека'}</button>${this.allow.on ? '<button class="pill" id="pAlE">Выбрать исполнителей и треки…</button>' : ''}</div>
       <p class="muted sm">Тихая дискотека: гости слушают ту же музыку в своих наушниках, синхронно с колонкой. Звук и страница гостей идут по Wi‑Fi без шифрования. Ссылка работает, только пока идёт вечеринка.</p>` : '<p class="muted sm">Без гостей: выбранная музыка играет сама, по сети ничего не открывается.</p>'}
       ${G ? '<div id="pList"></div>' : ''}
@@ -4613,7 +4951,8 @@ const Party = {
     $('#pAl', w) && ($('#pAl', w).onclick = () => { this.allow.on = !this.allow.on; LS.set('partyAllow', this.allow); this.push(); this.panel(); if (this.allow.on && !this.allow.artists.length && !this.allow.tracks.length) this.pick(); });
     $('#pAlE', w) && ($('#pAlE', w).onclick = () => this.pick());
     $$('[data-ptype]', w).forEach(b => b.onclick = () => this.setType(b.dataset.ptype));
-    $('#pWa', w).onclick = () => { this.warm = !this.warm; LS.set('partyWarm', this.warm); this.panel(); if (this.warm && this.on) this.warmUp(); };
+    PSound.bind(w);
+    $('#pWa', w) && ($('#pWa', w).onclick = () => { this.warm = !this.warm; LS.set('partyWarm', this.warm); this.panel(); if (this.warm && this.on) this.warmUp(); });
     $('#pWaN', w) && ($('#pWaN', w).onclick = () => this.warmUp());
     this.key = ''; this.drawList(); ($('#pGo', w) || $('#pHide', w)).focus();
   },

@@ -119,7 +119,7 @@ function unseal(key, buf, aad) {
 }
 function setToken(token) { share.token = token; share.keys = [share.codeKey, ...(token ? [kdf(token)] : [])]; }
 
-function stopShare() { partyTok = null; if (share) { for (const s of [share.srv, share.srv2]) if (s) { s.close(); s.closeAllConnections?.(); } share = null; } }
+function stopShare() { partyTok = null; liveStop(); if (share) { for (const s of [share.srv, share.srv2]) if (s) { s.close(); s.closeAllConnections?.(); } share = null; } }
 let shareStarting = null;
 // порт, на котором MyTunes ищут в сети; в тестах с отдельным профилем 47800 не трогаем — там может работать настоящий MyTunes
 const FIND_PORT = +process.env.MYTUNES_FIND_PORT || (process.env.MYTUNES_PROFILE ? 0 : 47800);
@@ -143,6 +143,7 @@ function startShare(opt = {}) {
     // поиск в сети (телевизор): отвечаем, что здесь MyTunes, — без кода и без данных медиатеки
     if (u.pathname === '/mt/hello') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ app: 'MyTunes', name: os.hostname(), version: app.getVersion(), sec: 2 })); }
     if (!share) { res.writeHead(503); return res.end(); }
+    if (u.pathname.startsWith('/mt/live/')) return liveServe(req, res, u); // готовый звук вечеринки для телевизора — по ключу в ссылке
     const bl = fails.get(ip); if (bl && bl.until > Date.now()) { res.writeHead(429); return res.end('blocked'); }
     // старые версии MyTunes присылали код открытым текстом — не принимаем, пусть обновятся
     if (u.searchParams.has('code')) { res.writeHead(426); return res.end('update MyTunes'); }
@@ -195,6 +196,20 @@ function startShare(opt = {}) {
    поиск, очередь, обложки и звук отдельных треков — медиатеку не изменить и целиком не скачать. Браузер гостя
    открывает страницу по http в локальной сети, поэтому здесь нет шифрования синхронизации: ключ — сама ссылка. */
 let partyTok = null, partyState = '{}';
+/* ---------- Прямой эфир «Звука вечеринки» для телевизора ----------
+   Окно пишет готовый звук (webm/opus) кусками по 0,25 с — каждому слушателю свою запись с начала. Пускаем по ключу
+   в ссылке (его знают только привязанные устройства) и только пока эфир включён. Медленный слушатель отключается. */
+let liveTok = null, liveSeq = 0; const liveClients = new Map();
+function liveServe(req, res, u) {
+  if (!liveTok || u.pathname !== '/mt/live/' + liveTok || !win || win.isDestroyed()) { res.writeHead(404); return res.end(); }
+  if (liveClients.size >= 6) { res.writeHead(429); return res.end(); }
+  const id = ++liveSeq; liveClients.set(id, res);
+  res.writeHead(200, { 'Content-Type': 'audio/webm', 'Cache-Control': 'no-store' });
+  const bye = () => { if (liveClients.delete(id) && win && !win.isDestroyed()) win.webContents.send('live-leave', id); };
+  req.on('close', bye); res.on('error', bye);
+  win.webContents.send('live-join', id);
+}
+function liveStop() { liveTok = null; for (const [id, r] of liveClients) { try { r.end(); } catch {} if (win && !win.isDestroyed()) win.webContents.send('live-leave', id); } liveClients.clear(); }
 const PARTY_OVER = '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MyTunes</title></head><body style="font:16px system-ui,sans-serif;background:#121212;color:#fff;display:grid;place-items:center;min-height:90vh;text-align:center;padding:24px"><div><div style="font-size:48px">🎉</div><h2>Вечеринка закончилась</h2><p style="color:#ffffff99">Хозяин завершил её или ссылка устарела. Попросите показать новый QR-код.</p></div></body></html>';
 const PARTY_HTML = String.raw`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#121212"><title>Вечеринка MyTunes</title><style>
 :root{--ac:#1db954;--p2:#2a2a2a;--mu:#ffffff99}
@@ -564,6 +579,12 @@ else {
   ipcMain.handle('share-stop', () => stopShare());
   // вечеринка: ключ ссылки и состояние для гостей задаёт только главное окно
   ipcMain.handle('party-set', (e, tok) => { if (!win || e.sender !== win.webContents) return false; partyTok = /^[0-9a-f]{32}$/.test(tok || '') ? tok : null; if (!partyTok) partyState = '{}'; return true; });
+  ipcMain.handle('live-set', (e, tok) => { if (!win || e.sender !== win.webContents) return false; const t = /^[0-9a-f]{32}$/.test(tok || '') ? tok : null; if (!t) liveStop(); liveTok = t; return true; });
+  ipcMain.on('live-chunk', (e, id, buf) => {
+    if (!win || e.sender !== win.webContents) return; const r = liveClients.get(id); if (!r || !buf) return;
+    if (r.writableLength > 4e6) { liveClients.delete(id); r.destroy(); win.webContents.send('live-leave', id); return; } // телевизор не успевает — отключаем
+    r.write(Buffer.from(buf));
+  });
   ipcMain.on('party-state', (e, s) => { if (win && e.sender === win.webContents && typeof s === 'string' && s.length < 3e5) partyState = s; });
   ipcMain.on('share-res', (_e, rid, r) => { const f = waiting.get(rid); if (f) { waiting.delete(rid); f(r); } });
   ipcMain.handle('open-url', (_e, url) => { if (/^https:\/\/github\.com\//.test(url)) shell.openExternal(url); });
