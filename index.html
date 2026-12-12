@@ -4426,23 +4426,56 @@ const Hot = {
 const Party = {
   on: false, tok: '', req: [], pend: [], guests: new Map(), timer: null, cur: null, color: null, key: '',
   approve: LS.get('partyApprove', false), disco: LS.get('partyDisco', true), warm: LS.get('partyWarm', true), type: LS.get('partyType', 'normal'), // normal | bass («раскалбас»)
+  guestsOn: LS.get('partyGuests', true), src: LS.get('partySrc', 'queue'), pool: null, // гости могут не участвовать; src — что играет: queue | all | liked | pl:<id>
   allow: LS.get('partyAllow', { on: false, artists: [], tracks: [] }), // «гостям видно только выбранное»: исполнители целиком и отдельные треки
   ok(t) { const a = this.allow; return !!t && (!a.on || a.artists.includes(t.artist) || a.tracks.includes(t.id)); },
   /* что гость может видеть сейчас: открытое хозяином, заказы гостей, текущий трек */
   visible(t) { return !!t && (this.ok(t) || Player.track?.id === t.id || this.req.some(r => r.id === t.id && r.g)); },
-  init() { const b = $('#partyBtn'); if (!b) return; b.hidden = false; b.onclick = () => this.on ? this.panel() : this.start(); },
+  init() { const b = $('#partyBtn'); if (!b) return; b.hidden = false; b.onclick = () => this.panel(); },
   url() { const s = Transfer.share; return s && s.ips.length ? `http://${s.ips[0]}:${s.port}/party/${this.tok}` : ''; },
-  async start() {
+  /* доступ гостей по сети: ссылка с одноразовым ключом; false — не получилось (нет сети, порт занят) */
+  async openGuests() {
     try { if (!Transfer.share) { await Transfer.startShare(); LS.set('shareOn', true); Transfer.renderShare(); } }
-    catch (e) { console.error(e); return toast('Не удалось открыть доступ по сети: порт занят или компьютер не в сети', 1); }
-    if (!Transfer.share.ips.length) return toast('Компьютер не подключён к Wi‑Fi или роутеру — гостям не к чему подключиться', 1);
+    catch (e) { console.error(e); toast('Не удалось открыть доступ по сети: порт занят или компьютер не в сети', 1); return false; }
+    if (!Transfer.share.ips.length) { toast('Компьютер не подключён к Wi‑Fi или роутеру — гостям не к чему подключиться', 1); return false; }
     this.tok = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+    await App.api.partySet(this.tok); this.corner(); return true;
+  },
+  async closeGuests() { this.tok = ''; await App.api.partySet(null).catch(() => {}); $('#partyQR')?.remove(); this.req = []; this.pend = []; this.guests.clear(); },
+  async setGuests(on) {
+    this.guestsOn = !!on; LS.set('partyGuests', this.guestsOn);
+    if (this.on) { if (this.guestsOn) { if (!(await this.openGuests())) { this.guestsOn = false; LS.set('partyGuests', false); } else this.push(); } else await this.closeGuests(); }
+    if ($('#partyDlg')) this.panel();
+  },
+  async start() {
+    if (this.guestsOn && !(await this.openGuests())) return;
     this.on = true; this.req = []; this.pend = []; this.guests.clear(); this.cur = null;
-    await App.api.partySet(this.tok); document.documentElement.classList.add('party'); $('#partyBtn')?.classList.add('on');
+    document.documentElement.classList.add('party'); $('#partyBtn')?.classList.add('on');
     clearInterval(this.timer); this.timer = setInterval(() => this.push(), 1000);
-    if (Player.track) this.played(Player.track, true); this.push(); this.corner(); this.panel();
+    this.useSrc(true);
+    if (Player.track) this.played(Player.track, true); this.push(); this.panel();
     if (this.type === 'bass') this.setType('bass', true);
+    if (!Player.track && Queue.list.length) { if (Queue.i < 0) Queue.i = 0; await Player.load(true); } else if (Player.el.paused && Player.track) Player.play(); // музыка — сразу, разогрев встанет следом
     if (this.warm) this.warmUp();
+    toast('Вечеринка началась' + (this.srcIds() ? ': ' + this.srcName() : '') + (this.guestsOn ? '' : ' · без гостей'));
+  },
+  /* что играет на вечеринке */
+  srcIds(v = this.src) {
+    if (v === 'all') return Library.list().map(t => t.id);
+    if (v === 'liked') return Library.liked.filter(id => Library.get(id));
+    if (v.startsWith('pl:')) { const p = Library.pl(v.slice(3)); return p ? p.tracks.filter(id => Library.get(id)) : []; }
+    return null; // «как сейчас в очереди»
+  },
+  srcName(v = this.src) { return v === 'all' ? 'вся медиатека' : v === 'liked' ? 'любимые треки' : v.startsWith('pl:') ? '«' + (Library.pl(v.slice(3))?.name || 'плейлист') + '»' : 'текущая очередь'; },
+  setSrc(v) { this.src = v; LS.set('partySrc', v); if (this.on) { this.useSrc(false); if (this.warm) this.warmUp(); if (!Player.track && Queue.list.length) Player.load(true); toast('Теперь играет: ' + this.srcName()); } },
+  /* перемешать выбранное в очередь; текущий трек доигрывает, если он оттуда (или если вечеринка уже идёт) */
+  useSrc(first) {
+    const ids = this.srcIds(); this.pool = ids ? new Set(ids) : null; if (!ids) return;
+    if (!ids.length) { toast('Здесь пока нет треков — играет текущая очередь', 1); this.pool = null; return; }
+    const a = ids.filter(id => id !== Player.track?.id); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    const g = this.req.map(r => r.id).filter(id => id !== Player.track?.id), keep = Player.track && (!first || this.pool.has(Player.track.id) || !Player.el.paused);
+    if (keep) { Queue.list = [Player.track.id, ...g, ...a.filter(id => !g.includes(id))]; Queue.orig = [...Queue.list]; Queue.i = 0; Queue.save(); UI.renderQueue(); Player.pre = null; }
+    else { Queue.set([...g, ...a.filter(id => !g.includes(id))], 0); UI.renderQueue(); Player.pre = null; if (Player.track) { Player.pause(); Player.track = null; } }
   },
   setType(v, quiet) {
     this.type = v === 'bass' ? 'bass' : 'normal'; LS.set('partyType', this.type);
@@ -4453,7 +4486,7 @@ const Party = {
   },
   /* Разогрев: в начало вечеринки — бодрые треки с басами и чётким ритмом, от просто бодрых к самым мощным */
   async warmUp() {
-    const pool = Library.list().filter(t => this.ok(t) && Analyzer.can(t) || Analyzer.has(t) && this.ok(t)); if (pool.length < 3) return;
+    const pool = Library.list().filter(t => (!this.pool || this.pool.has(t.id)) && this.ok(t) && (Analyzer.can(t) || Analyzer.has(t))); if (pool.length < 3) return;
     const need = pool.filter(t => !Analyzer.has(t)).sort((a, b) => (Library.isLiked(b.id) - Library.isLiked(a.id)) || (b.plays || 0) - (a.plays || 0) || Math.random() - 0.5).slice(0, 60);
     if (need.length > 3) toast('Подбираю бодрые треки для разогрева…');
     await Analyzer.ensure(need); if (!this.on) return;
@@ -4471,9 +4504,9 @@ const Party = {
     this.warmIds = ids;
   },
   async stop() {
-    this.on = false; clearInterval(this.timer); await App.api.partySet(null).catch(() => {}); Bass.stop(); if (this.djWas === false) { UI.setDj(false, true); this.djWas = undefined; }
+    const had = !!this.tok; this.on = false; this.pool = null; clearInterval(this.timer); await this.closeGuests(); Bass.stop(); if (this.djWas === false) { UI.setDj(false, true); this.djWas = undefined; }
     document.documentElement.classList.remove('party'); $('#partyBtn')?.classList.remove('on'); $('#partyQR')?.remove(); $('#partyDlg')?.remove();
-    this.req = []; this.pend = []; toast('Вечеринка окончена — ссылка для гостей больше не работает');
+    toast(had ? 'Вечеринка окончена — ссылка для гостей больше не работает' : 'Вечеринка окончена');
   },
   guest(b) {
     const g = String(b?.g || ''); if (!/^[0-9a-f]{24}$/.test(g)) return null;
@@ -4489,7 +4522,7 @@ const Party = {
     return { now: t ? { ...this.mini(t), by: this.cur?.id === t.id ? this.cur.by : '', dur: el.duration || t.duration || 0, pos: el.currentTime || 0, playing: !el.paused, at: Date.now(), color: this.color } : null,
       up, disco: this.disco, guests: this.active(), bass: this.type === 'bass' ? Math.round(Bass.db) : 0 };
   },
-  push() { if (!this.on) return; App.api.partyState(JSON.stringify(this.state())); this.drawList(); },
+  push() { if (!this.on) return; if (this.tok) App.api.partyState(JSON.stringify(this.state())); this.drawList(); },
   /* очередь: треки гостей — сразу после текущего */
   arrange() {
     const ids = new Set(this.req.map(r => r.id)), head = Queue.list.slice(0, Queue.i + 1), tail = Queue.list.slice(Queue.i + 1).filter(id => !ids.has(id));
@@ -4551,31 +4584,38 @@ const Party = {
     return { status: 404 };
   },
   /* QR-код в углу полноэкранного плеера: компьютер подключён к телевизору — гости видят его издалека */
-  corner() { const f = $('#full'); if (!f || $('#partyQR')) return; const d = document.createElement('div'); d.id = 'partyQR'; d.innerHTML = `${QR.svg(this.url(), 128)}<b>Добавь свой трек</b>`; f.append(d); },
+  corner() { const f = $('#full'); if (!f || $('#partyQR') || !this.tok) return; const d = document.createElement('div'); d.id = 'partyQR'; d.innerHTML = `${QR.svg(this.url(), 128)}<b>Добавь свой трек</b>`; f.append(d); },
   panel() {
     $('#partyDlg')?.remove(); const w = document.createElement('div'); w.className = 'modal'; w.id = 'partyDlg'; const prev = document.activeElement;
-    w.innerHTML = `<div class="dlg pdlg" role="dialog" aria-modal="true" aria-label="Вечеринка"><h3>Вечеринка</h3>
-      <div class="pqr">${QR.svg(this.url(), 190)}<div><b>Гости сканируют QR-код камерой телефона</b><p class="muted sm">Телефон должен быть в той же Wi‑Fi. Ничего устанавливать не нужно: откроется страница, где можно искать треки в вашей медиатеке, ставить их в очередь и голосовать за них.</p><p class="sm pu">${esc(this.url())}</p></div></div>
-      <div class="chips"><button class="pill ${this.approve ? 'on' : ''}" id="pAp" role="switch" aria-checked="${this.approve}">Треки гостей: ${this.approve ? 'после моего одобрения' : 'сразу в очередь'}</button><button class="pill ${this.disco ? 'on' : ''}" id="pDi" role="switch" aria-checked="${this.disco}">Тихая дискотека: ${this.disco ? 'вкл' : 'выкл'}</button></div>
+    const G = this.on && this.guestsOn && this.tok, pls = Library.playlists.filter(p => p.tracks.length);
+    const opt = (v, n) => '<option value="' + esc(v) + '"' + (this.src === v ? ' selected' : '') + '>' + esc(n) + '</option>';
+    w.innerHTML = `<div class="dlg pdlg" role="dialog" aria-modal="true" aria-label="Вечеринка"><h3>${this.on ? 'Вечеринка' : 'Начать вечеринку'}</h3>
+      <div class="chips"><label class="sm" for="pSrc">Что играет:</label><select class="inp" id="pSrc" style="max-width:340px">${opt('queue', 'Текущая очередь')}${opt('all', 'Вся медиатека (вперемешку)')}${Library.liked.length ? opt('liked', 'Любимые треки') : ''}${pls.length ? '<optgroup label="Плейлисты">' + pls.map(p => opt('pl:' + p.id, p.name + ' · ' + p.tracks.length)).join('') + '</optgroup>' : ''}</select></div>
+      <div class="chips"><button class="pill ${this.guestsOn ? 'on' : ''}" id="pGu" role="switch" aria-checked="${this.guestsOn}">Гости: ${this.guestsOn ? 'заказывают треки по QR-коду' : 'выкл — музыка играет сама'}</button></div>
+      ${G ? `<div class="pqr">${QR.svg(this.url(), 190)}<div><b>Гости сканируют QR-код камерой телефона</b><p class="muted sm">Телефон должен быть в той же Wi‑Fi. Ничего устанавливать не нужно: откроется страница, где можно искать треки в вашей медиатеке, ставить их в очередь и голосовать за них.</p><p class="sm pu">${esc(this.url())}</p></div></div>` : ''}
+      ${this.guestsOn ? `<div class="chips"><button class="pill ${this.approve ? 'on' : ''}" id="pAp" role="switch" aria-checked="${this.approve}">Треки гостей: ${this.approve ? 'после моего одобрения' : 'сразу в очередь'}</button><button class="pill ${this.disco ? 'on' : ''}" id="pDi" role="switch" aria-checked="${this.disco}">Тихая дискотека: ${this.disco ? 'вкл' : 'выкл'}</button></div>` : ''}
       <div class="chips"><span class="muted sm">Тип вечеринки:</span><button class="pill ${this.type === 'normal' ? 'on' : ''}" data-ptype="normal" aria-pressed="${this.type === 'normal'}">Обычная</button><button class="pill ${this.type === 'bass' ? 'on' : ''}" data-ptype="bass" aria-pressed="${this.type === 'bass'}">🔊 Раскалбас</button>${this.type === 'bass' ? '<span class="sm">Басы сейчас: <b id="pBassV">+' + Math.round(Bass.db) + ' дБ</b></span>' : ''}</div>
       ${this.type === 'bass' ? '<p class="muted sm" style="margin:0">Басы подкручиваются сами: где в треке баса мало — добавляется больше, в припевах и «дропах» — ещё сильнее; ограничитель не даёт колонке хрипеть. Треки сводятся без пауз, как у диджея. Эквалайзер не меняется — после вечеринки всё вернётся.</p>' : ''}
-      <div class="chips"><button class="pill ${this.warm ? 'on' : ''}" id="pWa" role="switch" aria-checked="${this.warm}">Разогрев в начале: ${this.warm ? 'вкл' : 'выкл'}</button>${this.warm ? '<button class="pill" id="pWaN">Разогреть ещё раз</button>' : ''}</div>
-      <div class="chips"><button class="pill ${this.allow.on ? 'on' : ''}" id="pAl" role="switch" aria-checked="${this.allow.on}">Гостям видна: ${this.allow.on ? `только выбранная музыка (${this.allowNote()})` : 'вся медиатека'}</button>${this.allow.on ? '<button class="pill" id="pAlE">Выбрать исполнителей и треки…</button>' : ''}</div>
-      <p class="muted sm">Тихая дискотека: гости слушают ту же музыку в своих наушниках, синхронно с колонкой. Звук и страница гостей идут по Wi‑Fi без шифрования. Ссылка работает, только пока идёт вечеринка.</p>
-      <div id="pList"></div>
-      <div class="actions"><button class="btn ghost" id="pEnd">Закончить вечеринку</button><button class="btn" id="pHide">Свернуть</button></div></div>`;
+      <div class="chips"><button class="pill ${this.warm ? 'on' : ''}" id="pWa" role="switch" aria-checked="${this.warm}">Разогрев в начале: ${this.warm ? 'вкл' : 'выкл'}</button>${this.warm && this.on ? '<button class="pill" id="pWaN">Разогреть ещё раз</button>' : ''}</div>
+      ${this.guestsOn ? `<div class="chips"><button class="pill ${this.allow.on ? 'on' : ''}" id="pAl" role="switch" aria-checked="${this.allow.on}">Гостям видна: ${this.allow.on ? `только выбранная музыка (${this.allowNote()})` : 'вся медиатека'}</button>${this.allow.on ? '<button class="pill" id="pAlE">Выбрать исполнителей и треки…</button>' : ''}</div>
+      <p class="muted sm">Тихая дискотека: гости слушают ту же музыку в своих наушниках, синхронно с колонкой. Звук и страница гостей идут по Wi‑Fi без шифрования. Ссылка работает, только пока идёт вечеринка.</p>` : '<p class="muted sm">Без гостей: выбранная музыка играет сама, по сети ничего не открывается.</p>'}
+      ${G ? '<div id="pList"></div>' : ''}
+      <div class="actions">${this.on ? '<button class="btn ghost" id="pEnd">Закончить вечеринку</button><button class="btn" id="pHide">Свернуть</button>' : '<button class="btn ghost" id="pHide">Отмена</button><button class="btn" id="pGo">Начать вечеринку</button>'}</div></div>`;
     document.body.append(w);
     const close = () => { w.remove(); prev?.focus?.(); };
     $('#pHide', w).onclick = close; w.onclick = e => { if (e.target === w) close(); }; w.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
-    $('#pEnd', w).onclick = () => this.stop();
-    $('#pAp', w).onclick = () => { this.approve = !this.approve; LS.set('partyApprove', this.approve); this.panel(); };
-    $('#pDi', w).onclick = () => { this.disco = !this.disco; LS.set('partyDisco', this.disco); this.push(); this.panel(); };
-    $('#pAl', w).onclick = () => { this.allow.on = !this.allow.on; LS.set('partyAllow', this.allow); this.push(); this.panel(); if (this.allow.on && !this.allow.artists.length && !this.allow.tracks.length) this.pick(); };
+    $('#pEnd', w) && ($('#pEnd', w).onclick = () => this.stop());
+    $('#pGo', w) && ($('#pGo', w).onclick = () => { w.remove(); this.start(); });
+    $('#pSrc', w).onchange = e => { const v = e.target.value; if (this.on) this.setSrc(v); else { this.src = v; LS.set('partySrc', v); } };
+    $('#pGu', w).onclick = () => this.setGuests(!this.guestsOn);
+    $('#pAp', w) && ($('#pAp', w).onclick = () => { this.approve = !this.approve; LS.set('partyApprove', this.approve); this.panel(); });
+    $('#pDi', w) && ($('#pDi', w).onclick = () => { this.disco = !this.disco; LS.set('partyDisco', this.disco); this.push(); this.panel(); });
+    $('#pAl', w) && ($('#pAl', w).onclick = () => { this.allow.on = !this.allow.on; LS.set('partyAllow', this.allow); this.push(); this.panel(); if (this.allow.on && !this.allow.artists.length && !this.allow.tracks.length) this.pick(); });
     $('#pAlE', w) && ($('#pAlE', w).onclick = () => this.pick());
     $$('[data-ptype]', w).forEach(b => b.onclick = () => this.setType(b.dataset.ptype));
-    $('#pWa', w).onclick = () => { this.warm = !this.warm; LS.set('partyWarm', this.warm); this.panel(); if (this.warm) this.warmUp(); };
+    $('#pWa', w).onclick = () => { this.warm = !this.warm; LS.set('partyWarm', this.warm); this.panel(); if (this.warm && this.on) this.warmUp(); };
     $('#pWaN', w) && ($('#pWaN', w).onclick = () => this.warmUp());
-    this.key = ''; this.drawList(); $('#pHide', w).focus();
+    this.key = ''; this.drawList(); ($('#pGo', w) || $('#pHide', w)).focus();
   },
   allowNote() { const a = this.allow; return a.artists.length || a.tracks.length ? [a.artists.length && `${a.artists.length} ${plural(a.artists.length, 'исполнитель', 'исполнителя', 'исполнителей')}`, a.tracks.length && `${a.tracks.length} ${plural(a.tracks.length, 'трек', 'трека', 'треков')}`].filter(Boolean).join(', ') : 'ничего не выбрано'; },
   /* окно «Что видят гости»: отметить исполнителей (все их треки) и отдельные треки */
