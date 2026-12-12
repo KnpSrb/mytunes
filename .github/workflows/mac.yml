@@ -1,0 +1,51 @@
+# Сборка MyTunes для macOS (на Windows собрать .app/.dmg нельзя).
+# Запускается сама при публикации релиза и прикладывает к нему два .dmg: Apple Silicon (arm64) и Intel (x64).
+# Можно запустить и вручную: Actions → macOS → Run workflow, указав тег релиза.
+name: macOS
+
+on:
+  # пробная сборка без релиза: git push origin mac-test-<что угодно> — результат в артефактах запуска
+  push:
+    tags: ['mac-test-*']
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Тег релиза, например v1.10.1
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      # подписи Apple нет: after-pack.js ставит ad-hoc подпись, электрон-билдер сам ничего не подписывает.
+      # Intel и Apple Silicon — по очереди: два .dmg одновременно монтируются в один /Volumes/MyTunes X и мешают друг другу
+      - run: npx electron-builder --mac --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - run: npx electron-builder --mac --arm64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - run: ls -la dist
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mytunes-mac
+          path: dist/MyTunes-*-mac-*.dmg
+      - if: github.event_name != 'push'
+        run: gh release upload "$TAG" dist/MyTunes-*-mac-*.dmg --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
