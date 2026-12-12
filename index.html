@@ -442,7 +442,7 @@ html.srvoff .srvic{color:#e5534b;opacity:.85}html.srvoff .row:has(.srvic){opacit
 #karBar label{display:flex;gap:8px;align-items:center;white-space:nowrap}#karBar input{width:140px}
 html.karaoke #full.lyr #lyr p.on{background:linear-gradient(90deg,var(--ac) var(--kp,0%),#fff var(--kp,0%));-webkit-background-clip:text;background-clip:text;color:transparent}
 html.karaoke [data-kar]{color:var(--ac)}
-.rooms{margin-top:12px;display:grid;gap:8px}.rooms .chips{align-items:center}
+.rooms{margin-top:12px;display:grid;gap:8px}.psg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.pst{background:var(--p2);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}.pst b{font-size:18px}.psn{display:grid;gap:4px}.rooms .chips{align-items:center}
 .alT{display:flex;justify-content:center;align-items:center;gap:10px;margin:6px 0 10px;font-size:3rem;font-weight:900}.alT>div{display:flex;flex-direction:column;align-items:center}.alT span{min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
 .pplist{max-height:210px;overflow:auto;display:grid;gap:1px;border-radius:8px;background:#ffffff0d;padding:4px}
 .pplist label{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer;min-width:0}.pplist label:hover{background:#ffffff12}
@@ -3701,7 +3701,17 @@ const Connect = {
   liveOff() { const a = this.liveEl; if (!a) return; this.liveEl = null; a.onerror = null; a.pause(); a.removeAttribute('src'); a.load(); },
   psBlock(d, p) {
     const P = (k, v, lb, on) => '<button class="pill' + (on ? ' on' : '') + '" data-dv="' + d.id + '" data-act="ps" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + !!on + '">' + lb + '</button>';
-    return '<div class="rooms"><b class="sm">Звук вечеринки' + (p.on ? ' · энергия сейчас ' + (+p.e || 0) + ' %' : '') + '</b><div class="chips">' + P('on', p.on ? 0 : 1, p.on ? 'Вкл' : 'Выкл', p.on) + '</div>'
+    const T = (lb, v, sub) => '<div class="pst"><span class="muted sm">' + lb + '</span><b>' + v + '</b><span class="muted sm">' + (sub || '&nbsp;') + '</span></div>', r = ((p.rate || 1) - 1) * 100;
+    const stats = '<div class="rooms"><b class="sm">Панель вечеринки' + (p.phase ? ' · ' + esc(p.phase) : '') + (p.guests ? ' · гостей: ' + p.guests : '') + (p.tv ? ' · ТВ слушает готовый звук' : '') + '</b>'
+      + (p.on && p.pos != null ? PSound.svg(p.pts, false, p.pos) : '')
+      + '<div class="psg">' + T('Энергия', p.e != null ? p.e + ' %' : '—', p.ti != null ? 'у трека ' + p.ti + ' %' : '')
+      + T('Темп', p.bpm ? p.bpm + ' BPM' : '—', Math.abs(r) >= 0.1 ? (r > 0 ? '+' : '−') + Math.abs(r).toFixed(1) + ' %' : 'как в записи')
+      + T('Бас', (p.db >= 0.5 ? '+' + (+p.db).toFixed(0) : '0') + ' дБ', p.type === 'bass' ? 'Раскалбас' : '')
+      + T('Верха', p.f < 19000 ? 'до ' + (p.f / 1000).toFixed(1) + ' кГц' : 'открыты', p.f < 19000 ? 'мягкий фильтр' : '')
+      + T('Переход', p.left ? 'через ' + fmt(p.left) : '—', p.key ? 'тональность ' + esc(p.key) : '') + '</div>'
+      + (p.next?.length ? '<div class="psn"><span class="muted sm">Дальше' + (p.on ? ' (бодрость трека / нужно по кривой)' : '') + ':</span>' + p.next.map(x => '<div class="ell sm"><b>' + esc(x.title) + '</b> — ' + esc(x.artist)
+        + (x.g ? ' · заказ гостя' : x.i != null ? ' · ' + x.i + ' %' + (x.want != null ? ' / ' + x.want + ' %' : '') : '') + (x.bpm ? ' · ' + x.bpm + ' BPM' : '') + '</div>').join('') + '</div>' : '') + '</div>';
+    return stats + '<div class="rooms"><b class="sm">Звук вечеринки</b><div class="chips">' + P('on', p.on ? 0 : 1, p.on ? 'Вкл' : 'Выкл', p.on) + '</div>'
       + (p.on ? '<div class="chips"><span class="muted sm">Кривая:</span>' + Object.entries(PSound.CURVES).map(([k, [n]]) => P('curve', k, n, p.curve === k)).join('')
         + '<button class="pill' + (p.curve === 'own' ? ' on' : '') + '" data-dv="' + d.id + '" data-act="psdraw">' + (p.curve === 'own' ? '✎ Своя' : '✎ Нарисовать') + '</button></div>'
         + '<div class="chips"><span class="muted sm">Ускорение до:</span>' + [0, 2, 4, 6, 8].map(v => P('acc', v, v ? '±' + v + ' %' : 'без', p.acc === v)).join('') + '</div>'
@@ -3763,7 +3773,7 @@ const Connect = {
     else {
       if (Player.track) act += '<button class="btn" data-dv="' + d.id + '" data-act="there">Слушать там</button>';
       if (t) act += '<button class="btn ghost" data-dv="' + d.id + '" data-act="here">Слушать здесь</button>';
-      act += '<button class="btn ghost" data-dv="' + d.id + '" data-act="rmt" aria-pressed="' + (this.ctl === d.id) + '">' + (this.ctl === d.id ? 'Скрыть пульт' : 'Пульт') + '</button>';
+      act += '<button class="btn ghost" data-dv="' + d.id + '" data-act="rmt" aria-pressed="' + (this.ctl === d.id) + '">' + (this.ctl === d.id ? 'Скрыть пульт' : st.ps ? 'Панель вечеринки' : 'Пульт') + '</button>';
     }
     return '<div class="dev' + (me ? ' me' : '') + (st.playing ? ' play' : '') + '"><span class="dk">' + I({ tv: 'ktv', phone: 'kphone' }[d.kind] || 'kpc') + '</span>'
       + '<div class="di"><b>' + esc(d.name) + (me ? ' <span class="muted sm" style="display:inline">· это устройство</span>' : '') + '</b>'
@@ -3804,6 +3814,7 @@ const Connect = {
       + '<div class="rb">' + B('prev', 'prev', 'Предыдущий трек') + B('toggle', st.playing ? 'pause' : 'play', st.playing ? 'Пауза' : 'Воспроизвести', 'pp') + B('next', 'next', 'Следующий трек') + '</div>'
       + '<div class="rr"><span data-cur class="muted sm">' + fmt(p) + '</span><input type="range" data-r="seek" min="0" max="1000" value="' + (dur ? p / dur * 1000 : 0) + '" aria-label="Позиция трека"><span class="muted sm">' + fmt(dur) + '</span></div>'
       + '<div class="rr" style="margin-top:8px"><span data-i="vol"></span><input type="range" data-r="vol" min="0" max="1" step="0.01" value="' + (st.vol ?? 0.8) + '" aria-label="Громкость на «' + esc(d.name) + '»"></div>'
+      + (st.ps ? this.psBlock(d, st.ps) : '') // вечеринка — сразу под громкостью
       + '<div class="rr" style="margin-top:8px;flex-wrap:wrap"><span class="muted sm">Таймер сна' + (st.sleep ? ': ' + Sleep.fmt(st.sleep) : '') + '</span>'
       + [15, 30, 60].map(m => '<button class="btn ghost" style="padding:6px 12px" data-dv="' + d.id + '" data-act="sleep" data-v="' + m + '">' + m + ' мин</button>').join('')
       + '<button class="btn ghost" style="padding:6px 12px" data-dv="' + d.id + '" data-act="sleep" data-v="end">В конце трека</button>'
@@ -3815,8 +3826,7 @@ const Connect = {
         + [['', 'Своё'], ...this.devices.filter(x => x.id !== d.id).map(x => [x.id, 'То же, что «' + x.name + '»'])].map(([id, n]) => '<button class="pill ' + ((st.lead || '') === id ? 'on' : '') + '" data-dv="' + d.id + '" data-act="lead" data-v="' + esc(id) + '" aria-pressed="' + ((st.lead || '') === id) + '">' + esc(n) + '</button>').join('')
         + '</div><div class="chips"><span class="muted sm">Задержка звука (Bluetooth-колонка): ' + (st.lat || 0) + ' мс</span><button class="pill" data-dv="' + d.id + '" data-act="lat" data-v="-20" aria-label="Задержка меньше">−20</button><button class="pill" data-dv="' + d.id + '" data-act="lat" data-v="20" aria-label="Задержка больше">+20</button>'
         + '<button class="pill" data-dv="' + d.id + '" data-act="lat" data-v="=200" title="Типичная задержка Bluetooth">200 мс</button><button class="pill" data-dv="' + d.id + '" data-act="lat" data-v="=0">0</button></div>'
-        + '<div class="chips"><span class="muted sm">Будильник: ' + esc(Alarm.when(st.alarm || {})) + '</span><button class="pill" data-dv="' + d.id + '" data-act="alarm">Настроить</button></div></div>' : '')
-      + (st.ps ? this.psBlock(d, st.ps) : '');
+        + '<div class="chips"><span class="muted sm">Будильник: ' + esc(Alarm.when(st.alarm || {})) + '</span><button class="pill" data-dv="' + d.id + '" data-act="alarm">Настроить</button></div></div>' : '');
     fillIcons(box); $$('input[type=range]', box).forEach(r => UI.paintRange?.(r));
   },
 };
@@ -4438,7 +4448,15 @@ const PSound = {
     if (Party.on) { if (s.on) this.begin(false); else this.end(); }
     if ($('#partyDlg')) Party.panel(); Connect.changed();
   },
-  brief() { const s = this.s; return { on: s.on, curve: s.curve, pts: this.pts(), hours: s.hours, acc: s.acc, riser: s.riser, bass: s.bass, filt: s.filt, live: s.live, e: Math.round(this.at() * 100) }; },
+  brief() {
+    const s = this.s, on = this.active(), t = Player.track, el = Player.el, rt = el.playbackRate || 1, a = t && Analyzer.has(t) ? t.an : null, I = on ? this.I : null;
+    const next = Queue.list.slice(Queue.i + 1, Queue.i + 6).map(id => Library.get(id)).filter(Boolean).map(x => { const w = this.why?.get(x.id), h = Analyzer.has(x);
+      return { title: x.title, artist: x.artist, i: I && h ? Math.round(I(x) * 100) : null, want: on && w != null ? Math.round(w * 100) : null, bpm: h && x.an.bpm ? Math.round(x.an.bpm) : 0, g: Party.req.some(q => q.id === x.id) }; });
+    return { on: s.on, curve: s.curve, pts: this.pts(), hours: s.hours, acc: s.acc, riser: s.riser, bass: s.bass, filt: s.filt, live: s.live,
+      e: on ? Math.round(this.at() * 100) : null, pos: on ? +this.pos().toFixed(4) : null, phase: this.phase(), rate: +rt.toFixed(4), bpm: a?.bpm ? Math.round(a.bpm * rt) : 0, key: a?.cam || '',
+      ti: I && a ? Math.round(I(t) * 100) : null, db: Math.round((Bass.on ? Bass.db : on ? this.db : 0) * 10) / 10, f: Math.round(on ? this.f : 20000),
+      left: el.duration && !el.paused ? Math.round(el.duration - el.currentTime) : 0, type: Party.type, guests: Party.active(), tv: this.recs.size, next };
+  },
   /* вечеринка началась или звук включили посреди неё */
   begin(fresh) {
     if (!this.active()) return; if (fresh || !this.t0) this.t0 = Date.now();
@@ -4492,15 +4510,47 @@ const PSound = {
       const left = rest.filter(id => byId.has(id)).map(id => byId.get(id)), other = rest.filter(id => !byId.has(id)), out = [];
       const el = Player.el; let T0 = Date.now() + Math.max(0, ((el.duration || 0) - (el.currentTime || 0)) * 1000);
       for (const id of g) T0 += (Library.get(id)?.duration || 200) * 1000;
-      let prev = Player.track && Analyzer.has(Player.track) ? Player.track : null;
-      for (let k = 0, N = Math.min(left.length, 12); k < N; k++) {
-        const want = this.at(T0); let bi = 0, bc = Infinity;
-        left.forEach((t, i) => { const c = Math.abs(I(t) - want) * 4 + (prev ? Mix.cost(prev, t) * 0.12 : 0) + Math.random() * 0.03; if (c < bc) { bc = c; bi = i; } });
-        const t = left.splice(bi, 1)[0]; out.push(t); prev = t; T0 += (t.an.dur || t.duration || 200) * 1000 / this.rate(T0);
-      }
-      Queue.list = [...head, ...g, ...out.map(t => t.id), ...left.map(t => t.id), ...other]; Queue.save(); UI.renderQueue();
+      const prev = Player.track && Analyzer.has(Player.track) ? Player.track : null, best = this.chain(left, prev, T0, I);
+      const used = new Set(best.seq.map(t => t.id)); out.push(...best.seq);
+      this.why = new Map(best.seq.map((t, k) => [t.id, best.want[k]]));
+      Queue.list = [...head, ...g, ...out.map(t => t.id), ...left.filter(t => !used.has(t.id)).map(t => t.id), ...other]; Queue.save(); UI.renderQueue();
       if (Queue.list[Queue.i + 1] !== was) Player.pre = null; Party.push();
     } finally { this._planning = false; }
+  },
+  /* Лучшая цепочка из 10 треков: поиск лучом (10 лучших вариантов последовательности на каждом шаге, у каждого — 10 лучших продолжений).
+     Стоимость шага: насколько бодрость трека не совпадает с кривой в момент его начала; сведение с предыдущим (тональность по кругу Camelot,
+     темп, громкость); на подъёме — штраф, если бодрость или темп проседают (разогрев идёт только вверх); тот же исполнитель подряд
+     или недавно; в первые полчаса — бонус знакомым (любимые, часто слушаемые), штраф трекам, которые часто пропускают. */
+  chain(left, prev, T0, I) {
+    const p = this.pts(); let pk = 0; p.forEach((v, i) => { if (v > p[pk]) pk = i; }); const peakAt = pk / (p.length - 1);
+    const want = left.length > 300 ? (() => { const w = [0, 15, 30, 45, 60].map(m => this.at(T0 + m * 60e3)), lo = Math.min(...w) - 0.15, hi = Math.max(...w) + 0.15;
+      const near = left.filter(t => { const x = I(t); return x >= lo && x <= hi; }); return near.length >= 30 ? near : left; })() : left;
+    const step = (b, t) => {
+      const w = this.at(b.T), it = I(t), q = b.prev, rising = this.pos(b.T) < peakAt && this.at(b.T + 15 * 60e3) > w + 0.01;
+      let c = Math.abs(it - w) * 4;
+      if (q) {
+        c += Mix.cost(q, t) * 0.25;
+        if (t.artist && t.artist === q.artist) c += 0.9; else if (b.arts.includes(t.artist)) c += 0.25;
+        if (rising) { c += Math.max(0, I(q) - it - 0.04) * 3; const rr = Mix.ratio(q.an.bpm, t.an.bpm); if (q.an.bpm && t.an.bpm && rr > 1.03) c += (rr - 1.03) * 8; }
+      }
+      if (this.pos(b.T) * this.s.hours < 0.5) c -= (Library.isLiked(t.id) ? 0.15 : 0) + Math.min(1, (t.plays || 0) / 10) * 0.1;
+      return c + Math.min(3, t.skips || 0) * 0.08;
+    };
+    let beams = [{ seq: [], want: [], cost: 0, T: T0, prev, arts: prev ? [prev.artist] : [] }];
+    for (let k = 0, N = Math.min(want.length, 10); k < N; k++) {
+      const nb = [];
+      for (const b of beams) {
+        const used = new Set(b.seq.map(t => t.id));
+        const cs = want.filter(t => !used.has(t.id)).map(t => [step(b, t) + Math.random() * 0.02, t]).sort((x, y) => x[0] - y[0]).slice(0, 10);
+        for (const [c, t] of cs) nb.push({ seq: [...b.seq, t], want: [...b.want, this.at(b.T)], cost: b.cost + c, T: b.T + (t.an.dur || t.duration || 200) * 1000 / this.rate(b.T), prev: t, arts: [t.artist, ...b.arts].slice(0, 3) });
+      }
+      nb.sort((x, y) => x.cost - y.cost); beams = nb.slice(0, 10);
+    }
+    return beams[0];
+  },
+  phase() {
+    if (!this.active()) return ''; const e = this.at(), d = this.at(Date.now() + 10 * 60e3) - e;
+    return e >= 0.9 ? 'пик' : d > 0.01 ? 'разогрев' : d < -0.01 ? 'спад' : 'ровно';
   },
   /* нарастание: шум в полосе, уходящей вверх, громче к середине перехода — там меняются басы («дроп») */
   riser(dur) {
@@ -4534,9 +4584,9 @@ const PSound = {
   leave(id) { const r = this.recs.get(id); this.recs.delete(id); try { r?.stop(); } catch {} },
   liveInfo() { const s = Transfer.share; return this.liveTok && s ? { tok: this.liveTok, url: s.ips?.length ? 'http://' + s.ips[0] + ':' + s.port + '/mt/live/' + this.liveTok : '' } : null; },
   // ---------- окно ----------
-  svg(p, big) {
+  svg(p, big, at = Party.on && this.t0 ? this.pos() : -1) {
     const W = big ? 560 : 360, H = big ? 220 : 80, X = i => 8 + i * (W - 16) / (p.length - 1), Y = v => H - 8 - v * (H - 16);
-    const line = p.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' '), now = Party.on && this.t0 ? 8 + this.pos() * (W - 16) : -1;
+    const line = p.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' '), now = at != null && at >= 0 ? 8 + at * (W - 16) : -1;
     return '<svg class="pscurve" viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="width:100%;height:auto;max-width:' + W + 'px;display:block;touch-action:none;margin:6px 0" role="img" aria-label="Кривая энергии вечера">'
       + '<path d="' + line + ' L' + X(p.length - 1) + ' ' + (H - 8) + ' L8 ' + (H - 8) + ' Z" fill="var(--ac)" opacity=".18"/><path d="' + line + '" fill="none" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round"/>'
       + (big ? p.map((v, i) => '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="8" fill="var(--ac)"/>').join('') : '')
@@ -4858,7 +4908,7 @@ const Party = {
     return { now: t ? { ...this.mini(t), by: this.cur?.id === t.id ? this.cur.by : '', dur: el.duration || t.duration || 0, pos: el.currentTime || 0, playing: !el.paused, at: Date.now(), color: this.color } : null,
       up, disco: this.disco, guests: this.active(), bass: this.type === 'bass' ? Math.round(Bass.db) : 0 };
   },
-  push() { if (!this.on) return; if (this.tok) App.api.partyState(JSON.stringify(this.state())); this.drawList(); },
+  push() { if (!this.on) return; if (this.tok) App.api.partyState(JSON.stringify(this.state())); this.drawList(); if (Date.now() - (this._cc || 0) > 3000) { this._cc = Date.now(); Connect.changed(); } },
   /* очередь: треки гостей — сразу после текущего */
   arrange() {
     const ids = new Set(this.req.map(r => r.id)), head = Queue.list.slice(0, Queue.i + 1), tail = Queue.list.slice(Queue.i + 1).filter(id => !ids.has(id));
@@ -4923,7 +4973,10 @@ const Party = {
   /* QR-код в углу полноэкранного плеера: компьютер подключён к телевизору — гости видят его издалека */
   corner() { const f = $('#full'); if (!f || $('#partyQR') || !this.tok) return; const d = document.createElement('div'); d.id = 'partyQR'; d.innerHTML = `${QR.svg(this.url(), 128)}<b>Добавь свой трек</b>`; f.append(d); },
   panel() {
-    $('#partyDlg')?.remove(); const w = document.createElement('div'); w.className = 'modal'; w.id = 'partyDlg'; const prev = document.activeElement;
+    // окно перерисовывается после каждой кнопки — место прокрутки и кнопка под курсором остаются, фокус уходит прежнему элементу при закрытии
+    const old = $('#partyDlg'), oldD = old && $('.dlg', old), top = oldD ? oldD.scrollTop : 0, fa = old && old.contains(document.activeElement) ? document.activeElement : null;
+    const fk = fa ? (fa.id ? '#' + fa.id : [...fa.attributes].filter(a => a.name.startsWith('data-')).map(a => '[' + a.name + '="' + CSS.escape(a.value) + '"]').join('')) : '';
+    const prev = old ? this._prev : document.activeElement; this._prev = prev; old?.remove(); const w = document.createElement('div'); w.className = 'modal'; w.id = 'partyDlg';
     const G = this.on && this.guestsOn && this.tok, pls = Library.playlists.filter(p => p.tracks.length);
     const opt = (v, n) => '<option value="' + esc(v) + '"' + (this.src === v ? ' selected' : '') + '>' + esc(n) + '</option>';
     w.innerHTML = `<div class="dlg pdlg" role="dialog" aria-modal="true" aria-label="Вечеринка"><h3>${this.on ? 'Вечеринка' : 'Начать вечеринку'}</h3>
@@ -4954,7 +5007,9 @@ const Party = {
     PSound.bind(w);
     $('#pWa', w) && ($('#pWa', w).onclick = () => { this.warm = !this.warm; LS.set('partyWarm', this.warm); this.panel(); if (this.warm && this.on) this.warmUp(); });
     $('#pWaN', w) && ($('#pWaN', w).onclick = () => this.warmUp());
-    this.key = ''; this.drawList(); ($('#pGo', w) || $('#pHide', w)).focus();
+    this.key = ''; this.drawList();
+    if (old) { $('.dlg', w).scrollTop = top; let f = null; try { f = fk && w.querySelector(fk); } catch {} (f || $('#pGo', w) || $('#pHide', w)).focus({ preventScroll: true }); }
+    else ($('#pGo', w) || $('#pHide', w)).focus();
   },
   allowNote() { const a = this.allow; return a.artists.length || a.tracks.length ? [a.artists.length && `${a.artists.length} ${plural(a.artists.length, 'исполнитель', 'исполнителя', 'исполнителей')}`, a.tracks.length && `${a.tracks.length} ${plural(a.tracks.length, 'трек', 'трека', 'треков')}`].filter(Boolean).join(', ') : 'ничего не выбрано'; },
   /* окно «Что видят гости»: отметить исполнителей (все их треки) и отдельные треки */
