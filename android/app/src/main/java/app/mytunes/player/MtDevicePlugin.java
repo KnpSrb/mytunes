@@ -85,6 +85,24 @@ public class MtDevicePlugin extends Plugin {
     @Override
     protected void handleOnDestroy() { super.handleOnDestroy(); if (viz != null) { viz.release(); viz = null; } }
 
+    /** Поделиться картинкой (итоги года): PNG во временную папку и системное меню «Поделиться». */
+    @PluginMethod
+    public void shareImage(PluginCall call) {
+        try {
+            String data = call.getString("data"), name = call.getString("name", "MyTunes.png"), text = call.getString("text", "");
+            if (data == null) { call.reject("нет картинки"); return; }
+            java.io.File dir = new java.io.File(getContext().getCacheDir(), "share"); dir.mkdirs();
+            java.io.File f = new java.io.File(dir, name.replaceAll("[^A-Za-z0-9._-]", "_"));
+            try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(android.util.Base64.decode(data, android.util.Base64.DEFAULT)); }
+            android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
+            android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
+            i.setType("image/png"); i.putExtra(android.content.Intent.EXTRA_STREAM, uri); i.putExtra(android.content.Intent.EXTRA_TEXT, text);
+            i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            android.content.Intent ch = android.content.Intent.createChooser(i, "Поделиться итогами"); ch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            getActivity().startActivity(ch); call.resolve();
+        } catch (Exception e) { call.reject(e.getMessage()); }
+    }
+
     /** OK на поле ввода: показать экранную клавиатуру телевизора. */
     @PluginMethod
     public void showKeyboard(PluginCall call) {

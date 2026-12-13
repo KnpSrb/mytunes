@@ -638,7 +638,7 @@ else {
   });
   ipcMain.on('party-state', (e, s) => { if (win && e.sender === win.webContents && typeof s === 'string' && s.length < 3e5) partyState = s; });
   ipcMain.on('share-res', (_e, rid, r) => { const f = waiting.get(rid); if (f) { waiting.delete(rid); f(r); } });
-  ipcMain.handle('open-url', (_e, url) => { if (/^https:\/\/github\.com\//.test(url)) shell.openExternal(url); });
+  ipcMain.handle('open-url', (_e, url) => { if (/^https:\/\/(github\.com|knpsrb\.github\.io)\//.test(url)) shell.openExternal(url); });
   ipcMain.handle('hotkeys', (_e, map) => setHotkeys(map));
   ipcMain.on('discord', (e, st) => { if (win && e.sender === win.webContents && (!st || typeof st === 'object')) Discord.set(st); });
   ipcMain.handle('discord-status', () => Discord.status());

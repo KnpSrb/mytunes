@@ -1,0 +1,35 @@
+name: Ошибка
+description: Что-то работает не так
+labels: [ошибка]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Что случилось
+      description: Что вы делали, что ожидали и что произошло на самом деле.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как повторить
+      placeholder: "1. Открыть …\n2. Нажать …\n3. …"
+  - type: input
+    id: version
+    attributes:
+      label: Версия MyTunes
+      placeholder: "1.11.8"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Где
+      options: [Windows, Mac, Android (телефон), Google TV / Android TV, Браузер]
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Скриншот или что-то ещё
+      description: Можно перетащить картинку прямо сюда.
