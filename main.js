@@ -443,10 +443,10 @@ const Discord = {
     if (!this.ready || !this.sock) return; const t = this.st, cut = (v, n = 128) => { v = String(v || '').trim(); return v.length < 2 ? (v + '  ').slice(0, 2) : v.slice(0, n); };
     let act = null;
     if (t && t.playing && t.title) { const now = Date.now(), rate = t.rate > 0 ? t.rate : 1, start = Math.round(now - (t.pos || 0) * 1000 / rate);
-      act = { type: 2, details: cut(t.title), state: cut(t.artist || 'MyTunes'), assets: { large_image: t.img || 'https://raw.githubusercontent.com/KnpSrb/mytunes/feature/v1.2-lyrics-smart-updates/build/icon.png', large_text: cut(t.album || 'MyTunes') },
-        timestamps: t.dur > 0 && isFinite(t.dur) ? { start, end: Math.round(start + t.dur * 1000 / rate) } : { start } }; }
+      act = { type: 2, details: cut(t.title), ...(t.artist ? { state: cut(t.artist) } : {}), assets: { large_image: t.img || 'https://raw.githubusercontent.com/KnpSrb/mytunes/feature/v1.2-lyrics-smart-updates/build/icon.png', large_text: cut(t.album || 'MyTunes') },
+        timestamps: t.time === false ? undefined : t.dur > 0 && isFinite(t.dur) ? { start, end: Math.round(start + t.dur * 1000 / rate) } : { start } }; }
     // не слать то же самое: сравниваем без времени, а время — с допуском 3 с (перемотка сдвигает начало)
-    const key = JSON.stringify(act && { ...act, timestamps: undefined }), st0 = act ? act.timestamps.start : 0;
+    const key = JSON.stringify(act && { ...act, timestamps: undefined }), st0 = act?.timestamps ? act.timestamps.start : 0;
     if (key === this.sent && Math.abs(st0 - this.sentStart) < 2500) return; this.sent = key; this.sentStart = st0; this.sentAt = Date.now();
     try { this.sock.write(this.frame(1, { cmd: 'SET_ACTIVITY', args: { pid: process.pid, activity: act }, nonce: String(++this.nonce) })); } catch {}
   },

@@ -1569,10 +1569,17 @@ const Wrap = {
 const DISCORD_ID = '1581688360349466737'; // приложение «MyTunes» в Discord Developer Portal
 const DPres = {
   on: LS.get('discord', true), own: LS.get('discordId', ''), t: null,
+  // что показывать: название, исполнитель, альбом, время
+  show: { t: true, a: true, al: true, tm: true, ...LS.get('discordShow', {}) },
+  F: [['t', 'Название'], ['a', 'Исполнитель'], ['al', 'Альбом'], ['tm', 'Время']],
+  setShow(k, v) { this.show[k] = v; LS.set('discordShow', this.show); this.push(); },
+  data(t) { const w = this.show; return { title: w.t ? t.title : 'Слушает музыку', artist: w.a ? t.artist || '' : '', album: w.al && t.album && t.album !== 'Без альбома' ? t.album : '', time: !!w.tm }; },
+  preview() { const t = Player.track || { title: 'Название трека', artist: 'Исполнитель', album: 'Альбом' }, d = this.data(t);
+    return 'Будет видно: Слушает MyTunes · ' + [d.title, d.artist].filter(Boolean).join(' — ') + (d.album ? ' · альбом при наведении' : '') + (d.time ? ' · полоса времени' : ''); },
   id() { return this.on && !DEMO ? (this.own || DISCORD_ID) : ''; },
   init() { if (!App.api?.discord) return; setInterval(() => this.push(), 5000); this.push(); },
   push() { if (!App.api?.discord) return; const t = Player.track, el = Player.el, id = this.id();
-    App.api.discord(id ? { id, playing: !!t && !!el && !el.paused, title: t?.title || '', artist: t?.artist || '', album: t?.album && t.album !== 'Без альбома' ? t.album : '', pos: el?.currentTime || 0, dur: el?.duration || 0, rate: el?.playbackRate || 1 } : null); },
+    App.api.discord(id ? { id, playing: !!t && !!el && !el.paused, ...(t ? this.data(t) : {}), pos: el?.currentTime || 0, dur: el?.duration || 0, rate: el?.playbackRate || 1 } : null); },
   set(on) { this.on = on; LS.set('discord', on); this.push(); },
   setId(v) { v = String(v || '').trim(); if (v && !/^\d{15,22}$/.test(v)) return false; this.own = v; LS.set('discordId', v); this.push(); return true; },
 };
@@ -2385,6 +2392,7 @@ const UI = {
         <div class="chips"><button class="pill" id="bgT" role="switch">Загрузка…</button></div></div>` : ''}
       ${App.api?.discord && !DEMO ? `<div class="line" style="display:block"><b>Discord: «Слушает MyTunes»</b><p class="muted sm">Пока играет музыка, в профиле Discord видно трек, исполнителя и сколько осталось. Нужен запущенный Discord на этом компьютере.</p>
         <div class="chips"><button class="pill" id="dcT" role="switch"></button><span class="muted sm" id="dcSt" style="align-self:center"></span></div>
+        <p class="muted sm" style="margin:10px 0 4px">Что видно в Discord:</p><div class="chips" id="dcShow">${DPres.F.map(([k, n]) => `<button class="pill" role="switch" data-dcs="${k}">${n}</button>`).join('')}</div><p class="muted sm" id="dcPrev" style="margin-top:6px"></p>
         <div class="chips" style="margin-top:8px${DISCORD_ID ? ';display:none' : ''}"><input class="inp" id="dcId" placeholder="ID приложения Discord" value="${esc(DPres.own)}" style="width:230px" inputmode="numeric" autocomplete="off" aria-label="ID приложения Discord"><button class="pill" id="dcSave">Сохранить</button></div></div>` : ''}
       ${App.api ? `<div class="line" style="display:block"><b>Синхронизация с телефоном и ТВ</b><p class="muted sm">Пока включено, телефон или телевизор с MyTunes сам синхронизирует с этим компьютером треки, плейлисты, любимые, оценки и историю — в обе стороны. На телевизоре: Настройки → «Найти компьютер в сети», затем введите код с этого экрана. Включённая синхронизация запоминается и запускается вместе с MyTunes.</p><div id="shareBox"></div></div>` : ''}
       <div class="line" style="display:block"><b>Перенос по Wi‑Fi${App.api ? ' — подключиться к другому компьютеру' : ''}</b><p class="muted sm">На компьютере с MyTunes: Настройки → «Синхронизация с телефоном и ТВ» → «Включить синхронизацию».${TV ? ' Затем нажмите «Найти компьютер в сети» и введите код с экрана компьютера.' : ''} ${NATIVE && !TV ? 'Отсканируйте QR-код с экрана компьютера один раз — дальше синхронизация пойдёт сама. Или введите адрес и код вручную.' : 'Введите показанные там адрес и код.'}</p>
@@ -2421,7 +2429,9 @@ const UI = {
     safe(() => { $('#updN') && ($('#updN').onclick = () => Native.checkUpdate(true)); });
     safe(() => { if (!$('#dcT')) return; const paint = () => { const b = $('#dcT'); if (!b) return; b.classList.toggle('on', DPres.on); b.setAttribute('aria-checked', DPres.on); b.textContent = 'Показывать в Discord: ' + (DPres.on ? 'вкл' : 'выкл');
         App.api.discordStatus?.().then(st => { const e = $('#dcSt'); if (!e) return; e.textContent = !DPres.on ? '' : !DPres.id() ? 'Укажите ID приложения Discord' : st?.ready ? 'Подключено к Discord' : st?.err || 'Подключаемся…'; }).catch(() => {}); };
-      paint(); $('#dcT').onclick = () => { DPres.set(!DPres.on); paint(); setTimeout(paint, 1500); };
+      const paintShow = () => { $$('[data-dcs]').forEach(b => { const on = DPres.show[b.dataset.dcs]; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.disabled = !DPres.on; }); const p = $('#dcPrev'); if (p) p.textContent = DPres.on ? DPres.preview() : ''; };
+      $$('[data-dcs]').forEach(b => b.onclick = () => { DPres.setShow(b.dataset.dcs, !DPres.show[b.dataset.dcs]); paintShow(); });
+      paint(); paintShow(); $('#dcT').onclick = () => { DPres.set(!DPres.on); paint(); paintShow(); setTimeout(paint, 1500); };
       if ($('#dcSave')) $('#dcSave').onclick = () => { if (!DPres.setId($('#dcId').value)) return toast('ID — это число из 17–20 цифр (Application ID)', 1); toast('Сохранено'); paint(); setTimeout(paint, 2500); }; });
     safe(() => { if ($('#bgT') && App.api.bgGet) { const paint = on => { const b = $('#bgT'); if (!b) return; b.textContent = on ? 'Работает в фоне и запускается с Windows: вкл' : 'Работать в фоне и запускаться с Windows: выкл'; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); };
       App.api.bgGet().then(r => paint(!!r?.on)).catch(e => { console.error(e); paint(false); });
