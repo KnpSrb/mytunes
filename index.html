@@ -274,6 +274,7 @@ html.tv #viz{height:clamp(140px,24vh,240px)}html.tv #full .wrap{gap:64px}html.tv
 .ws p{font-size:1.1rem;opacity:.92;margin:8px 0}.ws .trow{color:#fff}.ws .trow .r,.ws .trow .n,.ws .trow .muted{color:#ffffffc0}.ws .trow:hover{background:#ffffff22}
 .ws .acv{width:180px;height:180px;border-radius:50%;box-shadow:0 12px 40px #0007;margin-bottom:16px;background-size:cover;background-position:center}
 .ws.in{animation:wsIn .6s both}
+.wfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:8px}.wf{background:#ffffff14;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}.wf b{font-size:1.3rem;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wf span{font-size:.8rem;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Итоги года как истории: полноэкранные карточки 9:16, полоски прогресса, листание касанием и стрелками */
 #wst{position:fixed;inset:0;z-index:80;background:#000;display:grid;place-items:center;font-family:Inter,system-ui,"Segoe UI",Roboto,sans-serif}
 #wst .stage{position:relative;width:min(100vw,calc(100vh * 9 / 16));height:100%;overflow:hidden;color:#fff;background:#111}
@@ -298,6 +299,38 @@ html.tv #viz{height:clamp(140px,24vh,240px)}html.tv #full .wrap{gap:64px}html.tv
 #wst .wcv{width:min(62vw,300px,34vh);aspect-ratio:1;background:center/cover;box-shadow:0 20px 60px #0008;border-radius:10px;animation:wPop .9s cubic-bezier(.2,1.4,.4,1) both}
 #wst .wcv.round{border-radius:50%}@keyframes wPop{from{transform:scale(.4) rotate(-12deg);opacity:0}}
 #wst .wl{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+#wst svg.ch{width:100%;height:auto;display:block;fill:none;overflow:visible}#wst svg.clk{width:min(78vw,300px,36vh);margin:0 auto}#wst svg.gauge{width:min(84vw,330px);margin:0 auto}
+#wst .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:wDraw 1.8s .35s cubic-bezier(.4,.1,.2,1) forwards}@keyframes wDraw{to{stroke-dashoffset:0}}
+#wst .fade{opacity:0;animation:wFade 1s 1.4s forwards}@keyframes wFade{to{opacity:.22}}
+#wst .arc{animation:wArc 1.6s .3s cubic-bezier(.3,.8,.2,1) both}@keyframes wArc{from{stroke-dasharray:0 100}}
+#wst .needle{animation:wNeedle 1.6s .3s cubic-bezier(.3,1.4,.5,1) both}@keyframes wNeedle{from{transform:rotate(-90deg)}}
+#wst .ray{animation:wRay .6s calc(var(--i) * .04s + .3s) cubic-bezier(.2,.9,.3,1) both;transform-origin:150px 150px}@keyframes wRay{from{opacity:0;transform:scale(.6)}}
+#wst .pulse{animation:wPulse 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes wPulse{to{transform:scale(1.18)}}
+#wst .axis{display:flex;justify-content:space-between;font-size:.7rem;font-weight:800;opacity:.75;margin-top:-4px}
+#wst .rc{position:relative;width:min(64vw,280px,34vh);aspect-ratio:1;margin:4px auto}#wst .rc svg{position:absolute;inset:0;width:100%;height:100%}
+#wst .rc .in{position:absolute;inset:15%;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%}#wst .rc .in b{font-size:clamp(2.2rem,8vh,3.8rem);font-weight:900;line-height:1;letter-spacing:-.04em}#wst .rc .in span{font-weight:800;opacity:.8}
+#wst .rc .cvr{width:100%;height:100%;border-radius:50%;background:center/cover;animation:wPop .9s cubic-bezier(.2,1.4,.4,1) both}
+#wst .rings{position:absolute;left:50%;top:46%;width:0;height:0;z-index:1}#wst .rings i{position:absolute;left:0;top:0;width:min(150vw,640px);aspect-ratio:1;border:2px solid;border-radius:50%;transform:translate(-50%,-50%) scale(calc(.25 + var(--i) * .22));opacity:.55;animation:wRing 6s calc(var(--i) * -1.5s) linear infinite}
+@keyframes wRing{from{transform:translate(-50%,-50%) scale(.15);opacity:.9}to{transform:translate(-50%,-50%) scale(1.05);opacity:0}}
+#wst .waf{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;width:100%;margin:6px 0}#wst .waf i{aspect-ratio:1;border-radius:50%;animation:wPop .4s calc(var(--i) * .012s + .4s) both}
+#wst .hb{display:grid;gap:10px;width:100%;margin-top:6px}#wst .hb > div{animation:wUp .6s calc(var(--i) * .1s + .2s) cubic-bezier(.2,.9,.3,1) both}
+#wst .hb .t{display:flex;justify-content:space-between;gap:12px;font-weight:800;font-size:.95rem;margin-bottom:4px}#wst .hb .t span{min-width:0}#wst .hb em{font-style:normal;opacity:.65;margin-right:8px;text-transform:capitalize}
+#wst .hb i{display:block;height:10px;border-radius:5px;background:#ffffff26;overflow:hidden}#wst .hb s{display:block;height:100%;width:var(--w);border-radius:5px;transform-origin:left;animation:wGrow 1.1s calc(var(--i) * .1s + .4s) cubic-bezier(.2,.8,.2,1) both}@keyframes wGrow{from{transform:scaleX(0)}}
+#wst .pod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-top:10px}#wst .pod div{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:.8rem;min-width:0}
+#wst .pod i{display:block;width:100%;aspect-ratio:1;border-radius:8px;background:center/cover;box-shadow:0 8px 20px #0004;animation:wPop .8s .6s both}#wst .pod b{display:flex;align-items:flex-start;justify-content:center;width:100%;border-radius:8px 8px 0 0;font-size:2.2rem;padding-top:6px;transform-origin:bottom;animation:wGrowY .9s both}@keyframes wGrowY{from{transform:scaleY(0)}}
+#wst .wsl{container-type:inline-size}#wst .poster{font-weight:900;line-height:.86;text-transform:uppercase;letter-spacing:-.04em;overflow-wrap:normal;word-break:keep-all}#wst .poster span{display:block;font-size:var(--fs,clamp(2.6rem,11vh,6.4rem));animation:wUp .8s both}#wst .poster span:nth-child(2){color:transparent;-webkit-text-stroke:2px currentColor;animation-delay:.15s}#wst .poster span:nth-child(3){opacity:.35;animation-delay:.3s}
+#wst .bub{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}#wst .bub div{width:var(--s);height:var(--s);border-radius:50%;background-size:cover;background-position:center;display:flex;align-items:flex-end;justify-content:center;box-shadow:0 8px 24px #0004;animation:wPop .7s both;animation-delay:calc(var(--i) * .12s);overflow:hidden}
+#wst .bub b{background:#0009;color:#fff;font-size:.72rem;padding:3px 8px;border-radius:8px;margin-bottom:12%;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wst .heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:2px;width:100%}#wst .heat i{aspect-ratio:1;border-radius:2px;opacity:0;animation:wHeat .3s var(--d) forwards}@keyframes wHeat{to{opacity:var(--o)}}
+#wst .mg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px;width:100%}#wst .mg div{display:flex;flex-direction:column;gap:2px;font-size:.68rem;font-weight:800;min-width:0;animation:wPop .5s calc(var(--i) * .08s + .2s) both}#wst .mg i{display:block;aspect-ratio:1;border-radius:6px;background:center/cover}
+#wst .bento{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}#wst .bento > div{background:#0000002b;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0;animation:wUp .6s calc(var(--i) * .1s + .2s) both}
+#wst .bento svg{width:22px;height:22px;margin-bottom:4px;opacity:.9}#wst .bento b{font-size:1.2rem;line-height:1.15}#wst .bento span{font-size:.78rem;opacity:.75}#wst .bento .w{grid-column:span 2}
+#wst .ir{display:grid;gap:12px;width:100%}#wst .ir > div{display:flex;gap:14px;align-items:center;animation:wUp .6s calc(var(--i) * .1s + .2s) both}#wst .ir i{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center}#wst .ir i svg{fill:#000c;width:22px;height:22px}
+#wst .ir b{display:block;font-size:1.2rem;line-height:1.1}#wst .ir span{display:block;font-size:.85rem;opacity:.8}
+#wst .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}#wst .badges div{aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:3px solid;font-size:.62rem;font-weight:700;padding:8px;line-height:1.1;animation:wPop .5s both;animation-delay:calc(var(--i) * .1s)}#wst .badges b{font-size:1.3rem}#wst .badges svg{width:20px;height:20px}
+#wst .eqv{display:flex;gap:14px;align-items:flex-end;height:34vh;max-height:300px}#wst .eqv div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-weight:800;font-size:.8rem}
+#wst .eqv i{display:block;width:100%;height:var(--h);border-radius:8px 8px 2px 2px;transform-origin:bottom;animation:wGrowY 1.1s both;animation-delay:calc(var(--i) * .15s)}#wst .eqv b{font-size:1.2rem}
+html.tv #wst .blob,html.tv #wst .sq,html.tv #wst .rings i,html.tv #wst .pulse{animation:none}
 #wst .wl > div{display:flex;align-items:center;gap:14px;animation:wUp .6s calc(.3s + var(--i) * .15s) both}
 #wst .wl .n{font-size:2.2rem;font-weight:900;width:34px;text-align:right;line-height:1}
 #wst .wl .c{width:56px;height:56px;border-radius:6px;background:center/cover;flex:none}#wst .wl .c.round{border-radius:50%}
@@ -722,6 +755,14 @@ function sortable(box, sel, onMove) {
 }
 
 /* Inline SVG-иконки */
+/* Копилка событий за год для «Итогов»: сколько раз включали караоке, вечеринки, будильник, лайки и т. п.
+   Только счётчики по годам в localStorage — без названий и без того, что можно восстановить из журнала прослушиваний. */
+const Yr = {
+  y() { return new Date().getFullYear(); },
+  get(y = this.y()) { return LS.get('yr' + y, {}) || {}; },
+  ev(k, n = 1) { try { const y = this.y(), o = this.get(y); o[k] = (o[k] || 0) + n; LS.set('yr' + y, o); } catch {} },
+  max(k, v) { try { const y = this.y(), o = this.get(y); if (!(o[k] >= v)) { o[k] = v; LS.set('yr' + y, o); } } catch {} },
+};
 const ICONS = {
   devices:'<svg viewBox="0 0 24 24"><path d="M5 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v14h9V5zm4.5 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0 4.5a3.25 3.25 0 1 1 0 6.5 3.25 3.25 0 0 1 0-6.5zm0 2a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zM18 7h2a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-2v-2h1V9h-1z"/></svg>',
   cloud:'<svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A6 6 0 0 0 6 20h13a5 5 0 0 0 .35-9.96z"/></svg>',
@@ -1113,7 +1154,7 @@ const Library = {
   get(id) { return this.tracks.get(id); },
   /* Импорт файлов: проверка формата, теги, длительность, запись в БД */
   async addFiles(files, quiet) {
-    files = [...files]; if (!files.length) return;
+    files = [...files]; if (!files.length) return; Yr.ev('added', files.length);
     // ZIP-архивы распаковываем и берём из них аудиофайлы
     const flat = [];
     for (const f of files) {
@@ -1174,13 +1215,13 @@ const Library = {
   },
   isLiked(id) { return this.liked.includes(id); },
   toggleLike(id) {
-    if (!id) return; const on = !this.isLiked(id);
+    if (!id) return; const on = !this.isLiked(id); Yr.ev(on ? 'like' : 'unlike');
     this.liked = on ? [id, ...this.liked] : this.liked.filter(x => x !== id); LS.set('liked', this.liked);
     this.likeMod[id] = Date.now(); LS.set('likeMod', this.likeMod);
     toast(on ? 'Добавлено в «Любимые треки»' : 'Удалено из «Любимых треков»'); UI.refresh(true);
   },
   pushRecent(id) { this.recent = [id, ...this.recent.filter(x => x !== id)].slice(0, 30); LS.set('recent', this.recent); },
-  async createPlaylist(name = `Мой плейлист №${this.playlists.length + 1}`, tracks = []) {
+  async createPlaylist(name = `Мой плейлист №${this.playlists.length + 1}`, tracks = []) { Yr.ev('plNew');
     const p = { id: uid(), name, tracks, cover: null, created: Date.now(), mod: Date.now() }; await Storage.put('playlists', p); this.playlists.push(p); UI.refresh(); return p;
   },
   pl(id) { return this.playlists.find(p => p.id === id); },
@@ -1317,7 +1358,7 @@ const Stats = {
   init() { const c = LS.get('logCur'); if (c && c.s >= 10) this.log.push(c); this.save();
     window.addEventListener('beforeunload', () => this.flush());
     document.addEventListener('visibilitychange', () => document.hidden && this.save()); },
-  begin(t) { this.flush(); this.cur = { i: t.id, ti: t.title, a: t.artist, al: t.album, t: Date.now(), s: 0 }; this.last = null; this.saved = 0; },
+  begin(t) { this.flush(); this.cur = { i: t.id, ti: t.title, a: t.artist, al: t.album, t: Date.now(), s: 0, d: TV ? 't' : NATIVE ? 'm' : 'c', ...(typeof Party !== 'undefined' && Party.on ? { p: 1 } : {}) }; this.last = null; this.saved = 0; },
   tick(el) { const c = this.cur; if (!c || el.paused) { this.last = null; return; }
     const ct = el.currentTime; if (this.last != null) { const d = ct - this.last; if (d > 0 && d < 2) c.s += d; } this.last = ct;
     if (c.s - this.saved > 15) { this.saved = c.s; LS.set('logCur', this.pack(c)); } },
@@ -1342,6 +1383,176 @@ const Stats = {
     ds.forEach((v, k) => { run = k && Math.round((v - ds[k - 1]) / 864e5) === 1 ? run + 1 : 1; streak = Math.max(streak, run); });
     const bestDay = [...days].sort((a, b) => b[1] - a[1])[0];
     return { sec, plays, n: E.length, tracks: [...tr.values()].sort(by), artists: [...ar.values()].sort(by), hour, dow, mon, days: days.size, streak, bestDay };
+  },
+};
+/* =====================================================================
+   Итоги года: факты обо всём и слайды в разных оформлениях. У каждого слайда несколько совсем разных вариантов
+   (пятна, неон с солнцем и сеткой, газета, пиксели, чек, терминал, пластинка, кассета, полароиды, билет, плакат,
+   звёздная карта, часы, календарь-тепловая карта, спидометр темпа, круг тональностей, значки…). Каждый просмотр
+   собирается заново случайно, и два слайда подряд не бывают в одном стиле.
+   ===================================================================== */
+const Wrap = {
+  PAL: [['#1e3264', '#f573a0', '#ffc864'], ['#ff4632', '#ffcfd2', '#ffc864'], ['#509bf5', '#1e3264', '#c4f0ff'], ['#7358ff', '#c4f0ff', '#1ed760'], ['#0d7c66', '#bde8a0', '#ffc864'],
+    ['#af2896', '#ffd1f0', '#f573a0'], ['#1ed760', '#0b3d1f', '#ffffff', '#000'], ['#ffc864', '#ff4632', '#1e3264', '#3c1e00'], ['#121212', '#1ed760', '#509bf5'], ['#2d46b9', '#fff36d', '#f573a0', '#fff36d']],
+  facts(y, E, S) {
+    const all = Stats.all(), ys = new Date(y, 0, 1).getTime(), first = new Map();
+    for (const e of all) { const f = first.get(e.i); if (f == null || e.t < f) first.set(e.i, e.t); }
+    const disc = new Set(E.filter(e => first.get(e.i) >= ys).map(e => e.i)), discTop = S.tracks.find(x => disc.has(x.id)) || null;
+    const before = all.filter(e => e.t < ys), prevA = new Set(before.map(e => e.a)), curA = new Set(E.map(e => Library.get(e.i)?.artist || e.a));
+    const newA = before.length ? [...curA].filter(a => !prevA.has(a)).length : 0;
+    const so = [...E].sort((a, b) => a.t - b.t); let sess = { s: 0, t: 0, n: 0 }, cur = null;
+    for (const e of so) { if (cur && e.t - cur.end < 15 * 60e3) { cur.s += e.s; cur.n++; } else cur = { s: e.s, t: e.t, n: 1 }; cur.end = e.t + e.s * 1000; if (cur.s > sess.s) sess = { s: cur.s, t: cur.t, n: cur.n }; }
+    const dev = { c: 0, m: 0, t: 0 }; let party = 0; for (const e of E) { if (e.d in dev) dev[e.d] += e.s; if (e.p) party += e.s; }
+    const mt = Array.from({ length: 12 }, () => new Map()), night = new Map(), al = new Map(), ms = new Map(), days = new Array(366).fill(0);
+    for (const e of E) { const dt = new Date(e.t), m = mt[dt.getMonth()], t = Library.get(e.i); m.set(e.i, (m.get(e.i) || 0) + e.s);
+      if (dt.getHours() < 5) night.set(e.i, (night.get(e.i) || 0) + e.s);
+      const ak = t?.album || e.al || ''; if (ak && ak !== 'Без альбома') { const x = al.get(ak) || { al: ak, a: t?.artist || e.a, s: 0, id: e.i }; x.s += e.s; al.set(ak, x); }
+      const q = ms.get(e.i) || new Set(); q.add(dt.getMonth()); ms.set(e.i, q);
+      const d = Math.floor((e.t - ys) / 864e5); if (d >= 0 && d < 366) days[d] += e.s; }
+    const top = m => [...m].sort((a, b) => b[1] - a[1])[0]?.[0] || null, loyal = [...ms].sort((a, b) => b[1].size - a[1].size)[0];
+    let w = 0, bpm = 0, wb = 0, en = 0, ba = 0, fast = 0; const keys = new Map(), ts = Library.list().filter(t => Analyzer.has(t) && t.an.energy > -50);
+    const ER = ts.length > 2 ? Analyzer.ranks(ts, 'energy') : null, BR = ts.length > 2 ? Analyzer.ranks(ts, 'bass') : null;
+    for (const x of S.tracks) { const t = Library.get(x.id); if (!t || !Analyzer.has(t)) continue; const a = t.an, k = x.s; w += k;
+      if (a.bpm) { bpm += a.bpm * k; wb += k; if (a.bpm >= 115) fast += k; } if (ER) { en += ER(t) * k; ba += BR(t) * k; } if (a.cam) keys.set(a.cam, (keys.get(a.cam) || 0) + k); }
+    const snd = w > S.sec * 0.15 && wb ? { bpm: Math.round(bpm / wb), energy: ER ? en / w : 0.5, bass: BR ? ba / w : 0.5, fast: fast / wb, key: top(keys) || '' } : null;
+    const skipped = S.tracks.map(x => Library.get(x.id)).filter(t => t && t.skips > 1).sort((a, b) => b.skips - a.skips)[0] || null;
+    return { disc: disc.size, discTop, newA, sess, wk: S.sec ? (S.dow[5] + S.dow[6]) / S.sec : 0, dev, party, months: mt.map(top), nightTop: top(night),
+      album: [...al.values()].sort((a, b) => b.s - a.s)[0] || null, loyal: loyal && loyal[1].size > 2 ? { id: loyal[0], m: loyal[1].size } : null, snd, skipped, days,
+      ttMon: Array.from({ length: 12 }, (_, k) => S.tracks[0] ? mt[k].get(S.tracks[0].id) || 0 : 0), mtS: mt.map(m => Math.max(0, ...m.values())),
+      first: so[0] || null, last: so[so.length - 1] || null, ev: Yr.get(y), liked: Library.liked.length, pls: Library.playlists.length, lib: Library.list().length };
+  },
+  slides(year, S, c) {
+    const X = this.facts(year, Stats.range(String(year)), S), rnd = Math.random, pick = a => a[Math.floor(rnd() * a.length)];
+    const cv = (t, name) => coverCSS(t, name), tr = id => Library.get(id), name = id => tr(id)?.title || S.tracks.find(x => x.id === id)?.ti || '?';
+    const blob = (col, x, y, z, d = 0) => '<div class="blob" style="background:' + col + ';width:' + z + 'px;height:' + z + 'px;left:' + x + '%;top:' + y + '%;animation-delay:-' + d + 's"></div>';
+    let lastP = null; const pal = () => { let p; do p = pick(this.PAL); while (p === lastP); lastP = p; const b1 = blob(p[1] + '66', -14 + rnd() * 30, -10 + rnd() * 16, 220 + rnd() * 120);
+      return { bg: p[0], color: p[3] || '#fff', a: p[1], b: p[2], deco1: b1, deco: b1 + blob(p[2] + '66', 40 + rnd() * 30, 58 + rnd() * 18, 240 + rnd() * 100, 2) }; };
+    const hint = TV ? 'Стрелки пульта: вправо — дальше, влево — назад' : 'Нажимайте справа — дальше, слева — назад';
+    const min = c.min, ta = c.ta, tt = c.tt, taT = c.taT, ttT = c.ttT, P = (n, a, b, d) => plural(n, a, b, d);
+    const aCover = a => Library.list().find(y => y.artist === a && y.cover);
+    const list = (items, kind) => '<div class="wl">' + items.map((x, k) => { const t = kind === 't' ? tr(x.id) : aCover(x.a);
+      return '<div style="--i:' + k + '"><span class="n">' + (k + 1) + '</span><div class="c ' + (kind === 'a' ? 'round' : '') + '" style="' + cv(t, kind === 't' ? x.ti : x.a) + '"></div><div style="min-width:0"><b>' + esc(kind === 't' ? x.ti : x.a) + '</b><span>'
+        + (kind === 't' ? esc(x.a) + ' · ' + x.n + ' ' + P(x.n, 'раз', 'раза', 'раз') : nf(x.s / 60) + ' мин') + '</span></div></div>'; }).join('') + '</div>';
+    const ev = X.ev, E = (k, a, b, d) => ev[k] ? ev[k] + ' ' + P(ev[k], a, b, d) : '';
+    // ---- виды слайдов. Стиль один — цветные плашки, крупный шрифт, движение, минимализм; меняются раскладка и график ----
+    const K = {}, mo = 'ЯФМАМИИАСОНД', MONTHS_P = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'], pct = v => Math.round(v * 100) + '%';
+    const V = (n, f) => () => { const p = pal(); return { bg: p.bg, color: p.color, html: (n > 1 ? p.deco : n ? p.deco1 : '') + f(p) }; };
+    const svg = (vb, body, cls = '') => `<svg class="ch ${cls}" viewBox="${vb}">${body}</svg>`;
+    const area = (vals, col, w = 300, h = 120) => { const m = Math.max(...vals, 1), st = w / Math.max(1, vals.length - 1), q = vals.map((v, k) => [k * st, h - 4 - v / m * (h - 14)]);
+      const d = q.map((x, k) => (k ? 'L' : 'M') + x[0].toFixed(1) + ' ' + x[1].toFixed(1)).join(' ');
+      return `<path d="${d} L${w} ${h} L0 ${h} Z" fill="${col}" class="fade"/><path d="${d}" fill="none" stroke="${col}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" pathLength="1" class="draw"/>`; };
+    const ring = (fr, col, inner = '') => `<div class="rc a a2">${svg('0 0 200 200', `<circle cx="100" cy="100" r="86" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="16"/><circle cx="100" cy="100" r="86" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(0.5, Math.min(100, fr * 100)).toFixed(1)} 100" transform="rotate(-90 100 100)" class="arc"/>`)}<div class="in">${inner}</div></div>`;
+    const vbars = (vals, labels) => { const m = Math.max(...vals, 1); return `<div class="wm">${vals.map((v, k) => `<div><i style="--i:${k};--h:${Math.max(2, v / m * 100).toFixed(0)}%"></i><span>${labels[k] ?? ''}</span></div>`).join('')}</div>`; };
+    const hbars = (items, col) => { const m = Math.max(...items.map(x => x[1]), 1); return `<div class="hb">${items.map((x, k) => `<div style="--i:${k}"><div class="t"><span class="ell">${x[0]}</span><b>${x[2]}</b></div><i><s style="--w:${Math.max(3, x[1] / m * 100).toFixed(0)}%;background:${col}"></s></i></div>`).join('')}</div>`; };
+    K.intro = [
+      ['blob', V(2, () => `<div class="k a">MyTunes · Итоги</div><h1 class="a a2" style="font-size:clamp(4rem,18vh,9rem)">${year}</h1><h2 class="a a3">Ваш год<br>в музыке</h2><div class="k a a4">${hint}</div>`)],
+      ['rings', V(0, p => `<div class="rings">${[0, 1, 2, 3].map(k => `<i style="--i:${k};border-color:${k % 2 ? p.a : p.b}"></i>`).join('')}</div><div style="text-align:center"><div class="k a">MyTunes · Итоги</div><h1 class="a a2" style="font-size:clamp(4rem,17vh,8.6rem)">${year}</h1><h2 class="a a3">Ваш год в музыке</h2></div><div class="k a a4" style="text-align:center;position:absolute;left:28px;right:28px;bottom:36px">${hint}</div>`)],
+      ['bars', V(1, p => `<div class="k a">MyTunes · Итоги</div><h1 class="a a2" style="font-size:clamp(4rem,17vh,8.6rem)">${year}</h1><h2 class="a a3">Ваш год в музыке —<br>месяц за месяцем</h2><div style="color:${p.a}">${vbars(S.mon, [...mo])}</div><div class="k a a4">${hint}</div>`)],
+    ];
+    const mv = Math.max(1, Math.round(min / 110)), hrs = min / 60, unit = Math.max(1, Math.ceil(hrs / 96)), dots = Math.max(1, Math.round(hrs / unit)), cum = S.mon.reduce((a, v) => (a.push((a[a.length - 1] || 0) + v), a), []);
+    K.minutes = [
+      ['blob', V(2, () => `<div class="k a">В этом году вы слушали</div><div class="num a a2" data-count="${min}">0</div><h2 class="a a3">${P(min, 'минуту', 'минуты', 'минут')} музыки</h2><div class="k a a4">Это ${nf(hrs)} ч — как ${mv} ${P(mv, 'полнометражный фильм', 'полнометражных фильма', 'полнометражных фильмов')} подряд.</div>`)],
+      ['line', V(1, p => `<div class="k a">Минуты музыки копились весь год</div><div class="num a a2" data-count="${min}">0</div><div class="a a3">${svg('0 0 300 120', area(cum, p.a))}</div><div class="axis a a3">${[...mo].map(x => `<span>${x}</span>`).join('')}</div><div class="k a a4">${S.plays} ${P(S.plays, 'прослушивание', 'прослушивания', 'прослушиваний')} за ${S.days} ${P(S.days, 'день', 'дня', 'дней')}.</div>`)],
+      ['waffle', V(0, p => `<div class="k a">Время в музыке</div><div class="num a a2" data-count="${Math.round(hrs)}">0</div><h2 class="a a3">${P(Math.round(hrs), 'час', 'часа', 'часов')}</h2><div class="waf">${Array.from({ length: dots }, (_, k) => `<i style="--i:${k};background:${k % 10 === 9 ? p.b : p.a}"></i>`).join('')}</div><div class="k a a4">Одна точка — ${unit} ${P(unit, 'час', 'часа', 'часов')} музыки.</div>`)],
+    ];
+    K.topTrack = [
+      ['blob', V(2, () => `<div class="k a">Ваш трек №1</div><div class="wcv a" style="${cv(ttT, tt.ti)}"></div><h2 class="a a3">${esc(tt.ti)}</h2><div class="k a a4">${esc(tt.a)} · вы включали его ${tt.n} ${P(tt.n, 'раз', 'раза', 'раз')}</div>`)],
+      ['ring', V(1, p => `<div class="k a">Ваш трек №1</div>${ring(tt.n / Math.max(1, S.n), p.a, `<div class="cvr" style="${cv(ttT, tt.ti)}"></div>`)}<h2 class="a a3">${esc(tt.ti)}</h2><div class="k a a4">${esc(tt.a)} · ${tt.n} ${P(tt.n, 'раз', 'раза', 'раз')} — ${pct(tt.n / Math.max(1, S.n))} всех включений</div>`)],
+      ['spark', V(1, p => `<div class="k a">Трек года</div><div style="display:flex;gap:14px;align-items:center" class="a a2"><div class="wcv" style="width:96px;animation:none;${cv(ttT, tt.ti)}"></div><h2 style="min-width:0">${esc(tt.ti)}</h2></div><div class="a a3">${svg('0 0 300 120', area(X.ttMon, p.a))}</div><div class="axis a a3">${[...mo].map(x => `<span>${x}</span>`).join('')}</div><div class="k a a4">${esc(tt.a)} · ${tt.n} ${P(tt.n, 'раз', 'раза', 'раз')}. Чаще всего — в ${MONTHS_P[X.ttMon.indexOf(Math.max(...X.ttMon))]}.</div>`)],
+    ];
+    const t5 = S.tracks.slice(0, 5), a5 = S.artists.slice(0, 5);
+    K.topTracks = [
+      ['blob', V(1, () => `<h2 class="a">Ваши топ-треки</h2>${list(t5, 't')}`)],
+      ['bars', V(0, p => `<h2 class="a">Ваши топ-треки</h2>${hbars(t5.map(x => [esc(x.ti), x.n, x.n + ' ' + P(x.n, 'раз', 'раза', 'раз')]), p.a)}<div class="k a a4">Длина полосы — сколько раз звучал трек.</div>`)],
+      ['podium', V(1, p => `<h2 class="a">Пьедестал года</h2><div class="pod">${[1, 0, 2].filter(k => t5[k]).map(k => `<div><i style="${cv(tr(t5[k].id), t5[k].ti)}"></i><span class="ell" style="max-width:100%">${esc(t5[k].ti)}</span><b style="height:${[210, 150, 110][k]}px;background:${k ? p.a + '99' : p.a}">${k + 1}</b></div>`).join('')}</div>${t5[3] ? `<div class="k a a4">4. ${esc(t5[3].ti)}${t5[4] ? ' · 5. ' + esc(t5[4].ti) : ''}</div>` : ''}`)],
+    ];
+    const share = ta.s / Math.max(1, S.sec);
+    K.artist = [
+      ['blob', V(2, () => `<div class="k a">Исполнитель года</div><div class="wcv round a" style="${cv(taT, ta.a)}"></div><h1 class="a a3" style="font-size:clamp(2.2rem,7.5vh,4.4rem)">${esc(ta.a)}</h1><div class="k a a4">${nf(ta.s / 60)} минут и ${ta.ids.size} ${P(ta.ids.size, 'трек', 'трека', 'треков')}. Вы — настоящий фанат.</div>`)],
+      ['ring', V(1, p => `<div class="k a">Исполнитель года</div>${ring(share, p.a, `<div class="cvr" style="${cv(taT, ta.a)}"></div>`)}<h1 class="a a3" style="font-size:clamp(2.2rem,7vh,4.2rem)">${esc(ta.a)}</h1><div class="k a a4">${pct(share)} всего вашего времени с музыкой · ${nf(ta.s / 60)} мин</div>`)],
+      ['type', V(0, p => `<div class="k a">Исполнитель года</div><div class="poster a a2" style="--fs:min(11vh,${(118 / Math.max(4, ...ta.a.split(/\s+/).map(w => w.length))).toFixed(1)}cqw)">${[0, 1, 2].map(k => `<span style="${k === 1 ? '-webkit-text-stroke-color:' + p.a : ''}">${esc(ta.a)}</span>`).join('')}</div><div class="k a a4">${nf(ta.s / 60)} мин · ${ta.ids.size} ${P(ta.ids.size, 'трек', 'трека', 'треков')} · ${pct(share)} вашей музыки</div>`)],
+    ];
+    const mxs = Math.max(...a5.map(x => x.s), 1);
+    K.artists = [
+      ['blob', V(1, () => `<h2 class="a">Ваши топ-исполнители</h2>${list(a5, 'a')}`)],
+      ['bubbles', V(1, () => `<h2 class="a">Кого вы слушали больше всего</h2><div class="bub">${a5.map((x, k) => `<div style="--s:${(64 + x.s / mxs * 110).toFixed(0)}px;--i:${k};${cv(aCover(x.a), x.a)}"><b>${esc(x.a)}</b></div>`).join('')}</div><div class="k a a4">Размер круга — сколько минут.</div>`)],
+      ['bars', V(0, p => `<h2 class="a">Ваши топ-исполнители</h2>${hbars(a5.map(x => [esc(x.a), x.s, nf(x.s / 60) + ' мин']), p.a)}`)],
+    ];
+    const hmx = Math.max(...S.hour, 1);
+    K.listener = [
+      ['blob', V(2, () => `<div class="k a">Ваш тип слушателя</div><h1 class="a a2" style="font-size:clamp(2.4rem,8vh,4.8rem)">${c.type[2]}</h1><div class="num a a3">${String(c.bh).padStart(2, '0')}:00</div><div class="k a a4">Чаще всего музыка звучит ${c.type[3]}. А самый музыкальный месяц — ${MONTHS_F[c.bm]}.</div>`)],
+      ['clock', V(0, p => `<div class="k a">Ваши сутки в музыке</div>${svg('0 0 300 300', S.hour.map((v, h) => { const g = h / 24 * 2 * Math.PI - Math.PI / 2, r1 = 64, r2 = 72 + v / hmx * 70; return `<line x1="${(150 + Math.cos(g) * r1).toFixed(1)}" y1="${(150 + Math.sin(g) * r1).toFixed(1)}" x2="${(150 + Math.cos(g) * r2).toFixed(1)}" y2="${(150 + Math.sin(g) * r2).toFixed(1)}" stroke="${h === c.bh ? p.b : p.a}" stroke-width="7" stroke-linecap="round" style="--i:${h}" class="ray"/>`; }).join('') + [0, 6, 12, 18].map(h => { const g = h / 24 * 2 * Math.PI - Math.PI / 2; return `<text x="${(150 + Math.cos(g) * 44).toFixed(0)}" y="${(155 + Math.sin(g) * 44).toFixed(0)}" text-anchor="middle" fill="currentColor" font-size="13" font-weight="800">${h}</text>`; }).join(''), 'clk a a2')}<h2 class="a a3">${c.type[2]}</h2><div class="k a a4">Пик — около ${c.bh}:00, ${c.type[3]}.</div>`)],
+      ['hours', V(1, p => `<div class="k a">Ваш тип слушателя</div><h1 class="a a2" style="font-size:clamp(2.3rem,7.5vh,4.4rem)">${c.type[2]}</h1><div style="color:${p.a}">${vbars(S.hour, S.hour.map((_, h) => h % 6 ? '' : h))}</div><div class="k a a4">Музыка по часам суток. Пик — ${c.bh}:00.</div>`)],
+    ];
+    if (X.snd) { const sd = X.snd, tf = Math.max(0, Math.min(1, (sd.bpm - 60) / 120)), en = Math.round(sd.energy * 100), bs = Math.round(sd.bass * 100);
+      const camel = p => { const o = []; for (let k = 1; k <= 12; k++) for (const [rg, r] of [['B', 112], ['A', 76]]) { const g = (k - 1) / 12 * 2 * Math.PI - Math.PI / 2, on = sd.key === k + rg, x = 150 + Math.cos(g) * r, y = 150 + Math.sin(g) * r;
+        o.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on ? 18 : 13}" fill="${on ? p.a : 'currentColor'}" fill-opacity="${on ? 1 : 0.14}" class="${on ? 'pulse' : ''}"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">${k + rg}</text>`); } return o.join(''); };
+      K.sound = [
+        ['gauge', V(1, p => `<div class="k a">Темп вашего года</div>${svg('0 0 300 170', `<path d="M30 160 A120 120 0 0 1 270 160" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="20" stroke-linecap="round"/><path d="M30 160 A120 120 0 0 1 270 160" fill="none" stroke="${p.a}" stroke-width="20" stroke-linecap="round" pathLength="100" stroke-dasharray="${(tf * 100).toFixed(1)} 100" class="arc"/><g style="transform-origin:150px 160px;transform:rotate(${(tf * 180 - 90).toFixed(1)}deg)" class="needle"><line x1="150" y1="160" x2="150" y2="62" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></g><circle cx="150" cy="160" r="9" fill="currentColor"/>`, 'gauge a a2')}<div class="num a a3">${sd.bpm}<span style="font-size:.32em"> BPM</span></div><div class="k a a4">Средний темп вашей музыки. Быстрых треков (от 115 BPM) — ${pct(sd.fast)}.</div>`)],
+        ['camelot', V(0, p => `<div class="k a">Тональность года</div>${svg('0 0 300 300', camel(p), 'clk a a2')}<h1 class="a a3">${sd.key || '—'}</h1><div class="k a a4">Так диджеи обозначают тональность. Чаще всего ваша музыка звучала в ${sd.key || '—'} — ${/A$/.test(sd.key) ? 'минор, чуть задумчивее' : 'мажор, посветлее'}.</div>`)],
+        ['eq', V(1, p => `<div class="k a">Звук вашего года</div><div class="eqv a a2">${[['Бодрость', en], ['Бас', bs], ['Темп', Math.round(tf * 100)], ['Быстрые', Math.round(sd.fast * 100)]].map(([n, v], k) => `<div><b>${v}</b><i style="--h:${Math.max(6, v)}%;--i:${k};background:${k % 2 ? p.b : p.a}"></i><span>${n}</span></div>`).join('')}</div><div class="k a a4">${en > 60 ? 'Громко, бодро и с напором.' : en < 40 ? 'Спокойный, вдумчивый год.' : 'Золотая середина — и отдохнуть, и потанцевать.'}${bs > 60 ? ' И басов вы не жалели.' : ''}</div>`)],
+      ]; }
+    const heat = col => { const st = (new Date(year, 0, 1).getDay() + 6) % 7, m = Math.max(...X.days, 1), cl = [];
+      for (let k = 0; k < st; k++) cl.push('<i style="opacity:0"></i>'); X.days.forEach((v, k) => cl.push(`<i style="--o:${v ? (0.35 + 0.65 * Math.min(1, v / m)).toFixed(2) : 0.1};--d:${(k / 366 * 1.2).toFixed(2)}s;background:${v ? col : 'currentColor'}"></i>`)); return `<div class="heat">${cl.join('')}</div>`; };
+    K.months = [
+      ['blob', V(0, () => `<h2 class="a">Ваш год по месяцам</h2>${vbars(S.mon, [...mo])}<div class="k a a4">Пик — ${MONTHS_F[c.bm]}: ${nf(S.mon[c.bm] / 60)} минут.</div>`)],
+      ['heat', V(0, p => `<h2 class="a">Каждый день ${year}</h2>${heat(p.a)}<div class="k a a4">Клетка — день, чем ярче — тем больше музыки. Рекорд — ${S.streak} ${P(S.streak, 'день', 'дня', 'дней')} подряд.</div>`)],
+      ['wave', V(1, p => `<h2 class="a">Волна вашего года</h2><div class="a a2">${svg('0 0 300 120', area(S.mon, p.a))}</div><div class="axis a a2">${[...mo].map(x => `<span>${x}</span>`).join('')}</div><div class="k a a4">Гребень волны — ${MONTHS_F[c.bm]}, ${nf(S.mon[c.bm] / 60)} минут.</div>`)],
+    ];
+    if (X.disc > 2) { const dt = X.discTop, fr = X.disc / Math.max(1, S.tracks.length);
+      K.disc = [
+        ['blob', V(2, () => `<div class="k a">Открытия года</div><div class="num a a2" data-count="${X.disc}">0</div><h2 class="a a3">${P(X.disc, 'трек вы услышали впервые', 'трека вы услышали впервые', 'треков вы услышали впервые')}</h2><div class="k a a4">${X.newA ? `И ${X.newA} ${P(X.newA, 'новый исполнитель', 'новых исполнителя', 'новых исполнителей')}.` : ''}${dt ? ` Лучшее открытие — «${esc(dt.ti)}».` : ''}</div>`)],
+        ['ring', V(1, p => `<div class="k a">Открытия года</div>${ring(fr, p.a, `<b>${pct(fr)}</b><span>новых</span>`)}<h2 class="a a3">${X.disc} ${P(X.disc, 'новый трек', 'новых трека', 'новых треков')} из ${S.tracks.length}</h2><div class="k a a4">${dt ? `Лучшее открытие — «${esc(dt.ti)}», ${esc(dt.a)}.` : ''}</div>`)],
+      ]; }
+    const mts = X.months.map((id, k) => [k, id]).filter(x => x[1]);
+    if (mts.length >= 3) K.monthTracks = [
+      ['grid', V(0, () => `<h2 class="a">Саундтрек каждого месяца</h2><div class="mg">${mts.map(([k, id], j) => `<div style="--i:${j}"><i style="${cv(tr(id), name(id))}"></i><span style="opacity:.7">${MONTHS_F[k]}</span><span class="ell">${esc(name(id))}</span></div>`).join('')}</div>`)],
+      ['tl', V(0, p => `<h2 class="a">Саундтрек каждого месяца</h2>${hbars(mts.map(([k, id]) => [`<em>${MONTHS_F[k]}</em>${esc(name(id))}`, X.mtS[k], nf(X.mtS[k] / 60) + ' мин']), p.a)}`)],
+    ];
+    const dw = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'], bd = S.dow.indexOf(Math.max(...S.dow));
+    K.days = [
+      ['blob', V(2, () => `<div class="k a">Дней с музыкой</div><div class="num a a2" data-count="${S.days}">0</div><h2 class="a a3">Рекорд — ${S.streak} ${P(S.streak, 'день', 'дня', 'дней')} подряд</h2><div class="k a a4">${S.tracks.length} разных ${P(S.tracks.length, 'трек', 'трека', 'треков')} и ${S.artists.length} ${P(S.artists.length, 'исполнитель', 'исполнителя', 'исполнителей')} за год.</div>`)],
+      ['ring', V(1, p => `<div class="k a">Дней с музыкой</div>${ring(S.days / 365, p.a, `<b>${S.days}</b><span>из 365</span>`)}<h2 class="a a3">Рекорд — ${S.streak} ${P(S.streak, 'день', 'дня', 'дней')} подряд</h2>`)],
+      ['week', V(1, p => `<div class="k a">Ваша неделя</div><h1 class="a a2" style="font-size:clamp(2.4rem,8vh,4.6rem)">${['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'][bd]}</h1><div style="color:${p.a}">${vbars(S.dow, dw)}</div><div class="k a a4">Самый музыкальный день недели. Всего ${S.days} ${P(S.days, 'день', 'дня', 'дней')} с музыкой, рекорд — ${S.streak} подряд.</div>`)],
+    ];
+    // привычки и всё остальное
+    const bits = [];
+    if (X.sess.s > 600) bits.push(['clock', 'Самый длинный заход', nf(X.sess.s / 60) + ' мин', X.sess.n + ' ' + P(X.sess.n, 'трек', 'трека', 'треков') + ' подряд, ' + new Date(X.sess.t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })]);
+    bits.push(['chart', 'На выходных', pct(X.wk), 'всей вашей музыки']);
+    if (X.nightTop) bits.push(['moon', 'Ночной трек', esc(name(X.nightTop)), 'чаще всего звучал после полуночи']);
+    if (X.album) bits.push(['note', 'Альбом года', esc(X.album.al), esc(X.album.a)]);
+    if (X.loyal) bits.push(['heart', 'Верный трек', esc(name(X.loyal.id)), X.loyal.m + ' ' + P(X.loyal.m, 'месяц', 'месяца', 'месяцев') + ' из 12']);
+    if (X.first) bits.push(['play', 'Первый трек года', esc(X.first.ti || name(X.first.i)), new Date(X.first.t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })]);
+    if (X.skipped) bits.push(['next', 'Чаще всего пропускали', esc(X.skipped.title), X.skipped.skips + ' ' + P(X.skipped.skips, 'раз', 'раза', 'раз')]);
+    const dv = X.dev, dsum = dv.c + dv.m + dv.t; if (dsum && (dv.m || dv.t)) bits.push(['devices', 'Где слушали', [['ПК', dv.c], ['телефон', dv.m], ['ТВ', dv.t]].filter(x => x[1]).map(x => x[0] + ' ' + pct(x[1] / dsum)).join(' · '), '']);
+    K.habits = [
+      ['bento', V(0, () => `<h2 class="a">Ваши привычки</h2><div class="bento">${bits.slice(0, 6).map((b, k) => `<div class="${k === 0 || b[2].length > 16 ? 'w' : ''}" style="--i:${k}">${I(b[0])}<span>${b[1]}</span><b class="ell">${b[2]}</b>${b[3] ? `<span>${b[3]}</span>` : ''}</div>`).join('')}</div>`)],
+      ['rows', V(1, p => `<h2 class="a">Ваши привычки</h2><div class="ir">${bits.slice(0, 6).map((b, k) => `<div style="--i:${k}"><i style="background:${p.a}">${I(b[0])}</i><div style="min-width:0"><span>${b[1]}</span><b class="ell">${b[2]}</b></div></div>`).join('')}</div>`)],
+    ];
+    // события «обо всём»
+    const evs = [['spark', ev.party, P(ev.party || 0, 'вечеринка', 'вечеринки', 'вечеринок')], ['chart', ev.partyMin ? Math.round(ev.partyMin / 60) : 0, P(Math.round((ev.partyMin || 0) / 60), 'час вечеринок', 'часа вечеринок', 'часов вечеринок')], ['queue', ev.guestReq, P(ev.guestReq || 0, 'заказ гостей', 'заказа гостей', 'заказов гостей')], ['kphone', ev.guestsMax, 'гостей разом'],
+      ['karaoke', ev.karaoke, 'раз караоке'], ['clock', ev.alarm, P(ev.alarm || 0, 'подъём под музыку', 'подъёма под музыку', 'подъёмов под музыку')], ['moon', ev.sleep, P(ev.sleep || 0, 'таймер сна', 'таймера сна', 'таймеров сна')],
+      ['radio', ev.dj, 'раз — диджей'], ['note', ev.retro, 'раз — ретро-звук'], ['heartF', ev.like, P(ev.like || 0, 'лайк', 'лайка', 'лайков')], ['list', ev.plNew, P(ev.plNew || 0, 'новый плейлист', 'новых плейлиста', 'новых плейлистов')],
+      ['upload', ev.added, P(ev.added || 0, 'трек добавлен', 'трека добавлено', 'треков добавлено')], ['next', ev.skip, P(ev.skip || 0, 'пропуск', 'пропуска', 'пропусков')], ['devices', ev.handoff, 'раз — на другое устройство'], ['home', ev.house, 'раз — весь дом'],
+      ['star', ev.mood, 'раз — музыка под момент'], ['vol', ev.psound, 'раз — звук вечеринки']].filter(x => x[1] > 0);
+    if (X.party > 600) evs.unshift(['spark', Math.round(X.party / 60), 'минут музыки на вечеринках']);
+    if (evs.length >= 3) K.events = [
+      ['badges', V(1, p => `<h2 class="a">Чем ещё был полон год</h2><div class="badges">${evs.slice(0, 9).map((x, k) => `<div style="--i:${k};border-color:${p.a}">${I(x[0])}<b>${nf(x[1])}</b><span>${x[2]}</span></div>`).join('')}</div>`)],
+      ['rows', V(0, p => `<h2 class="a">Чем ещё был полон год</h2><div class="ir">${evs.slice(0, 7).map((x, k) => `<div style="--i:${k}"><i style="background:${p.a}">${I(x[0])}</i><div style="min-width:0"><b>${nf(x[1])}</b><span>${x[2]}</span></div></div>`).join('')}</div>`)],
+    ];
+    // последний слайд — карточка
+    const btns = `<div class="wbtns a a3"><button id="wsPl">Плейлист «Мой топ ${year}»</button><button id="wsAgain">Ещё раз</button><button data-x>Закрыть</button></div>`;
+    const cols = `<div class="cols"><div><b>Топ-исполнители</b>${a5.map((x, k) => `<div>${k + 1}. ${esc(x.a)}</div>`).join('')}</div><div><b>Топ-треки</b>${t5.map((x, k) => `<div>${k + 1}. ${esc(x.ti)}</div>`).join('')}</div></div>`;
+    K.summary = [
+      ['card', () => ({ bg: '#121212', last: true, html: `<div class="card a"><div style="display:flex;gap:14px;align-items:center"><div class="wcv" style="width:110px;${cv(taT, ta.a)}"></div><div><div style="font-weight:800;opacity:.7;font-size:.8rem">MYTUNES · ИТОГИ ${year}</div><div style="font-size:1.6rem;font-weight:900;line-height:1.05">${c.type[2]}</div></div></div>${cols}<div class="cols"><div><b>Минут</b><div style="font-size:1.6rem;font-weight:900">${nf(min)}</div></div><div><b>Дней с музыкой</b><div style="font-size:1.6rem;font-weight:900">${S.days}</div></div></div></div>${btns}` })],
+      ['chart', () => { const p = pal(); return { bg: '#121212', last: true, html: `<div class="card a" style="background:${p.bg};color:${p.color}"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font-weight:800;opacity:.7;font-size:.8rem">MYTUNES · ИТОГИ</div><div style="font-size:1.6rem;font-weight:900;line-height:1.05">${c.type[2]}</div></div><div style="font-size:2.4rem;font-weight:900;line-height:1">${year}</div></div>${svg('0 0 300 70', area(S.mon, p.a, 300, 70))}${cols}<div class="cols"><div><b>Минут</b><div style="font-size:1.5rem;font-weight:900">${nf(min)}</div></div><div><b>${X.snd ? 'Темп' : 'Дней с музыкой'}</b><div style="font-size:1.5rem;font-weight:900">${X.snd ? X.snd.bpm + ' BPM' : S.days}</div></div></div></div>${btns}` }; }],
+    ];
+    // порядок и выбор вариантов: соседние слайды — в разных стилях
+    const order = ['intro', 'minutes', 'topTrack', 'topTracks', 'artist', 'artists', 'listener', 'sound', 'months', 'disc', 'monthTracks', 'days', 'habits', 'events', 'summary'].filter(k => K[k]);
+    let prevStyle = ''; const used = new Set(), out = [];
+    for (const k of order) { let vs = K[k].filter(v => v[0] !== prevStyle); const fresh = vs.filter(v => !used.has(v[0])); if (fresh.length) vs = fresh; if (!vs.length) vs = K[k];
+      const v = pick(vs); prevStyle = v[0]; if (v[0] !== 'blob') used.add(v[0]); const sl = v[1](); sl.style = v[0]; sl.kind = k; out.push(sl); }
+    return out;
   },
 };
 /* =====================================================================
@@ -1514,7 +1725,7 @@ const Player = {
     if (Connect.lead && manual) return Connect.send(Connect.lead, { type: 'next' });
     // пропуск: трек переключили вручную, не дослушав до половины (и до 30 секунд) — учитывается в рекомендациях
     const t = this.track, ct = this.el.currentTime;
-    if (manual && t && !this.pendingStart && ct > 1 && ct < Math.min(30, (this.el.duration || 60) * 0.5)) { t.skips = (t.skips || 0) + 1; Storage.put('tracks', t).catch(() => {}); }
+    if (manual && t && !this.pendingStart && ct > 1 && ct < Math.min(30, (this.el.duration || 60) * 0.5)) { t.skips = (t.skips || 0) + 1; Yr.ev('skip'); Storage.put('tracks', t).catch(() => {}); }
     const n = Queue.peek(manual); if (n < 0) { this.pause(); this.el.currentTime = 0; return; }
     Queue.advance(n); this.load(true);
   },
@@ -1817,7 +2028,7 @@ const UI = {
     this.bindCards(m); this.bindDropZone(); Mood.bind(m);
   },
   setDj(on, quiet) {
-    Player.dj = on; LS.set('dj', on);
+    if (on && !Player.dj && !quiet) Yr.ev('dj'); Player.dj = on; LS.set('dj', on);
     if (on && Player.lite) { Player.lite = false; clearInterval(Player.fadeTimer); Player.graph(); }
     $$('[data-dj]').forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.textContent = 'Переходы как у диджея: ' + (on ? 'вкл' : 'выкл'); });
     if (on && Player.track) { Analyzer.get(Player.track); const nx = Library.get(Queue.list[Queue.peek(false)]); if (nx) Analyzer.get(nx); }
@@ -2026,36 +2237,7 @@ const UI = {
     const min = Math.round(S.sec / 60), ta = S.artists[0], tt = S.tracks[0], taT = Library.list().find(t => t.artist === ta.a && t.cover), ttT = Library.get(tt.id);
     const bh = S.hour.indexOf(Math.max(...S.hour)), bm = S.mon.indexOf(Math.max(...S.mon)), mx = Math.max(...S.mon, 1);
     const type = [[0, 5, 'Ночная сова', 'пока все спят'], [5, 12, 'Ранняя пташка', 'с самого утра'], [12, 18, 'Дневной слушатель', 'днём, в разгар дел'], [18, 24, 'Вечерний меломан', 'по вечерам']].find(([a, b]) => bh >= a && bh < b);
-    const cv = (t, name) => coverCSS(t, name), blob = (c, x, y, z, d = 0) => `<div class="blob" style="background:${c};width:${z}px;height:${z}px;left:${x}%;top:${y}%;animation-delay:-${d}s"></div>`;
-    const list = (items, kind) => `<div class="wl">${items.map((x, k) => { const t = kind === 't' ? Library.get(x.id) : Library.list().find(y => y.artist === x.a && y.cover);
-      return `<div style="--i:${k}"><span class="n">${k + 1}</span><div class="c ${kind === 'a' ? 'round' : ''}" style="${cv(t, kind === 't' ? x.ti : x.a)}"></div><div style="min-width:0"><b>${esc(kind === 't' ? x.ti : x.a)}</b><span>${kind === 't' ? esc(x.a) + ' · ' + x.n + ' ' + plural(x.n, 'раз', 'раза', 'раз') : nf(x.s / 60) + ' мин'}</span></div></div>`; }).join('')}</div>`;
-    const slides = [
-      { bg: '#1e3264', html: `${blob('#f573a0', -10, 8, 260)}${blob('#ffc864', 60, 62, 300, 2)}${blob('#1ed760', 70, -6, 160, 4)}
-        <div class="k a">MyTunes · Итоги</div><h1 class="a a2" style="font-size:clamp(4rem,18vh,9rem)">${year}</h1><h2 class="a a3">Ваш год<br>в музыке</h2><div class="k a a4">${TV ? 'Стрелки пульта: вправо — дальше, влево — назад' : 'Нажимайте справа — дальше, слева — назад'}</div>` },
-      { bg: '#ff4632', html: `${blob('#ffcfd2', 55, -10, 280)}${blob('#9b1d20', -20, 70, 320, 3)}
-        <div class="k a">В этом году вы слушали</div><div class="num a a2" data-count="${min}">0</div><h2 class="a a3">${plural(min, 'минуту', 'минуты', 'минут')} музыки</h2>
-        <div class="k a a4">Это ${nf(min / 60)} ч — как ${Math.max(1, Math.round(min / 110))} ${plural(Math.max(1, Math.round(min / 110)), 'полнометражный фильм', 'полнометражных фильма', 'полнометражных фильмов')} подряд.</div>` },
-      { bg: '#509bf5', html: `${blob('#1e3264', 50, 66, 380)}<div class="sq" style="width:220px;height:220px;border:22px solid #c4f0ff66;right:-60px;top:6%"></div>
-        <div class="k a">Ваш трек №1</div><div class="wcv a" style="${cv(ttT, tt.ti)}"></div><h2 class="a a3">${esc(tt.ti)}</h2><div class="k a a4">${esc(tt.a)} · вы включали его ${tt.n} ${plural(tt.n, 'раз', 'раза', 'раз')}</div>` },
-      { bg: '#1ed760', color: '#000', html: `${blob('#ffffff55', 62, -8, 240)}<h2 class="a">Ваши топ-треки</h2>${list(S.tracks.slice(0, 5), 't')}` },
-      { bg: '#f573a0', html: `${blob('#ffc864', -16, 60, 280)}${blob('#a72d5f', 58, -6, 240, 2)}
-        <div class="k a">Исполнитель года</div><div class="wcv round a" style="${cv(taT, ta.a)}"></div><h1 class="a a3" style="font-size:clamp(2.2rem,7.5vh,4.4rem)">${esc(ta.a)}</h1>
-        <div class="k a a4">${nf(ta.s / 60)} минут и ${ta.ids.size} ${plural(ta.ids.size, 'трек', 'трека', 'треков')}. Вы — настоящий фанат.</div>` },
-      { bg: '#af2896', html: `${blob('#f037a5', 60, 70, 300)}<h2 class="a">Ваши топ-исполнители</h2>${list(S.artists.slice(0, 5), 'a')}` },
-      { bg: '#2d46b9', color: '#fff36d', html: `${blob('#1e3264', -20, -10, 320)}<div class="sq" style="width:180px;height:180px;border-radius:50%;border:16px dashed #fff36d55;right:-40px;bottom:8%"></div>
-        <div class="k a">Ваш тип слушателя</div><h1 class="a a2" style="font-size:clamp(2.4rem,8vh,4.8rem)">${type[2]}</h1><div class="num a a3">${String(bh).padStart(2, '0')}:00</div>
-        <div class="k a a4">Чаще всего музыка звучит ${type[3]}. А самый музыкальный месяц — ${MONTHS_F[bm]}.</div>` },
-      { bg: '#ffc864', color: '#3c1e00', html: `<h2 class="a">Ваш год по месяцам</h2><div class="wm">${S.mon.map((v, k) => `<div><i style="--i:${k};--h:${Math.max(2, v / mx * 100).toFixed(0)}%"></i><span>${'ЯФМАМИИАСОНД'[k]}</span></div>`).join('')}</div>
-        <div class="k a a4">Пик — ${MONTHS_F[bm]}: ${nf(S.mon[bm] / 60)} минут.</div>` },
-      { bg: '#7358ff', html: `${blob('#c4f0ff55', 50, -10, 260)}${blob('#2e1c6e', -20, 64, 300, 2)}
-        <div class="k a">Дней с музыкой</div><div class="num a a2" data-count="${S.days}">0</div><h2 class="a a3">Рекорд — ${S.streak} ${plural(S.streak, 'день', 'дня', 'дней')} подряд</h2>
-        <div class="k a a4">${S.tracks.length} разных ${plural(S.tracks.length, 'трек', 'трека', 'треков')} и ${S.artists.length} ${plural(S.artists.length, 'исполнитель', 'исполнителя', 'исполнителей')} за год.</div>` },
-      { bg: '#121212', last: true, html: `<div class="card a"><div style="display:flex;gap:14px;align-items:center"><div class="wcv" style="width:110px;${cv(taT, ta.a)}"></div>
-          <div><div style="font-weight:800;opacity:.7;font-size:.8rem">MYTUNES · ИТОГИ ${year}</div><div style="font-size:1.6rem;font-weight:900;line-height:1.05">${type[2]}</div></div></div>
-          <div class="cols"><div><b>Топ-исполнители</b>${S.artists.slice(0, 5).map((x, k) => `<div>${k + 1}. ${esc(x.a)}</div>`).join('')}</div><div><b>Топ-треки</b>${S.tracks.slice(0, 5).map((x, k) => `<div>${k + 1}. ${esc(x.ti)}</div>`).join('')}</div></div>
-          <div class="cols"><div><b>Минут</b><div style="font-size:1.6rem;font-weight:900">${nf(min)}</div></div><div><b>Дней с музыкой</b><div style="font-size:1.6rem;font-weight:900">${S.days}</div></div></div></div>
-        <div class="wbtns a a3"><button id="wsPl">Плейлист «Мой топ ${year}»</button><button id="wsAgain">Ещё раз</button><button data-x>Закрыть</button></div>` },
-    ];
+    const slides = Wrap.slides(year, S, { min, ta, tt, taT, ttT, bh, bm, mx, type });
     $('#wst')?.remove();
     const w = document.createElement('div'); w.id = 'wst'; w.className = 'modal'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', `Итоги ${year}`);
     w.innerHTML = `<div class="stage"><div class="wbars">${slides.map(() => '<i><b></b></i>').join('')}</div><button class="wx" data-x aria-label="Закрыть">✕</button>
@@ -2096,6 +2278,23 @@ const UI = {
     if (!Player.track || Player.el.paused) { const ids = S.tracks.map(y => y.id).filter(y => Library.get(y)).slice(0, 5); if (ids.length) { Queue.set(ids, 0); Player.load(true); } }
     LS.set('wrapSeen' + year, 1); show(0);
   },
+  // «Всё о вашем годе» на странице итогов: звук, открытия, привычки, устройства, вечеринки и прочее
+  wrapFacts(year, S) {
+    const X = Wrap.facts(year, Stats.range(String(year)), S), ev = X.ev, P = plural, nm = id => Library.get(id)?.title || S.tracks.find(x => x.id === id)?.ti || '?', c = [];
+    const add = (k, v, sub = '') => c.push('<div class="wf"><span>' + k + '</span><b>' + v + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>');
+    add('Прослушиваний', nf(S.plays), S.tracks.length + ' ' + P(S.tracks.length, 'разный трек', 'разных трека', 'разных треков'));
+    if (X.snd) { add('Средний темп', X.snd.bpm + ' BPM', 'быстрых ' + Math.round(X.snd.fast * 100) + '%'); if (X.snd.key) add('Тональность года', X.snd.key, /A$/.test(X.snd.key) ? 'минор' : 'мажор'); add('Бодрость', Math.round(X.snd.energy * 100) + '%', 'бас ' + Math.round(X.snd.bass * 100) + '%'); }
+    if (X.disc) add('Открытия', nf(X.disc), X.discTop ? 'лучшее — ' + esc(X.discTop.ti) : '');
+    if (X.newA) add('Новые исполнители', X.newA);
+    if (X.sess.s > 600) add('Самый длинный заход', nf(X.sess.s / 60) + ' мин', X.sess.n + ' ' + P(X.sess.n, 'трек', 'трека', 'треков'));
+    add('На выходных', Math.round(X.wk * 100) + '%');
+    if (X.album) add('Альбом года', esc(X.album.al), esc(X.album.a));
+    if (X.nightTop) add('Ночной трек', esc(nm(X.nightTop)));
+    if (X.loyal) add('Верный трек', esc(nm(X.loyal.id)), X.loyal.m + ' ' + P(X.loyal.m, 'месяц', 'месяца', 'месяцев') + ' из 12');
+    const dv = X.dev, ds = dv.c + dv.m + dv.t; if (ds && (dv.m || dv.t)) add('Где слушали', [['ПК', dv.c], ['телефон', dv.m], ['ТВ', dv.t]].filter(x => x[1]).map(x => x[0] + ' ' + Math.round(x[1] / ds * 100) + '%').join(' · '));
+    for (const [k, l] of [['party', 'Вечеринок'], ['guestReq', 'Заказов гостей'], ['karaoke', 'Караоке'], ['alarm', 'Подъёмов под музыку'], ['sleep', 'Таймеров сна'], ['dj', 'Режим диджея'], ['like', 'Лайков'], ['plNew', 'Новых плейлистов'], ['added', 'Добавлено треков'], ['skip', 'Пропусков'], ['handoff', 'Переездов музыки'], ['house', 'Весь дом'], ['mood', 'Музыка под момент']]) if (ev[k]) add(l, nf(ev[k]));
+    return '<section class="ws in" style="background:linear-gradient(135deg,#232526,#414345)"><h2>Всё о вашем ' + year + '</h2><div class="wfs">' + c.join('') + '</div></section>';
+  },
   wrapped(year) {
     this.setHeader('#5a1e6e'); this.list = [];
     const S = Stats.agg(Stats.range(String(year))), m = $('#main'), years = Stats.years();
@@ -2122,6 +2321,7 @@ const UI = {
       ${sl('linear-gradient(135deg,#118ab2,#073b4c)', `<p>Ваш тип слушателя</p><h2>${part[2]}</h2><p>${part[3]} Пик — около ${bh}:00.</p>
         <p>Самый музыкальный месяц — <b>${MONTHS_F[bm]}</b>${bd ? `, самый насыщенный день — <b>${bd.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</b> (${nf(S.bestDay[1] / 60)} мин)` : ''}.</p>
         <p>Рекорд: ${S.streak} ${plural(S.streak, 'день', 'дня', 'дней')} подряд с музыкой. ${variety > .6 ? 'Вы любите открывать новое — почти каждый раз звучит другой трек.' : variety > .3 ? 'У вас баланс между любимым и новым.' : 'Вы верны любимым трекам и слушаете их снова и снова.'}</p>`)}
+      ${this.wrapFacts(year, S)}
       ${sl('linear-gradient(135deg,#ffb703,#fb8500)', `<h2>Соберём это в плейлист?</h2><p>Треки из вашего топа ${year} года — в одном плейлисте.</p><div class="chips" style="margin-top:12px"><button class="btn" id="wPl" style="background:#000;color:#fff">Создать «Мой топ ${year}»</button></div>`)}
     </div>`;
     this.bindTop($('#wTop'));
@@ -3532,7 +3732,7 @@ const Connect = {
     const from = Math.max(0, Queue.i - 50), items = Queue.list.slice(from, from + 300).map(id => Library.get(id)).filter(Boolean)
       .map(x => ({ id: x.id, fileName: x.fileName, size: x.size, title: x.title, artist: x.artist }));
     const index = Math.max(0, items.findIndex(x => x.id === t.id));
-    await this.send(to, { type: 'load', items, index, pos: Player.el.currentTime || 0, play: true, fromName: this.myName() });
+    Yr.ev('handoff'); await this.send(to, { type: 'load', items, index, pos: Player.el.currentTime || 0, play: true, fromName: this.myName() });
     Player.pause();
   },
   async load(c) {
@@ -3610,7 +3810,7 @@ const Connect = {
       if (pick.state?.lead) await this.send(pick.id, { type: 'follow', lead: '' });
       for (const d of list) if (d.id !== pick.id) await this.send(d.id, { type: 'follow', lead: pick.id });
       if (!pick.state?.playing) await this.send(pick.id, { type: 'play' });
-      toast('Весь дом играет с «' + pick.name + '»');
+      Yr.ev('house'); toast('Весь дом играет с «' + pick.name + '»');
     } else if (!H) return;
     else if (a === 'play' || a === 'pause' || a === 'next') await this.send(H, { type: a });
     else if (a === 'in') await this.send(id, { type: 'follow', lead: H });
@@ -3651,7 +3851,7 @@ const Connect = {
     let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
     catch { return toast('Нет доступа к микрофону — разрешите его MyTunes', 1); }
     const name = id => this.devices.find(x => x.id === id)?.name || '?', say = m => { this.calMsg = m; this.renderPanel(); };
-    const was = !!this.devices.find(d => d.id === H)?.state?.playing, res = {}; this.cal = true;
+    const was = !!this.devices.find(d => d.id === H)?.state?.playing, res = {}; this.cal = true; Yr.ev('calib');
     const ctx = new (window.AudioContext || window.webkitAudioContext)(), sr = ctx.sampleRate, B = Math.max(1, Math.round(sr / 1000)), bm = B / sr * 1000;
     const src = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 1, 1), mute = ctx.createGain(); mute.gain.value = 0;
     const bins = []; let acc = 0, cnt = 0, total = 0, prev = 0, t0 = Infinity;
@@ -3848,7 +4048,7 @@ const Retro = {
   mode: LS.get('retro', 'off'), k: LS.get('retroK', 0.6), n: null, bufs: {}, ej: false, _sw: 0, _tm: [],
   MODES: { off: 'Обычное', tape: 'Кассета', vinyl: 'Пластинка' },
   set(m) {
-    if (!this.MODES[m]) m = 'off'; this.mode = m; LS.set('retro', m);
+    if (!this.MODES[m]) m = 'off'; if (m !== 'off' && m !== this.mode) Yr.ev('retro'); this.mode = m; LS.set('retro', m);
     if (m !== 'off' && Player.lite) { Player.lite = false; clearInterval(Player.fadeTimer); Player.graph(); } // на телефоне эффект требует Web Audio
     this.apply(); this.deck(); this.ui();
     toast(m === 'off' ? 'Обычное звучание' : 'Звучание: ' + this.MODES[m].toLowerCase());
@@ -4011,7 +4211,7 @@ const Sleep = {
   left() { return this.endOfTrack ? 'end' : this.end ? Math.max(1000, this.end - Date.now()) : 0; },
   fmt(v) { return v === 'end' ? 'в конце трека' : 'через ' + Math.max(1, Math.round(v / 60e3)) + ' мин'; },
   set(v, quiet) {
-    clearTimeout(this.timer); this.end = 0; this.endOfTrack = false;
+    if (v) Yr.ev('sleep'); clearTimeout(this.timer); this.end = 0; this.endOfTrack = false;
     if (v === 'end') this.endOfTrack = true;
     else if (+v > 0) { this.end = Date.now() + v * 60e3; this.timer = setTimeout(() => this.fire(), v * 60e3); }
     this.sync(); Connect.changed();
@@ -4204,7 +4404,7 @@ const Mood = {
     return { name: hit.find(p => p.n)?.n || '', g, arc: hit.find(p => p.arc)?.arc || 'flat', calm: hit.some(p => p.calm), words, any: hit.length > 0 };
   },
   /* → { name, tracks } */
-  async make(text, onStep) {
+  async make(text, onStep) { Yr.ev('mood');
     const q = this.parse(text), all = Library.list(); if (!all.length) return { name: '', tracks: [] };
     const txt = t => [t.title, t.artist, t.album, t.genre || ''].join(' ').toLowerCase().replace(/ё/g, 'е');
     const byWord = t => q.words.reduce((s, w) => s + (txt(t).includes(w) ? 1 : 0), 0);
@@ -4279,7 +4479,7 @@ const Karaoke = {
   apply(n = this.n) { if (!n) return; const t = n.ctx.currentTime, on = this.on || n.force;
     n.dry.gain.setTargetAtTime(on ? this.voice : 1, t, 0.04); n.wet.gain.setTargetAtTime(on ? 0.9 * (1 - this.voice) : 0, t, 0.04); },
   async toggle(on = !this.on) {
-    this.on = on; document.documentElement.classList.toggle('karaoke', on); $$('[data-kar]').forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    if (on && !this.on) Yr.ev('karaoke'); this.on = on; document.documentElement.classList.toggle('karaoke', on); $$('[data-kar]').forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     if (on && Player.lite) { Player.lite = false; clearInterval(Player.fadeTimer); Player.graph(); }
     this.apply(); this.bar();
     if (on) { UI.toggleFull(true); UI.toggleLyrics(true); toast('Караоке: голос убран — пойте по тексту'); this.check(); }
@@ -4331,7 +4531,7 @@ const Alarm = {
     if (Analyzer.has(all[0]) || all.some(t => Analyzer.has(t))) { const r = await Mood.make('утро'); if (r.tracks.length) return r.tracks; }
     return all.sort(() => Math.random() - 0.5);
   },
-  async ring(snoozed) {
+  async ring(snoozed) { if (!snoozed) Yr.ev('alarm');
     const ts = await this.pick(); if (!ts.length) return;
     clearInterval(this.ramp); const target = Math.max(0.1, Math.min(1, this.a.vol || 0.6)), mins = Math.max(1, this.a.fade || 10), t0 = Date.now();
     Player.muted = false; Player.volume = 0.01; Player.applyVolume();
@@ -4459,7 +4659,7 @@ const PSound = {
   },
   /* вечеринка началась или звук включили посреди неё */
   begin(fresh) {
-    if (!this.active()) return; if (fresh || !this.t0) this.t0 = Date.now();
+    if (!this.active()) return; if (fresh || !this.t0) { this.t0 = Date.now(); Yr.ev('psound'); }
     if (Player.lite) { Player.lite = false; clearInterval(Player.fadeTimer); } Player.graph();
     this._rate = Player.el.playbackRate || 1;
     clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 1000); this.tick();
@@ -4835,7 +5035,7 @@ const Party = {
   },
   async start() {
     if (this.guestsOn && !(await this.openGuests())) return;
-    this.on = true; this.req = []; this.pend = []; this.guests.clear(); this.cur = null;
+    this.on = true; this.req = []; this.pend = []; this.guests.clear(); this.cur = null; Yr.ev('party'); this.t0p = Date.now();
     document.documentElement.classList.add('party'); $('#partyBtn')?.classList.add('on');
     clearInterval(this.timer); this.timer = setInterval(() => this.push(), 1000);
     this.useSrc(true);
@@ -4890,7 +5090,7 @@ const Party = {
     this.warmIds = ids;
   },
   async stop() {
-    const had = !!this.tok; this.on = false; this.pool = null; clearInterval(this.timer); PSound.end(); await this.closeGuests(); Bass.stop(); if (this.djWas === false) { UI.setDj(false, true); this.djWas = undefined; }
+    if (this.on && this.t0p) Yr.ev('partyMin', Math.round((Date.now() - this.t0p) / 60e3)); const had = !!this.tok; this.on = false; this.pool = null; clearInterval(this.timer); PSound.end(); await this.closeGuests(); Bass.stop(); if (this.djWas === false) { UI.setDj(false, true); this.djWas = undefined; }
     document.documentElement.classList.remove('party'); $('#partyBtn')?.classList.remove('on'); $('#partyQR')?.remove(); $('#partyDlg')?.remove();
     toast(had ? 'Вечеринка окончена — ссылка для гостей больше не работает' : 'Вечеринка окончена');
   },
@@ -4908,7 +5108,7 @@ const Party = {
     return { now: t ? { ...this.mini(t), by: this.cur?.id === t.id ? this.cur.by : '', dur: el.duration || t.duration || 0, pos: el.currentTime || 0, playing: !el.paused, at: Date.now(), color: this.color } : null,
       up, disco: this.disco, guests: this.active(), bass: this.type === 'bass' ? Math.round(Bass.db) : 0 };
   },
-  push() { if (!this.on) return; if (this.tok) App.api.partyState(JSON.stringify(this.state())); this.drawList(); if (Date.now() - (this._cc || 0) > 3000) { this._cc = Date.now(); Connect.changed(); } },
+  push() { if (!this.on) return; if (this.guests.size) Yr.max('guestsMax', this.active()); if (this.tok) App.api.partyState(JSON.stringify(this.state())); this.drawList(); if (Date.now() - (this._cc || 0) > 3000) { this._cc = Date.now(); Connect.changed(); } },
   /* очередь: треки гостей — сразу после текущего */
   arrange() {
     const ids = new Set(this.req.map(r => r.id)), head = Queue.list.slice(0, Queue.i + 1), tail = Queue.list.slice(Queue.i + 1).filter(id => !ids.has(id));
@@ -4965,7 +5165,7 @@ const Party = {
       if (this.req.filter(x => x.g === g.g).length + this.pend.filter(x => x.g === g.g).length >= 3) return { status: 429 };
       const r = { id: t.id, by: g.name, g: g.g, at: Date.now(), votes: new Set() };
       if (this.approve) { this.pend.push(r); this.drawList(); toast(`${g.name} предлагает «${t.title}» — одобрите в панели вечеринки`); return J({ pending: true }); }
-      this.req.push(r); this.arrange(); toast(`${g.name} заказывает «${t.title}»`);
+      this.req.push(r); this.arrange(); Yr.ev('guestReq'); toast(`${g.name} заказывает «${t.title}»`);
       return J({ place: Math.max(1, Queue.list.indexOf(t.id, Queue.i + 1) - Queue.i), state: this.state() });
     }
     return { status: 404 };
