@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Скачать последнюю версию
+    url: https://github.com/KnpSrb/mytunes/releases/latest
+    about: Windows, Mac, Android и Google TV

@@ -1550,7 +1550,7 @@ const Wrap = {
       ['rows', V(0, p => `<h2 class="a">Чем ещё был полон год</h2><div class="ir">${evs.slice(0, 7).map((x, k) => `<div style="--i:${k}"><i style="background:${p.a}">${I(x[0])}</i><div style="min-width:0"><b>${nf(x[1])}</b><span>${x[2]}</span></div></div>`).join('')}</div>`)],
     ];
     // последний слайд — карточка
-    const btns = `<div class="wbtns a a3"><button id="wsPl">Плейлист «Мой топ ${year}»</button><button id="wsAgain">Ещё раз</button><button data-x>Закрыть</button></div>`;
+    const btns = `<div class="wbtns a a3">${TV ? '' : '<button id="wsShare">Поделиться</button>'}<button id="wsPl">Плейлист «Мой топ ${year}»</button><button id="wsAgain">Ещё раз</button><button data-x>Закрыть</button></div>`;
     const cols = `<div class="cols"><div><b>Топ-исполнители</b>${a5.map((x, k) => `<div>${k + 1}. ${esc(x.a)}</div>`).join('')}</div><div><b>Топ-треки</b>${t5.map((x, k) => `<div>${k + 1}. ${esc(x.ti)}</div>`).join('')}</div></div>`;
     K.summary = [
       ['card', () => ({ bg: '#121212', last: true, html: `<div class="card a"><div style="display:flex;gap:14px;align-items:center"><div class="wcv" style="width:110px;${cv(taT, ta.a)}"></div><div><div style="font-weight:800;opacity:.7;font-size:.8rem">MYTUNES · ИТОГИ ${year}</div><div style="font-size:1.6rem;font-weight:900;line-height:1.05">${c.type[2]}</div></div></div>${cols}<div class="cols"><div><b>Минут</b><div style="font-size:1.6rem;font-weight:900">${nf(min)}</div></div><div><b>Дней с музыкой</b><div style="font-size:1.6rem;font-weight:900">${S.days}</div></div></div></div>${btns}` })],
@@ -1562,6 +1562,90 @@ const Wrap = {
     for (const k of order) { let vs = K[k].filter(v => v[0] !== prevStyle); const fresh = vs.filter(v => !used.has(v[0])); if (fresh.length) vs = fresh; if (!vs.length) vs = K[k];
       const v = pick(vs); prevStyle = v[0]; if (v[0] !== 'blob') used.add(v[0]); const sl = v[1](); sl.style = v[0]; sl.kind = k; out.push(sl); }
     return out;
+  },
+};
+/* Поделиться итогами года: картинка 1080×1920 для сторис — минуты, исполнитель, топ-треки, год по месяцам,
+   и внизу QR-код со ссылкой на MyTunes, чтобы друзья могли поставить плеер. */
+const SITE = 'https://github.com/KnpSrb/mytunes';
+// ссылки наружу: на компьютере — в браузере, на Android — в системном браузере
+const openExt = url => App.api?.openUrl ? App.api.openUrl(url) : window.open(url, '_blank');
+const Feedback = {
+  ver() { return NATIVE ? Native.version : App.version; },
+  where() { return TV ? 'Google TV / Android TV' : NATIVE ? 'Android (телефон)' : /Mac/.test(navigator.platform) ? 'Mac' : App.api ? 'Windows' : 'Браузер'; },
+  url(kind) { return kind === 'bug' ? `${SITE}/issues/new?template=bug.yml&version=${encodeURIComponent(this.ver() || '')}&platform=${encodeURIComponent(this.where())}` : `${SITE}/issues/new?template=idea.yml`; },
+  html() { return TV || DEMO ? '' : `<div class="line"><div><b>Нашли ошибку или есть идея?</b><div class="muted sm">Откроется страница MyTunes на GitHub — версия и устройство подставятся сами</div></div><div class="chips"><button class="pill" data-fb="bug">Сообщить об ошибке</button><button class="pill" data-fb="idea">Предложить идею</button></div></div>`; },
+};
+const WrapShare = {
+  F: (w, px) => `${w} ${px}px Inter, system-ui, "Segoe UI", Roboto, sans-serif`,
+  fit(g, text, maxW, w, px, min = 28) { text = String(text); for (; px > min; px -= 2) { g.font = this.F(w, px); if (g.measureText(text).width <= maxW) return text; }
+    g.font = this.F(w, min); while (text.length > 1 && g.measureText(text + '…').width > maxW) text = text.slice(0, -1); return text + '…'; },
+  img(src) { return new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); },
+  facts(year) {
+    const S = Stats.agg(Stats.range(String(year))); if (!S.n) return null;
+    const bh = S.hour.indexOf(Math.max(...S.hour)), type = bh < 5 ? 'Ночная сова' : bh < 12 ? 'Ранняя пташка' : bh < 18 ? 'Дневной слушатель' : 'Вечерний меломан';
+    return { S, min: Math.round(S.sec / 60), ta: S.artists[0], tt: S.tracks[0], type };
+  },
+  text(year) { const f = this.facts(year); if (!f) return '';
+    return `Мои итоги ${year} в MyTunes: ${nf(f.min)} ${plural(f.min, 'минута', 'минуты', 'минут')} музыки, исполнитель года — ${f.ta.a}, трек года — «${f.tt.ti}». Бесплатный плеер для компьютера, телефона и ТВ: ${SITE}`; },
+  async draw(year, k = 0) {
+    const f = this.facts(year); if (!f) return null; const { S, min, ta } = f;
+    const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const p = Wrap.PAL[k % Wrap.PAL.length], bg = p[0], A = p[1], B = p[2], T = p[3] || '#fff', X = 90;
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    for (const [x, y, r, col] of [[900, 140, 380, A], [120, 1240, 460, B]]) { g.globalAlpha = 0.4; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } g.globalAlpha = 1;
+    g.fillStyle = T; g.textBaseline = 'alphabetic';
+    g.font = this.F(800, 38); g.globalAlpha = 0.85; g.fillText('MYTUNES · ИТОГИ', X, 170); g.globalAlpha = 1;
+    g.font = this.F(900, 230); g.fillText(String(year), X - 8, 390);
+    // тип слушателя — плашка
+    g.font = this.F(800, 44); const tw = g.measureText(f.type).width + 64; g.fillStyle = A; g.beginPath(); g.roundRect(X, 440, tw, 84, 42); g.fill(); g.fillStyle = bg; g.fillText(f.type, X + 32, 497);
+    g.fillStyle = T; g.font = this.F(900, 200); g.fillText(nf(min), X - 6, 770);
+    g.font = this.F(800, 54); g.fillText(plural(min, 'минута', 'минуты', 'минут') + ' музыки · ' + S.days + ' ' + plural(S.days, 'день', 'дня', 'дней'), X, 850);
+    // исполнитель года с обложкой
+    const cov = await this.img(coverURL(Library.list().find(t => t.artist === ta.a && t.cover)));
+    const cx = W - X - 110, cy = 1010; g.save(); g.beginPath(); g.arc(cx, cy, 110, 0, 7); g.clip();
+    if (cov) { const s = Math.max(220 / cov.width, 220 / cov.height); g.drawImage(cov, cx - cov.width * s / 2, cy - cov.height * s / 2, cov.width * s, cov.height * s); } else { g.fillStyle = A; g.fillRect(cx - 110, cy - 110, 220, 220); }
+    g.restore(); g.fillStyle = T;
+    g.font = this.F(800, 36); g.globalAlpha = 0.8; g.fillText('ИСПОЛНИТЕЛЬ ГОДА', X, 970); g.globalAlpha = 1;
+    const an = this.fit(g, ta.a, W - 2 * X - 260, 900, 84); g.fillText(an, X, 1060);
+    g.font = this.F(700, 36); g.globalAlpha = 0.8; g.fillText(nf(ta.s / 60) + ' мин · ' + Math.round(ta.s / S.sec * 100) + '% вашей музыки', X, 1112); g.globalAlpha = 1;
+    // топ-треки
+    g.font = this.F(800, 36); g.globalAlpha = 0.8; g.fillText('ТОП-ТРЕКИ', X, 1220); g.globalAlpha = 1;
+    S.tracks.slice(0, 5).forEach((x, i) => { const y = 1270 + i * 58; g.font = this.F(900, 46); g.fillStyle = A; g.fillText(String(i + 1), X, y); g.fillStyle = T;
+      const tt = this.fit(g, x.ti + ' — ' + x.a, W - 2 * X - 70, 700, 44, 30); g.fillText(tt, X + 60, y); });
+    // год по месяцам
+    const m = Math.max(...S.mon, 1), bw = (W - 2 * X) / 12;
+    S.mon.forEach((v, i) => { const h = Math.max(6, v / m * 80); g.fillStyle = i === S.mon.indexOf(m) ? A : T; g.globalAlpha = i === S.mon.indexOf(m) ? 1 : 0.55; g.beginPath(); g.roundRect(X + i * bw + 6, 1615 - h, bw - 12, h, 8); g.fill(); });
+    g.globalAlpha = 1;
+    // низ: QR и приглашение
+    const qy = 1660, M = QR.matrix(SITE), n = M.length, qs = 200, cell = qs / (n + 4);
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(X, qy, qs + 20, qs + 20, 22); g.fill(); g.fillStyle = '#000';
+    M.forEach((row, y) => row.forEach((on, x) => { if (on) g.fillRect(X + 10 + (x + 2) * cell, qy + 10 + (y + 2) * cell, Math.ceil(cell), Math.ceil(cell)); }));
+    g.fillStyle = T; g.font = this.F(900, 54); g.fillText('Слушаю в MyTunes', X + qs + 60, qy + 78);
+    g.font = this.F(700, 31); g.globalAlpha = 0.85; g.fillText('Бесплатный плеер для ПК, телефона и ТВ', X + qs + 60, qy + 132);
+    g.font = this.F(700, 30); g.fillText(SITE.replace(/^https:\/\//, ''), X + qs + 60, qy + 182); g.globalAlpha = 1;
+    return new Promise(r => c.toBlob(b => r(b), 'image/png'));
+  },
+  b64(blob) { return new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); }); },
+  async open(year) {
+    if (!this.facts(year)) return toast(`За ${year} год пока ничего`, 1);
+    let k = Math.floor(Math.random() * Wrap.PAL.length), blob = null, url = '';
+    const w = document.createElement('div'); w.className = 'modal'; w.id = 'wshare'; const prev = document.activeElement;
+    w.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-label="Поделиться итогами"><h3>Поделиться итогами ${year}</h3>
+      <p class="muted sm" style="margin:0 0 10px">Картинка для сторис и чатов. Внизу — QR-код со ссылкой на MyTunes, чтобы друзья тоже могли его поставить.</p>
+      <div style="display:grid;place-items:center"><img id="wsImg" alt="Итоги года" style="width:min(260px,60vw);aspect-ratio:9/16;border-radius:12px;background:#222;box-shadow:0 10px 30px #0006"></div>
+      <div class="chips" style="margin-top:12px;justify-content:center">${NATIVE ? '<button class="pill" id="wsSend">Отправить</button>' : '<button class="pill" id="wsSave">Сохранить картинку</button><button class="pill" id="wsCopy">Скопировать картинку</button>'}<button class="pill" id="wsText">Скопировать текст и ссылку</button><button class="pill" id="wsNext">Другой цвет</button></div>
+      <div class="actions"><button class="btn ghost" data-x>Закрыть</button></div></div>`;
+    document.body.append(w);
+    const close = () => { w.remove(); if (url) URL.revokeObjectURL(url); prev?.focus?.({ preventScroll: true }); };
+    const render = async () => { blob = await this.draw(year, k); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob); const im = $('#wsImg', w); if (im) im.src = url; };
+    const done = () => Yr.ev('share');
+    $('[data-x]', w).onclick = close; w.onclick = e => e.target === w && close(); w.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    $('#wsNext', w).onclick = () => { k++; render(); };
+    $('#wsText', w).onclick = async () => { try { await navigator.clipboard.writeText(this.text(year)); toast('Текст со ссылкой скопирован'); done(); } catch { toast('Не удалось скопировать', 1); } };
+    if ($('#wsSave', w)) $('#wsSave', w).onclick = () => { const a = document.createElement('a'); a.href = url; a.download = `MyTunes-итоги-${year}.png`; document.body.append(a); a.click(); a.remove(); done(); };
+    if ($('#wsCopy', w)) $('#wsCopy', w).onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); toast('Картинка скопирована — вставьте её в чат или сторис'); done(); } catch { toast('Не удалось скопировать картинку', 1); } };
+    if ($('#wsSend', w)) $('#wsSend', w).onclick = async () => { try { await Native.dev.shareImage({ data: await this.b64(blob), name: `MyTunes-itogi-${year}.png`, text: this.text(year) }); done(); } catch (e) { console.warn(e); toast('Не удалось открыть «Поделиться»', 1); } };
+    await render(); $('.chips .pill', w)?.focus({ preventScroll: true }); return w;
   },
 };
 /* Discord: пока играет музыка, в профиле видно «Слушает MyTunes» — трек, исполнитель, сколько осталось.
@@ -2281,6 +2365,7 @@ const UI = {
       if (x.last) { bars[k].className = 'done'; left = 0; $('#wsPl').onclick = async () => { const ids = S.tracks.map(y => y.id).filter(y => Library.get(y)).slice(0, 50);
           if (!ids.length) return toast('Треков из топа больше нет в медиатеке', 1); close(); const pl = await Library.createPlaylist('Мой топ ' + year, ids); this.go('playlist', pl.id); };
         $('#wsAgain').onclick = () => show(0); $$('[data-x]', w).forEach(b => b.onclick = close);
+        if ($('#wsShare')) $('#wsShare').onclick = () => { close(); WrapShare.open(year); };
         $('#wsPl').focus({ preventScroll: true }); return; } // кнопки последнего слайда — с клавиатуры и пульта
       left = D; t0 = Date.now(); timer = setTimeout(() => show(i + 1), left); };
     const pause = () => { if (w.classList.contains('paused') || !left) return; clearTimeout(timer); left -= Date.now() - t0; w.classList.add('paused'); };
@@ -2324,14 +2409,14 @@ const UI = {
     if (X.nightTop) add('Ночной трек', esc(nm(X.nightTop)));
     if (X.loyal) add('Верный трек', esc(nm(X.loyal.id)), X.loyal.m + ' ' + P(X.loyal.m, 'месяц', 'месяца', 'месяцев') + ' из 12');
     const dv = X.dev, ds = dv.c + dv.m + dv.t; if (ds && (dv.m || dv.t)) add('Где слушали', [['ПК', dv.c], ['телефон', dv.m], ['ТВ', dv.t]].filter(x => x[1]).map(x => x[0] + ' ' + Math.round(x[1] / ds * 100) + '%').join(' · '));
-    for (const [k, l] of [['party', 'Вечеринок'], ['guestReq', 'Заказов гостей'], ['karaoke', 'Караоке'], ['alarm', 'Подъёмов под музыку'], ['sleep', 'Таймеров сна'], ['dj', 'Режим диджея'], ['like', 'Лайков'], ['plNew', 'Новых плейлистов'], ['added', 'Добавлено треков'], ['skip', 'Пропусков'], ['handoff', 'Переездов музыки'], ['house', 'Весь дом'], ['mood', 'Музыка под момент'], ['open', 'Запусков MyTunes'], ['search', 'Поисков'], ['lyrics', 'Текстов песен открыто'], ['full', 'На весь экран'], ['shuffle', 'Перемешать'], ['repeat1', 'Повтор трека'], ['eq', 'Эквалайзер'], ['seek', 'Перемоток']]) if (ev[k]) add(l, nf(ev[k]));
+    for (const [k, l] of [['party', 'Вечеринок'], ['guestReq', 'Заказов гостей'], ['karaoke', 'Караоке'], ['alarm', 'Подъёмов под музыку'], ['sleep', 'Таймеров сна'], ['dj', 'Режим диджея'], ['like', 'Лайков'], ['plNew', 'Новых плейлистов'], ['added', 'Добавлено треков'], ['skip', 'Пропусков'], ['handoff', 'Переездов музыки'], ['house', 'Весь дом'], ['mood', 'Музыка под момент'], ['open', 'Запусков MyTunes'], ['search', 'Поисков'], ['lyrics', 'Текстов песен открыто'], ['full', 'На весь экран'], ['shuffle', 'Перемешать'], ['repeat1', 'Повтор трека'], ['eq', 'Эквалайзер'], ['seek', 'Перемоток'], ['share', 'Поделились итогами']]) if (ev[k]) add(l, nf(ev[k]));
     if (ev.appMin) add('MyTunes был открыт', nf(ev.appMin / 60) + ' ч');
     return '<section class="ws in" style="background:linear-gradient(135deg,#232526,#414345)"><h2>Всё о вашем ' + year + '</h2><div class="wfs">' + c.join('') + '</div></section>';
   },
   wrapped(year) {
     this.setHeader('#5a1e6e'); this.list = [];
     const S = Stats.agg(Stats.range(String(year))), m = $('#main'), years = Stats.years();
-    const head = `<div class="hdr"><div><div class="sm" style="font-weight:600">MyTunes</div><h1>Итоги ${year}</h1></div></div>${S.n ? `<div class="toolbar"><button class="play-big" id="wStory" aria-label="Смотреть истории">${I('play')}</button><b style="font-size:1.1rem">Смотреть итоги как истории</b></div>` : ''}
+    const head = `<div class="hdr"><div><div class="sm" style="font-weight:600">MyTunes</div><h1>Итоги ${year}</h1></div></div>${S.n ? `<div class="toolbar"><button class="play-big" id="wStory" aria-label="Смотреть истории">${I('play')}</button><b style="font-size:1.1rem">Смотреть итоги как истории</b>${TV ? '' : '<button class="pill" id="wShare" style="margin-left:auto">Поделиться итогами</button>'}</div>` : ''}
       ${years.length > 1 ? `<div class="toolbar">${years.map(v => `<button class="pill ${v === year ? 'on' : ''}" data-go="wrapped" data-arg="${v}">${v}</button>`).join('')}</div>` : ''}`;
     if (!S.n) { m.innerHTML = head + `<div class="sec"><div class="empty">${I('chart')}<h3>За ${year} год пока ничего</h3><p>Слушайте музыку в MyTunes — итоги года соберутся автоматически.</p><button class="btn" data-go="home">На главную</button></div></div>`; return; }
     const min = S.sec / 60, ta = S.artists[0], tt = S.tracks[0];
@@ -2358,7 +2443,7 @@ const UI = {
       ${sl('linear-gradient(135deg,#ffb703,#fb8500)', `<h2>Соберём это в плейлист?</h2><p>Треки из вашего топа ${year} года — в одном плейлисте.</p><div class="chips" style="margin-top:12px"><button class="btn" id="wPl" style="background:#000;color:#fff">Создать «Мой топ ${year}»</button></div>`)}
     </div>`;
     this.bindTop($('#wTop'));
-    $('#wStory').onclick = () => this.wrapStory(year);
+    $('#wStory').onclick = () => this.wrapStory(year); if ($('#wShare')) $('#wShare').onclick = () => WrapShare.open(year);
     if (!LS.get('wrapSeen' + year)) setTimeout(() => { if (this.route === 'wrapped') this.wrapStory(year); }, 400); // первый раз — сразу истории
     $('#wPl').onclick = async () => { const ids = S.tracks.map(x => x.id).filter(i => Library.get(i)).slice(0, 50);
       if (!ids.length) return toast('Треков из топа больше нет в медиатеке', 1);
@@ -2402,6 +2487,7 @@ const UI = {
         <div class="chips" style="align-items:center"><input class="inp" id="tfHost" placeholder="192.168.1.5:47800" value="${esc(Transfer.peer)}" style="width:200px" inputmode="url" autocomplete="off" aria-label="Адрес компьютера"><input class="inp" id="tfCode" placeholder="Код" style="width:110px" value="${esc(Transfer.code)}" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Код"></div>
         <div class="chips" style="margin-top:8px"><button class="pill on" id="tfSync" title="Скачать недостающее оттуда и отправить туда своё">Синхронизировать</button><button class="pill" id="tfPull">Только скачать оттуда</button><button class="pill" id="tfPush">Только отправить туда</button></div>
         <div id="tfProg" class="muted sm" style="margin-top:8px" aria-live="polite"></div><div class="tfbar" id="tfBar" hidden><i></i></div></div>
+      ${Feedback.html()}
       ${NATIVE ? `<div class="line"><div><b>MyTunes ${esc(Native.version)}</b><div class="muted sm">Новые версии проверяются при запуске</div></div><button class="pill" id="updN">Проверить обновления</button></div>` : ''}
       ${NATIVE ? '' : `<div class="line"><div><b>Медиатека в JSON</b><div class="muted sm">Только метаданные и плейлисты (без аудиофайлов)</div></div><div class="chips"><button class="pill" id="exp">Экспорт</button><button class="pill" id="imp">Импорт</button></div></div>`}
       ${DEMO ? '<div class="line"><div><b>Демо-версия</b><div class="muted sm">Треки, исполнители и обложки выдуманы и созданы приложением. Ваша настоящая медиатека здесь не видна и не меняется.</div></div><button class="pill" id="demoReset">Пересоздать демо</button></div>' : ''}
@@ -2427,6 +2513,7 @@ const UI = {
     safe(() => { $('#tfScan') && ($('#tfScan').onclick = () => Transfer.scan()); $('#tfFind').onclick = () => Transfer.discover(); });
     safe(() => Transfer.bindPair());
     safe(() => { $('#updN') && ($('#updN').onclick = () => Native.checkUpdate(true)); });
+    safe(() => $$('[data-fb]').forEach(b => b.onclick = () => openExt(Feedback.url(b.dataset.fb))));
     safe(() => { if (!$('#dcT')) return; const paint = () => { const b = $('#dcT'); if (!b) return; b.classList.toggle('on', DPres.on); b.setAttribute('aria-checked', DPres.on); b.textContent = 'Показывать в Discord: ' + (DPres.on ? 'вкл' : 'выкл');
         App.api.discordStatus?.().then(st => { const e = $('#dcSt'); if (!e) return; e.textContent = !DPres.on ? '' : !DPres.id() ? 'Укажите ID приложения Discord' : st?.ready ? 'Подключено к Discord' : st?.err || 'Подключаемся…'; }).catch(() => {}); };
       const paintShow = () => { $$('[data-dcs]').forEach(b => { const on = DPres.show[b.dataset.dcs]; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.disabled = !DPres.on; }); const p = $('#dcPrev'); if (p) p.textContent = DPres.on ? DPres.preview() : ''; };
