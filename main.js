@@ -6,6 +6,7 @@ const fs = require('fs');
 const http = require('http');
 const os = require('os');
 const crypto = require('crypto');
+const nodeNet = require('net');
 
 // Откуда берутся обновления (публичные релизы на GitHub)
 const RELEASES = { owner: 'KnpSrb', repo: 'mytunes' };
@@ -401,6 +402,56 @@ async function party(req, res, u) {
 
 /* ---------- Глобальные горячие клавиши ----------
    Работают поверх других окон (игра, браузер). Сочетания задаются в настройках MyTunes, хранятся на странице. */
+/* Discord: «Слушает MyTunes» — Rich Presence через локальный канал запущенного Discord (discord-ipc-0…9), без библиотек.
+   Кадр: код операции (int32 LE) + длина (int32 LE) + JSON. 0 — знакомство, 1 — команда/событие, 2 — закрыть, 3/4 — ping/pong. */
+const Discord = {
+  id: '', st: null, sock: null, busy: false, ready: false, buf: Buffer.alloc(0), timer: null, sendT: null, sentAt: 0, sent: '', sentStart: 0, err: '', nonce: 0,
+  pipe(n) { if (process.env.MYTUNES_DISCORD_PIPE) return process.env.MYTUNES_DISCORD_PIPE + n; // для тестов — свой канал, не настоящий Discord
+    return process.platform === 'win32' ? '\\\\?\\pipe\\discord-ipc-' + n : path.join(process.env.XDG_RUNTIME_DIR || process.env.TMPDIR || '/tmp', 'discord-ipc-' + n); },
+  frame(op, o) { const j = Buffer.from(JSON.stringify(o)), h = Buffer.alloc(8); h.writeInt32LE(op, 0); h.writeInt32LE(j.length, 4); return Buffer.concat([h, j]); },
+  status() { return { on: !!this.id, ready: this.ready, err: this.err }; },
+  set(st) {
+    const id = st && /^\d{15,22}$/.test(String(st.id || '')) ? String(st.id) : '';
+    if (id !== this.id) { this.close(); this.id = id; this.err = ''; this.sent = ''; }
+    this.st = st || null; if (!this.id) return;
+    if (this.ready) this.queue(); else this.connect();
+  },
+  connect(n = 0) {
+    if (!this.id || this.sock || (this.busy && !n)) return; this.busy = true;
+    if (n > 9) { this.busy = false; this.err = 'Discord не запущен'; return this.later(); }
+    const s = nodeNet.createConnection(this.pipe(n)); let ok = false;
+    s.on('connect', () => { ok = true; this.busy = false; this.sock = s; this.buf = Buffer.alloc(0); s.write(this.frame(0, { v: 1, client_id: this.id })); });
+    s.on('data', d => this.read(d));
+    s.on('error', () => {});
+    s.on('close', () => { if (!ok) return this.connect(n + 1); if (this.sock === s) { this.sock = null; this.ready = false; this.sent = ''; this.later(); } });
+  },
+  later() { clearTimeout(this.timer); if (this.id) this.timer = setTimeout(() => this.connect(), 20e3); },
+  close() { clearTimeout(this.timer); clearTimeout(this.sendT); const s = this.sock; this.sock = null; this.ready = false; this.sent = '';
+    if (s) { try { s.write(this.frame(2, {})); } catch {} s.destroy(); } },
+  read(d) {
+    this.buf = Buffer.concat([this.buf, d]);
+    while (this.buf.length >= 8) { const op = this.buf.readInt32LE(0), len = this.buf.readInt32LE(4); if (this.buf.length < 8 + len) break;
+      const body = this.buf.subarray(8, 8 + len); this.buf = this.buf.subarray(8 + len); let m = {}; try { m = JSON.parse(body.toString('utf8')); } catch {}
+      if (op === 3) { try { this.sock.write(this.frame(4, m)); } catch {} continue; }
+      if (op === 2) { this.err = m.code === 4000 || /client/i.test(m.message || '') ? 'Неверный ID приложения Discord' : (m.message || 'Discord закрыл соединение'); const s = this.sock; this.sock = null; this.ready = false; s?.destroy(); if (!/ID/.test(this.err)) this.later(); return; }
+      if (m.evt === 'READY') { this.ready = true; this.err = ''; this.queue(); }
+      else if (m.evt === 'ERROR') this.err = m.data?.message || 'ошибка Discord'; }
+  },
+  // Discord разрешает ~5 обновлений за 20 с: собираем изменения и шлём не чаще раза в 4 с
+  queue() { clearTimeout(this.sendT); this.sendT = setTimeout(() => this.push(), Math.max(300, 4000 - (Date.now() - this.sentAt))); },
+  push() {
+    if (!this.ready || !this.sock) return; const t = this.st, cut = (v, n = 128) => { v = String(v || '').trim(); return v.length < 2 ? (v + '  ').slice(0, 2) : v.slice(0, n); };
+    let act = null;
+    if (t && t.playing && t.title) { const now = Date.now(), rate = t.rate > 0 ? t.rate : 1, start = Math.round(now - (t.pos || 0) * 1000 / rate);
+      act = { type: 2, details: cut(t.title), state: cut(t.artist || 'MyTunes'), assets: { large_image: t.img || 'https://raw.githubusercontent.com/KnpSrb/mytunes/feature/v1.2-lyrics-smart-updates/build/icon.png', large_text: cut(t.album || 'MyTunes') },
+        timestamps: t.dur > 0 && isFinite(t.dur) ? { start, end: Math.round(start + t.dur * 1000 / rate) } : { start } }; }
+    // не слать то же самое: сравниваем без времени, а время — с допуском 3 с (перемотка сдвигает начало)
+    const key = JSON.stringify(act && { ...act, timestamps: undefined }), st0 = act ? act.timestamps.start : 0;
+    if (key === this.sent && Math.abs(st0 - this.sentStart) < 2500) return; this.sent = key; this.sentStart = st0; this.sentAt = Date.now();
+    try { this.sock.write(this.frame(1, { cmd: 'SET_ACTIVITY', args: { pid: process.pid, activity: act }, nonce: String(++this.nonce) })); } catch {}
+  },
+};
+
 function setHotkeys(map) {
   globalShortcut.unregisterAll(); const res = {};
   for (const [act, acc] of Object.entries(map || {})) {
@@ -487,7 +538,7 @@ function toggleMini(on) {
   if (win && !win.isDestroyed()) { win.webContents.send('mini', true); if (win.isVisible() && !win.isMinimized()) win.minimize(); }
   return true;
 }
-app.on('will-quit', () => globalShortcut.unregisterAll());
+app.on('will-quit', () => { globalShortcut.unregisterAll(); Discord.close(); });
 
 /* ---------- Фоновый режим (домашний сервер на мини-ПК) ----------
    Запуск вместе с Windows без окна, значок в трее, закрытие окна сворачивает в трей.
@@ -589,6 +640,8 @@ else {
   ipcMain.on('share-res', (_e, rid, r) => { const f = waiting.get(rid); if (f) { waiting.delete(rid); f(r); } });
   ipcMain.handle('open-url', (_e, url) => { if (/^https:\/\/github\.com\//.test(url)) shell.openExternal(url); });
   ipcMain.handle('hotkeys', (_e, map) => setHotkeys(map));
+  ipcMain.on('discord', (e, st) => { if (win && e.sender === win.webContents && (!st || typeof st === 'object')) Discord.set(st); });
+  ipcMain.handle('discord-status', () => Discord.status());
   ipcMain.handle('mini', (_e, on) => toggleMini(on === undefined ? undefined : !!on));
   ipcMain.on('mini-state', (e, d) => { if (!win || e.sender !== win.webContents || !d || typeof d !== 'object') return; Object.assign(miniState, d); if (mini && !mini.isDestroyed()) mini.webContents.send('mini-state', d); });
   ipcMain.on('mini-cmd', (e, c) => {

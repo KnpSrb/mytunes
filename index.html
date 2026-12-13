@@ -761,6 +761,8 @@ const Yr = {
   y() { return new Date().getFullYear(); },
   get(y = this.y()) { return LS.get('yr' + y, {}) || {}; },
   ev(k, n = 1) { try { const y = this.y(), o = this.get(y); o[k] = (o[k] || 0) + n; LS.set('yr' + y, o); } catch {} },
+  _t: {},
+  ev1(k, ms) { const n = Date.now(); if (n - (this._t[k] || 0) < ms) return; this._t[k] = n; this.ev(k); },
   max(k, v) { try { const y = this.y(), o = this.get(y); if (!(o[k] >= v)) { o[k] = v; LS.set('yr' + y, o); } } catch {} },
 };
 const ICONS = {
@@ -1312,12 +1314,12 @@ const Queue = {
     return out;
   },
   toggleShuffle() {
-    this.shuffle = !this.shuffle; LS.set('shuffle', this.shuffle);
+    this.shuffle = !this.shuffle; LS.set('shuffle', this.shuffle); if (this.shuffle) Yr.ev('shuffle');
     if (this.shuffle) this.doShuffle(); else { const c = this.current(); this.list = [...this.orig]; this.i = Math.max(0, this.list.indexOf(c)); }
     this.save(); UI.syncControls(); UI.renderQueue(); toast(this.shuffle ? (this.smart ? 'Умное перемешивание включено' : 'Перемешивание включено') : 'Перемешивание выключено');
   },
   cycleRepeat() {
-    this.repeat = { off: 'all', all: 'one', one: 'off' }[this.repeat]; LS.set('repeat', this.repeat); UI.syncControls();
+    this.repeat = { off: 'all', all: 'one', one: 'off' }[this.repeat]; if (this.repeat === 'one') Yr.ev('repeat1'); LS.set('repeat', this.repeat); UI.syncControls();
     toast({ off: 'Повтор выключен', all: 'Повтор всего списка', one: 'Повтор одного трека' }[this.repeat]);
   },
   /* Индекс следующего трека (manual=true — нажата кнопка «вперёд», repeat-one игнорируется) */
@@ -1358,9 +1360,10 @@ const Stats = {
   init() { const c = LS.get('logCur'); if (c && c.s >= 10) this.log.push(c); this.save();
     window.addEventListener('beforeunload', () => this.flush());
     document.addEventListener('visibilitychange', () => document.hidden && this.save()); },
-  begin(t) { this.flush(); this.cur = { i: t.id, ti: t.title, a: t.artist, al: t.album, t: Date.now(), s: 0, d: TV ? 't' : NATIVE ? 'm' : 'c', ...(typeof Party !== 'undefined' && Party.on ? { p: 1 } : {}) }; this.last = null; this.saved = 0; },
+  begin(t) { this.flush(); this.cur = { i: t.id, ti: t.title, a: t.artist, al: t.album, t: Date.now(), s: 0, v: 2, d: TV ? 't' : NATIVE ? 'm' : 'c', ...(typeof Party !== 'undefined' && Party.on ? { p: 1 } : {}) }; this.last = null; this.saved = 0; },
   tick(el) { const c = this.cur; if (!c || el.paused) { this.last = null; return; }
     const ct = el.currentTime; if (this.last != null) { const d = ct - this.last; if (d > 0 && d < 2) c.s += d; } this.last = ct;
+    const du = el.duration; if (du > 0 && isFinite(du) && ct >= du - Math.min(15, du * 0.1)) c.e = 1; // дослушан (с учётом плавного перехода)
     if (c.s - this.saved > 15) { this.saved = c.s; LS.set('logCur', this.pack(c)); } },
   pack(c) { return { ...c, s: Math.round(c.s) }; },
   flush() { const c = this.cur; this.cur = null; if (c && c.s >= 10) this.log.push(this.pack(c)); this.save(); },
@@ -1418,6 +1421,9 @@ const Wrap = {
     const skipped = S.tracks.map(x => Library.get(x.id)).filter(t => t && t.skips > 1).sort((a, b) => b.skips - a.skips)[0] || null;
     return { disc: disc.size, discTop, newA, sess, wk: S.sec ? (S.dow[5] + S.dow[6]) / S.sec : 0, dev, party, months: mt.map(top), nightTop: top(night),
       album: [...al.values()].sort((a, b) => b.s - a.s)[0] || null, loyal: loyal && loyal[1].size > 2 ? { id: loyal[0], m: loyal[1].size } : null, snd, skipped, days,
+      ...(() => { const T = E.filter(e => e.v >= 2), fin = T.length >= 20 ? T.filter(e => e.e).length / T.length : null, sk = T.filter(e => e.k).length, seek = T.reduce((a, e) => a + (e.sk || 0), 0);
+        const dd = new Map(); for (const e of E) { const k = new Date(e.t).toDateString() + '|' + e.i; dd.set(k, (dd.get(k) || 0) + 1); } const top = [...dd].sort((a, b) => b[1] - a[1])[0];
+        return { fin, seek, skipN: sk, dayRep: top && top[1] > 2 ? { id: top[0].split('|')[1], n: top[1], day: top[0].split('|')[0] } : null, avg: E.length ? E.reduce((a, e) => a + e.s, 0) / E.length : 0 }; })(),
       ttMon: Array.from({ length: 12 }, (_, k) => S.tracks[0] ? mt[k].get(S.tracks[0].id) || 0 : 0), mtS: mt.map(m => Math.max(0, ...m.values())),
       first: so[0] || null, last: so[so.length - 1] || null, ev: Yr.get(y), liked: Library.liked.length, pls: Library.playlists.length, lib: Library.list().length };
   },
@@ -1519,6 +1525,8 @@ const Wrap = {
     const bits = [];
     if (X.sess.s > 600) bits.push(['clock', 'Самый длинный заход', nf(X.sess.s / 60) + ' мин', X.sess.n + ' ' + P(X.sess.n, 'трек', 'трека', 'треков') + ' подряд, ' + new Date(X.sess.t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })]);
     bits.push(['chart', 'На выходных', pct(X.wk), 'всей вашей музыки']);
+    if (X.fin != null) bits.push(['play', 'До конца', pct(X.fin), 'треков вы дослушиваете']);
+    if (X.dayRep) bits.push(['repeat', 'Рекорд за день', esc(name(X.dayRep.id)), X.dayRep.n + ' ' + P(X.dayRep.n, 'раз', 'раза', 'раз') + ' за ' + new Date(X.dayRep.day).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })]);
     if (X.nightTop) bits.push(['moon', 'Ночной трек', esc(name(X.nightTop)), 'чаще всего звучал после полуночи']);
     if (X.album) bits.push(['note', 'Альбом года', esc(X.album.al), esc(X.album.a)]);
     if (X.loyal) bits.push(['heart', 'Верный трек', esc(name(X.loyal.id)), X.loyal.m + ' ' + P(X.loyal.m, 'месяц', 'месяца', 'месяцев') + ' из 12']);
@@ -1534,7 +1542,8 @@ const Wrap = {
       ['karaoke', ev.karaoke, 'раз караоке'], ['clock', ev.alarm, P(ev.alarm || 0, 'подъём под музыку', 'подъёма под музыку', 'подъёмов под музыку')], ['moon', ev.sleep, P(ev.sleep || 0, 'таймер сна', 'таймера сна', 'таймеров сна')],
       ['radio', ev.dj, 'раз — диджей'], ['note', ev.retro, 'раз — ретро-звук'], ['heartF', ev.like, P(ev.like || 0, 'лайк', 'лайка', 'лайков')], ['list', ev.plNew, P(ev.plNew || 0, 'новый плейлист', 'новых плейлиста', 'новых плейлистов')],
       ['upload', ev.added, P(ev.added || 0, 'трек добавлен', 'трека добавлено', 'треков добавлено')], ['next', ev.skip, P(ev.skip || 0, 'пропуск', 'пропуска', 'пропусков')], ['devices', ev.handoff, 'раз — на другое устройство'], ['home', ev.house, 'раз — весь дом'],
-      ['star', ev.mood, 'раз — музыка под момент'], ['vol', ev.psound, 'раз — звук вечеринки']].filter(x => x[1] > 0);
+      ['star', ev.mood, 'раз — музыка под момент'], ['vol', ev.psound, 'раз — звук вечеринки'], ['home', ev.open, P(ev.open || 0, 'запуск MyTunes', 'запуска MyTunes', 'запусков MyTunes')], ['clock', ev.appMin ? Math.round(ev.appMin / 60) : 0, 'ч MyTunes был открыт'],
+      ['search', ev.search, P(ev.search || 0, 'поиск', 'поиска', 'поисков')], ['note', ev.lyrics, 'раз — текст песни'], ['expand', ev.full, 'раз — на весь экран'], ['shuffle', ev.shuffle, 'раз — перемешать'], ['repeat', ev.repeat1, 'раз — повтор трека'], ['gear', ev.eq, 'раз — эквалайзер']].filter(x => x[1] > 0);
     if (X.party > 600) evs.unshift(['spark', Math.round(X.party / 60), 'минут музыки на вечеринках']);
     if (evs.length >= 3) K.events = [
       ['badges', V(1, p => `<h2 class="a">Чем ещё был полон год</h2><div class="badges">${evs.slice(0, 9).map((x, k) => `<div style="--i:${k};border-color:${p.a}">${I(x[0])}<b>${nf(x[1])}</b><span>${x[2]}</span></div>`).join('')}</div>`)],
@@ -1554,6 +1563,18 @@ const Wrap = {
       const v = pick(vs); prevStyle = v[0]; if (v[0] !== 'blob') used.add(v[0]); const sl = v[1](); sl.style = v[0]; sl.kind = k; out.push(sl); }
     return out;
   },
+};
+/* Discord: пока играет музыка, в профиле видно «Слушает MyTunes» — трек, исполнитель, сколько осталось.
+   Работает в приложении для компьютера (Windows, Mac): main.js подключается к запущенному Discord. */
+const DISCORD_ID = '1581688360349466737'; // приложение «MyTunes» в Discord Developer Portal
+const DPres = {
+  on: LS.get('discord', true), own: LS.get('discordId', ''), t: null,
+  id() { return this.on && !DEMO ? (this.own || DISCORD_ID) : ''; },
+  init() { if (!App.api?.discord) return; setInterval(() => this.push(), 5000); this.push(); },
+  push() { if (!App.api?.discord) return; const t = Player.track, el = Player.el, id = this.id();
+    App.api.discord(id ? { id, playing: !!t && !!el && !el.paused, title: t?.title || '', artist: t?.artist || '', album: t?.album && t.album !== 'Без альбома' ? t.album : '', pos: el?.currentTime || 0, dur: el?.duration || 0, rate: el?.playbackRate || 1 } : null); },
+  set(on) { this.on = on; LS.set('discord', on); this.push(); },
+  setId(v) { v = String(v || '').trim(); if (v && !/^\d{15,22}$/.test(v)) return false; this.own = v; LS.set('discordId', v); this.push(); return true; },
 };
 /* =====================================================================
    Rec — рекомендации. Оценка трека складывается из:
@@ -1720,12 +1741,12 @@ const Player = {
     this.graph(); this.el.play().catch(e => console.warn(e)); },
   pause() { this.el.pause(); },
   toggle() { if (Connect.lead) return Connect.send(Connect.lead, { type: 'toggle' }); this.el.paused ? this.play() : this.pause(); }, // в группе комнат — командует ведущий
-  seek(s) { if (this.track) { this.el.currentTime = Math.max(0, Math.min(s, this.el.duration || 0)); UI.progress(); Connect.changed(); } },
+  seek(s) { if (this.track) { if (Stats.cur) Stats.cur.sk = (Stats.cur.sk || 0) + 1; Yr.ev1('seek', 3000); setTimeout(() => DPres.push(), 200); this.el.currentTime = Math.max(0, Math.min(s, this.el.duration || 0)); UI.progress(); Connect.changed(); } },
   next(manual = true) {
     if (Connect.lead && manual) return Connect.send(Connect.lead, { type: 'next' });
     // пропуск: трек переключили вручную, не дослушав до половины (и до 30 секунд) — учитывается в рекомендациях
     const t = this.track, ct = this.el.currentTime;
-    if (manual && t && !this.pendingStart && ct > 1 && ct < Math.min(30, (this.el.duration || 60) * 0.5)) { t.skips = (t.skips || 0) + 1; Yr.ev('skip'); Storage.put('tracks', t).catch(() => {}); }
+    if (manual && t && !this.pendingStart && ct > 1 && ct < Math.min(30, (this.el.duration || 60) * 0.5)) { t.skips = (t.skips || 0) + 1; Yr.ev('skip'); if (Stats.cur && Stats.cur.i === t.id) Stats.cur.k = 1; Storage.put('tracks', t).catch(() => {}); }
     const n = Queue.peek(manual); if (n < 0) { this.pause(); this.el.currentTime = 0; return; }
     Queue.advance(n); this.load(true);
   },
@@ -1735,6 +1756,7 @@ const Player = {
     Queue.i--; this.load(true);
   },
   onEnded() {
+    if (Stats.cur && Stats.cur.i === this.track?.id) Stats.cur.e = 1; // доиграл до конца
     if (Connect.lead) return; // в группе следующий трек выбирает ведущий
     if (Sleep.endOfTrack) return Sleep.stopNow(); // таймер сна «в конце трека»
     if (Queue.repeat === 'one') { this.el.currentTime = 0; this.play(); return; }
@@ -1810,7 +1832,7 @@ const Player = {
     if (this.master) this.master.gain.value = v; else this.liteVol();
     LS.set('volume', this.volume); LS.set('muted', this.muted); UI.syncVolume?.(); if (!Sleep.fading) Connect.changed();
   },
-  setEq(k, db) { this.eq[k] = db; if (this.filters[k]) this.filters[k].gain.value = db; LS.set('eq', this.eq); Connect.changed();
+  setEq(k, db) { this.eq[k] = db; Yr.ev1('eq', 15000); if (this.filters[k]) this.filters[k].gain.value = db; LS.set('eq', this.eq); Connect.changed();
     if (this.lite && db) { this.lite = false; clearInterval(this.fadeTimer); this.graph(); } }, // эквалайзер на телефоне включает Web Audio
   liteVol() { const v = this.muted ? 0 : this.volume * this.volume; this.els.forEach((a, k) => a.volume = Math.max(0, Math.min(1, v * this.mix[k]))); },
   mediaSession() {
@@ -2174,7 +2196,7 @@ const UI = {
     this.renderResults();
   },
   renderResults() {
-    const box = $('#sres'); if (!box) return; const r = Library.search(this.q);
+    const box = $('#sres'); if (!box) return; const r = Library.search(this.q); if (r) Yr.ev1('search', 10000);
     if (!r) { const ar = [...Library.artists()]; this.list = Library.list();
       box.innerHTML = Library.tracks.size ? `<h2>Обзор исполнителей</h2><div class="grid">${ar.map(([n, ts]) => this.card({ title: n, sub: `${ts.length} тр.`, t: ts.find(x => x.cover) || ts[0], go: 'artist', arg: n, round: true, ids: ts.map(x => x.id) })).join('')}</div>` : this.emptyUpload();
       this.bindCards(box); this.bindDropZone(); return; }
@@ -2288,11 +2310,15 @@ const UI = {
     if (X.newA) add('Новые исполнители', X.newA);
     if (X.sess.s > 600) add('Самый длинный заход', nf(X.sess.s / 60) + ' мин', X.sess.n + ' ' + P(X.sess.n, 'трек', 'трека', 'треков'));
     add('На выходных', Math.round(X.wk * 100) + '%');
+    if (X.fin != null) add('Дослушиваете до конца', Math.round(X.fin * 100) + '%', X.skipN ? 'пропущено ' + X.skipN : '');
+    if (X.dayRep) add('Рекорд за день', esc(nm(X.dayRep.id)), X.dayRep.n + ' ' + P(X.dayRep.n, 'раз', 'раза', 'раз') + ' за ' + new Date(X.dayRep.day).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }));
+    add('Средний заход в трек', fmt(X.avg));
     if (X.album) add('Альбом года', esc(X.album.al), esc(X.album.a));
     if (X.nightTop) add('Ночной трек', esc(nm(X.nightTop)));
     if (X.loyal) add('Верный трек', esc(nm(X.loyal.id)), X.loyal.m + ' ' + P(X.loyal.m, 'месяц', 'месяца', 'месяцев') + ' из 12');
     const dv = X.dev, ds = dv.c + dv.m + dv.t; if (ds && (dv.m || dv.t)) add('Где слушали', [['ПК', dv.c], ['телефон', dv.m], ['ТВ', dv.t]].filter(x => x[1]).map(x => x[0] + ' ' + Math.round(x[1] / ds * 100) + '%').join(' · '));
-    for (const [k, l] of [['party', 'Вечеринок'], ['guestReq', 'Заказов гостей'], ['karaoke', 'Караоке'], ['alarm', 'Подъёмов под музыку'], ['sleep', 'Таймеров сна'], ['dj', 'Режим диджея'], ['like', 'Лайков'], ['plNew', 'Новых плейлистов'], ['added', 'Добавлено треков'], ['skip', 'Пропусков'], ['handoff', 'Переездов музыки'], ['house', 'Весь дом'], ['mood', 'Музыка под момент']]) if (ev[k]) add(l, nf(ev[k]));
+    for (const [k, l] of [['party', 'Вечеринок'], ['guestReq', 'Заказов гостей'], ['karaoke', 'Караоке'], ['alarm', 'Подъёмов под музыку'], ['sleep', 'Таймеров сна'], ['dj', 'Режим диджея'], ['like', 'Лайков'], ['plNew', 'Новых плейлистов'], ['added', 'Добавлено треков'], ['skip', 'Пропусков'], ['handoff', 'Переездов музыки'], ['house', 'Весь дом'], ['mood', 'Музыка под момент'], ['open', 'Запусков MyTunes'], ['search', 'Поисков'], ['lyrics', 'Текстов песен открыто'], ['full', 'На весь экран'], ['shuffle', 'Перемешать'], ['repeat1', 'Повтор трека'], ['eq', 'Эквалайзер'], ['seek', 'Перемоток']]) if (ev[k]) add(l, nf(ev[k]));
+    if (ev.appMin) add('MyTunes был открыт', nf(ev.appMin / 60) + ' ч');
     return '<section class="ws in" style="background:linear-gradient(135deg,#232526,#414345)"><h2>Всё о вашем ' + year + '</h2><div class="wfs">' + c.join('') + '</div></section>';
   },
   wrapped(year) {
@@ -2357,6 +2383,9 @@ const UI = {
         <div class="chips">${NATIVE ? '' : '<button class="pill" id="bkSave">Сохранить копию</button>'}<button class="pill notv" id="bkLoad">Восстановить из копии</button></div></div>
       ${App.api ? `<div class="line" style="display:block"><b>Домашний сервер — для компьютера, который работает всегда</b><p class="muted sm">Включите это на мини-ПК: MyTunes будет запускаться вместе с Windows сразу в трей и держать синхронизацию включённой. Затем на остальных компьютерах, телефоне и ТВ: «Найти компьютер в сети» → выберите мини-ПК → введите код. Все устройства будут обмениваться музыкой через него — даже когда основной компьютер выключен. Закрытие окна сворачивает MyTunes в трей; выйти — правой кнопкой по значку в трее.</p>
         <div class="chips"><button class="pill" id="bgT" role="switch">Загрузка…</button></div></div>` : ''}
+      ${App.api?.discord && !DEMO ? `<div class="line" style="display:block"><b>Discord: «Слушает MyTunes»</b><p class="muted sm">Пока играет музыка, в профиле Discord видно трек, исполнителя и сколько осталось. Нужен запущенный Discord на этом компьютере.</p>
+        <div class="chips"><button class="pill" id="dcT" role="switch"></button><span class="muted sm" id="dcSt" style="align-self:center"></span></div>
+        <div class="chips" style="margin-top:8px${DISCORD_ID ? ';display:none' : ''}"><input class="inp" id="dcId" placeholder="ID приложения Discord" value="${esc(DPres.own)}" style="width:230px" inputmode="numeric" autocomplete="off" aria-label="ID приложения Discord"><button class="pill" id="dcSave">Сохранить</button></div></div>` : ''}
       ${App.api ? `<div class="line" style="display:block"><b>Синхронизация с телефоном и ТВ</b><p class="muted sm">Пока включено, телефон или телевизор с MyTunes сам синхронизирует с этим компьютером треки, плейлисты, любимые, оценки и историю — в обе стороны. На телевизоре: Настройки → «Найти компьютер в сети», затем введите код с этого экрана. Включённая синхронизация запоминается и запускается вместе с MyTunes.</p><div id="shareBox"></div></div>` : ''}
       <div class="line" style="display:block"><b>Перенос по Wi‑Fi${App.api ? ' — подключиться к другому компьютеру' : ''}</b><p class="muted sm">На компьютере с MyTunes: Настройки → «Синхронизация с телефоном и ТВ» → «Включить синхронизацию».${TV ? ' Затем нажмите «Найти компьютер в сети» и введите код с экрана компьютера.' : ''} ${NATIVE && !TV ? 'Отсканируйте QR-код с экрана компьютера один раз — дальше синхронизация пойдёт сама. Или введите адрес и код вручную.' : 'Введите показанные там адрес и код.'}</p>
         <div id="pairWrap">${Transfer.pairHTML()}</div>
@@ -2390,6 +2419,10 @@ const UI = {
     safe(() => { $('#tfScan') && ($('#tfScan').onclick = () => Transfer.scan()); $('#tfFind').onclick = () => Transfer.discover(); });
     safe(() => Transfer.bindPair());
     safe(() => { $('#updN') && ($('#updN').onclick = () => Native.checkUpdate(true)); });
+    safe(() => { if (!$('#dcT')) return; const paint = () => { const b = $('#dcT'); if (!b) return; b.classList.toggle('on', DPres.on); b.setAttribute('aria-checked', DPres.on); b.textContent = 'Показывать в Discord: ' + (DPres.on ? 'вкл' : 'выкл');
+        App.api.discordStatus?.().then(st => { const e = $('#dcSt'); if (!e) return; e.textContent = !DPres.on ? '' : !DPres.id() ? 'Укажите ID приложения Discord' : st?.ready ? 'Подключено к Discord' : st?.err || 'Подключаемся…'; }).catch(() => {}); };
+      paint(); $('#dcT').onclick = () => { DPres.set(!DPres.on); paint(); setTimeout(paint, 1500); };
+      if ($('#dcSave')) $('#dcSave').onclick = () => { if (!DPres.setId($('#dcId').value)) return toast('ID — это число из 17–20 цифр (Application ID)', 1); toast('Сохранено'); paint(); setTimeout(paint, 2500); }; });
     safe(() => { if ($('#bgT') && App.api.bgGet) { const paint = on => { const b = $('#bgT'); if (!b) return; b.textContent = on ? 'Работает в фоне и запускается с Windows: вкл' : 'Работать в фоне и запускаться с Windows: выкл'; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); };
       App.api.bgGet().then(r => paint(!!r?.on)).catch(e => { console.error(e); paint(false); });
       $('#bgT').onclick = async () => { const on = !$('#bgT').classList.contains('on'); const r = await App.api.bgSet(on); paint(r);
@@ -2544,7 +2577,7 @@ const UI = {
   /* ---------- Текст песни ---------- */
   lyrMode: LS.get('lyrMode', false), _lyr: null, _lyrI: -1, _lyrFor: undefined, _lyrUser: 0,
   toggleLyrics(on, quiet) {
-    on = on ?? !this.lyrMode; this.lyrMode = on; LS.set('lyrMode', on);
+    on = on ?? !this.lyrMode; if (on && !this.lyrMode) Yr.ev('lyrics'); this.lyrMode = on; LS.set('lyrMode', on);
     $('#full').classList.toggle('lyr', on); $$('#fLyrB,#lyrBtn').forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     if (on && !quiet) this.renderLyrics(true);
     if (!on && !quiet) Retro.deck(); // обложка снова видна — показать смену кассеты (пластинки), если трек успел смениться
@@ -2589,7 +2622,7 @@ const UI = {
     if (cur && Date.now() - this._lyrUser > 3500) box.scrollTo({ top: cur.offsetTop - box.clientHeight * 0.36, behavior: force || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   },
   syncControls() {
-    const playing = !Player.el.paused; Connect.changed(); Retro.playing();
+    const playing = !Player.el.paused; Connect.changed(); Retro.playing(); clearTimeout(this._dc); this._dc = setTimeout(() => DPres.push(), 300);
     $$('[data-a=toggle]').forEach(b => { b.innerHTML = I(playing ? 'pause' : 'play'); b.setAttribute('aria-label', playing ? 'Пауза' : 'Воспроизвести'); });
     $$('[data-a=shuffle]').forEach(b => { b.classList.toggle('on', Queue.shuffle); b.setAttribute('aria-pressed', Queue.shuffle); });
     $$('[data-a=repeat]').forEach(b => { b.classList.toggle('on', Queue.repeat !== 'off'); b.classList.toggle('rep1', Queue.repeat === 'one');
@@ -2642,7 +2675,7 @@ const UI = {
       Queue.list.splice(k, 1); if (k < Queue.i) Queue.i--; if (!Queue.shuffle) Queue.orig = [...Queue.list]; Queue.save(); this.renderQueue(); });
     keep();
   },
-  toggleFull(on) { const f = $('#full'), was = f.classList.contains('open'); on = on ?? !was; if (on && !was) this.fPrev = this.fkey(document.activeElement);
+  toggleFull(on) { const f = $('#full'), was = f.classList.contains('open'); on = on ?? !was; if (on && !was) Yr.ev('full'); if (on && !was) this.fPrev = this.fkey(document.activeElement);
     f.classList.toggle('open', on);
     if (on) { (TV && $('#full [data-a=toggle]') || $('#fClose')).focus(); if (this.lyrMode) this.renderLyrics(true); Retro.deck(); } // на ТВ фокус сразу на паузе
     else if (was && (f.contains(document.activeElement) || this.lostFocus())) this.focusKey(this.fPrev); }, // закрыли — фокус на трек, с которого открывали
@@ -5328,7 +5361,7 @@ function applyTheme(theme, accent) {
 let INTRO_T0 = 0; requestAnimationFrame(() => INTRO_T0 = performance.now()); // первый кадр с заставкой
 (async function boot() {
   try { Native.init(); } catch (e) { console.error(e); }
-  applyTheme(); Stats.init(); UI.init(); Look.init(); TVNav.init(); if (TV) document.documentElement.classList.add('tv'); Player.init(); UI.render(); UI.syncVolume();
+  applyTheme(); Stats.init(); UI.init(); Look.init(); TVNav.init(); if (TV) document.documentElement.classList.add('tv'); Player.init(); UI.render(); UI.syncVolume(); DPres.init(); Yr.ev('open'); setInterval(() => { if (!document.hidden) Yr.ev('appMin'); }, 60e3);
   // телефон без эквалайзера и эффектов играет без Web Audio — визуализатора не будет, пустое место под него не держим с самого запуска
   if (NATIVE && !TV && Player.eq.every(x => !x) && Retro.mode === 'off' && !Player.dj) document.documentElement.classList.add('lite');
   try { await Storage.open(); await Library.load(); }

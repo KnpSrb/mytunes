@@ -27,6 +27,9 @@ contextBridge.exposeInMainWorld('mtApp', {
   bgSet: on => ipcRenderer.invoke('bg-set', on),
   // глобальные горячие клавиши (поверх других окон) и мини-плеер
   hotkeys: map => ipcRenderer.invoke('hotkeys', map),
+  // статус «Слушает MyTunes» в Discord
+  discord: st => ipcRenderer.send('discord', st),
+  discordStatus: () => ipcRenderer.invoke('discord-status'),
   onHotkey: cb => ipcRenderer.on('hotkey', (_e, a) => cb(a)),
   mini: on => ipcRenderer.invoke('mini', on),
   onMiniOpen: cb => ipcRenderer.on('mini', (_e, on) => cb(on)),
