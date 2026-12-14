@@ -69,7 +69,7 @@ rep('        Исходный код\n', '        Source code\n')
 rep('Windows, macOS, Android и Google TV · <a href="#download">все версии</a>',
     'Windows, macOS, Android and Google TV · <a href="#download">all versions</a>')
 rep('<img src="screenshots/home.png" width="1440" height="900" alt="Главный экран MyTunes: медиатека, рекомендации и плеер внизу">',
-    '<img src="../screenshots/home.png" width="1440" height="900" alt="The MyTunes home screen: library, recommendations and the player at the bottom">')
+    '<img src="screenshots/home.png" width="1440" height="900" alt="The MyTunes home screen: library, recommendations and the player at the bottom">')
 
 # ---------- чем отличается ----------
 rep('<span class="eyebrow rv">Чем отличается</span>', '<span class="eyebrow rv">What’s different</span>')
@@ -118,7 +118,7 @@ rep('<li><b>Саундтрек каждого месяца</b> и календа
 rep('<li><b>Темп и тональность</b> — какой музыкой был ваш год</li>', '<li><b>Tempo and key</b> — what your year sounded like</li>')
 rep('<li><b>Разные оформления</b> — кольца, волны, календарь</li>', '<li><b>Different designs</b> — rings, waves, calendar</li>')
 rep('<img src="screenshots/wrapped.png" width="1440" height="900" loading="lazy" alt="Итоги года в MyTunes: история с графиками">',
-    '<img src="../screenshots/wrapped.png" width="1440" height="900" loading="lazy" alt="Year in music in MyTunes: a story with charts">')
+    '<img src="screenshots/wrapped.png" width="1440" height="900" loading="lazy" alt="Year in music in MyTunes: a story with charts">')
 rep('<span class="eyebrow rv">Тексты и караоке</span>', '<span class="eyebrow rv">Lyrics and karaoke</span>')
 rep('<h2 class="rv">Пойте. Слова уже на экране.</h2>', '<h2 class="rv">Sing along. The words are on screen.</h2>')
 rep('<p class="lead rv">Тексты берутся из тегов файла, из .lrc рядом с треком или находятся в открытой базе по одной кнопке — сразу для всего альбома.</p>',
@@ -127,7 +127,7 @@ rep('<li><b>Строки подсвечиваются</b> по ходу песн
 rep('<li><b>Караоке-режим</b> убирает голос из записи</li>', '<li><b>Karaoke mode</b> removes the vocals</li>')
 rep('<li><b>На телевизоре</b> — крупно, на весь экран</li>', '<li><b>On the TV</b> — big and full screen</li>')
 rep('<img src="screenshots/lyrics.png" width="1440" height="900" loading="lazy" alt="Экран текста песни с подсветкой текущей строки">',
-    '<img src="../screenshots/lyrics.png" width="1440" height="900" loading="lazy" alt="The lyrics screen with the current line highlighted">')
+    '<img src="screenshots/lyrics.png" width="1440" height="900" loading="lazy" alt="The lyrics screen with the current line highlighted">')
 
 # ---------- скриншоты ----------
 rep('<span class="eyebrow rv">Скриншоты</span>', '<span class="eyebrow rv">Screenshots</span>')
@@ -267,8 +267,8 @@ rep("{t:'Итоги года', f:'wrapped', c:'Истории о вашем му
     "{t:'Year in music', f:'wrapped', c:'Stories about your year in music, in different designs.'}")
 rep("{t:'Телефон', phones:['mobile','mobile-now-playing'], c:'На телефоне — та же медиатека, фоновое воспроизведение и пульт для других экранов.'}",
     "{t:'Phone', phones:['mobile','mobile-now-playing'], c:'On your phone: the same library, background playback and a remote for other screens.'}")
-rep("im.src = 'screenshots/'+p+'.png'", "im.src = '../screenshots/'+p+'.png'")
-rep("el.src = 'screenshots/'+s.f+'.png'", "el.src = '../screenshots/'+s.f+'.png'")
+rep("im.src = 'screenshots/'+p+'.png'", "im.src = 'screenshots/'+p+'.png'")
+rep("el.src = 'screenshots/'+s.f+'.png'", "el.src = 'screenshots/'+s.f+'.png'")
 rep("var names = {win:'для Windows', mac:'для Mac', android:'для Android', tv:'для Google TV'};",
     "var names = {win:'for Windows', mac:'for Mac', android:'for Android', tv:'for Google TV'};")
 rep("heroLabel.textContent = 'Скачать ' + names[os];", "heroLabel.textContent = 'Download ' + names[os];")
@@ -287,6 +287,17 @@ rep("m.textContent = 'Читать полностью';", "m.textContent = 'Read
 rep("m.textContent = o ? 'Читать полностью' : 'Свернуть';", "m.textContent = o ? 'Read more' : 'Show less';")
 rep("'<span class=\"new\">Последняя</span>'", "'<span class=\"new\">Latest</span>'")
 rep("'<p>Исправления и улучшения.</p>'", "'<p>Fixes and improvements.</p>'")
+
+# ---------- Поддержать ----------
+rep('<a href="#support" data-support hidden>Поддержать</a>', '<a href="#support" data-support hidden>Support</a>')
+rep('<span class="eyebrow rv">Поддержать</span>', '<span class="eyebrow rv">Support</span>')
+rep('<h2 class="rv">Поддержите MyTunes</h2>', '<h2 class="rv">Support MyTunes</h2>')
+rep('<p class="lead rv">MyTunes бесплатный, без рекламы и подписок, и его делает один человек. Если плеер вам нравится, можно поддержать разработку криптовалютой: переведите любую сумму на один из кошельков ниже.</p>',
+    '<p class="lead rv">MyTunes is free, with no ads or subscriptions, and it’s made by one person. If you like the player, you can support its development with crypto: send any amount to one of the wallets below.</p>')
+rep('<p class="wallet-note rv">Отправляйте монеты только в указанной сети: перевод в другой сети не дойдёт, и вернуть его не получится.</p>',
+    '<p class="wallet-note rv">Send coins only on the network shown: a transfer on another network won’t arrive and can’t be recovered.</p>')
+rep("var T = {net:'Сеть ', copy:'Скопировать адрес', done:'Скопировано', sample:'Образец'};",
+    "var T = {net:'Network: ', copy:'Copy address', done:'Copied', sample:'Sample'};")
 
 if errors:
     print('Не нашлось (русская страница поменялась — обновите пары в build-en.py):')
