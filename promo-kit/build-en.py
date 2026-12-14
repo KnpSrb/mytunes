@@ -300,6 +300,9 @@ rep('<p class="wallet-note rv">Отправляйте монеты только 
 rep("var T = {net:'Сеть ', copy:'Скопировать адрес', done:'Скопировано', sample:'Образец'};",
     "var T = {net:'Network: ', copy:'Copy address', done:'Copied', sample:'Sample'};")
 
+rep('<a class="btn btn-gh" href="#support" data-support hidden>Поддержать криптовалютой</a>', '<a class="btn btn-gh" href="#support" data-support hidden>Support with crypto</a>')
+rep('<a href="#support" data-support hidden>Поддержать проект</a>', '<a href="#support" data-support hidden>Support the project</a>')
+
 # ---------- картинка превью ссылки ----------
 rep('content="https://knpsrb.github.io/mytunes/og.png"', 'content="https://knpsrb.github.io/mytunes/og-en.png"', 2)
 
