@@ -300,6 +300,9 @@ rep('<p class="wallet-note rv">Отправляйте монеты только 
 rep("var T = {net:'Сеть ', copy:'Скопировать адрес', done:'Скопировано', sample:'Образец'};",
     "var T = {net:'Network: ', copy:'Copy address', done:'Copied', sample:'Sample'};")
 
+# ---------- картинка превью ссылки ----------
+rep('content="https://knpsrb.github.io/mytunes/og.png"', 'content="https://knpsrb.github.io/mytunes/og-en.png"', 2)
+
 if errors:
     print('Не нашлось (русская страница поменялась — обновите пары в build-en.py):')
     for e in errors: print('  -', e)
