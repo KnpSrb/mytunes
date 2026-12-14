@@ -155,13 +155,13 @@ rep('>APK для ТВ <span>.apk</span>', '>APK for TV <span>.apk</span>')
 rep('<a href="#faq-tv">Как установить <span>FAQ</span></a>', '<a href="#faq-tv">How to install <span>FAQ</span></a>')
 rep('<p class="relinfo rv" id="relinfo">Последняя версия и список изменений — на <a href="https://github.com/KnpSrb/mytunes/releases/latest">странице релиза</a>. Хотите попробовать без своих файлов — там же есть демо-версия с готовой медиатекой.</p>',
     '<p class="relinfo rv" id="relinfo">The latest version and its changes are on the <a href="https://github.com/KnpSrb/mytunes/releases/latest">release page</a>. Want to try it without your own files? There’s a demo with a ready-made library there too.</p>\n'
-    '    <p class="relinfo rv" id="langinfo">The app’s interface is in Russian for now; English is coming in the next update.</p>')
+    '    <p class="relinfo rv" id="langinfo">The app speaks English and Russian: it picks your system language, and you can switch it any time in Settings → Language.</p>')
 
 # ---------- что нового ----------
 rep('<span class="eyebrow rv">Что нового</span>', '<span class="eyebrow rv">What’s new</span>')
 rep('<h2 class="rv">MyTunes обновляется часто</h2>', '<h2 class="rv">MyTunes updates often</h2>')
 rep('<p class="lead rv">Свежие версии — сверху. Приложение для компьютера обновится само, на телефоне и ТВ достаточно поставить новый APK поверх старого.</p>',
-    '<p class="lead rv">Newest versions first. The desktop app updates itself; on a phone or TV just install the new APK over the old one. Release notes are written in Russian.</p>')
+    '<p class="lead rv">Newest versions first. The desktop app updates itself; on a phone or TV just install the new APK over the old one. Release notes are in Russian with a short English summary.</p>')
 rep('<p class="news-note">Список изменений — на <a href="https://github.com/KnpSrb/mytunes/releases">странице релизов</a>.</p>',
     '<p class="news-note">See the changes on the <a href="https://github.com/KnpSrb/mytunes/releases">releases page</a>.</p>')
 rep('id="news-more">Показать ещё</button>', 'id="news-more">Show more</button>')
