@@ -37,7 +37,7 @@ if s2 == s: errors.append('не нашёлся скрипт автоперехо
 s = s2
 rep('<meta property="og:locale" content="ru_RU">', '<meta property="og:locale" content="en_US">\n<meta property="og:locale:alternate" content="ru_RU">')
 rep('<meta property="og:url" content="https://knpsrb.github.io/mytunes/">', '<meta property="og:url" content="https://knpsrb.github.io/mytunes/en/">')
-rep('content="MyTunes — ваша музыка на всех экранах дома"', 'content="MyTunes — your music on every screen at home"', 2)
+rep('content="MyTunes — твоя музыка, твой плеер"', 'content="MyTunes — your music, your player"', 2)
 rep('content="Бесплатный плеер с открытым кодом: компьютер, телефон и телевизор, вечеринка по QR-коду, караоке и итоги года. Без аккаунтов и подписки."',
     'content="A free, open-source player for your computer, phone and TV: QR-code party mode, karaoke and a yearly recap. No accounts, no subscription."')
 rep('content="Окно MyTunes с медиатекой на тёмном фоне"', 'content="The MyTunes window with a music library on a dark background"')
