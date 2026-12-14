@@ -1,4 +1,4 @@
-// Генерация скриншотов для README: npx electron scripts/screenshots.js
+// Generates README screenshots: npx electron scripts/screenshots.js
 // Запускает index.html в отдельном профиле, наполняет медиатеку демо-треками
 // (синтезированный звук + нарисованные обложки) и сохраняет PNG в docs/screenshots.
 const { app, BrowserWindow } = require('electron');
@@ -15,6 +15,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // Код, выполняемый на странице: создаёт демо-медиатеку
 const SEED = `(async () => {
+  setLang('en'); // skip the first-run language dialog; screenshots are in English
   const demo = [
     ['Neon Harbor', 'Midnight Drive', 'City Lights', 214, ['#ff2e93','#3a0ca3']],
     ['Neon Harbor', 'Afterglow', 'City Lights', 198, ['#ff2e93','#3a0ca3']],
@@ -56,9 +57,9 @@ const SEED = `(async () => {
   ['Midnight Drive','Northern Echo','Coffee & Rain','Wildfire','Carousel'].forEach(n => Library.liked.push(id(n)));
   LS.set('liked', Library.liked);
   ['Paper Planes','Midnight Drive','Highway Hymn','Northern Echo','Carousel','Afterglow'].forEach(n => Library.pushRecent(id(n)));
-  await Library.createPlaylist('Вечерний вайб', ['Midnight Drive','Afterglow','Coffee & Rain','Northern Echo','Carousel','Glass Towers','Sunday Window'].map(id));
-  await Library.createPlaylist('В дорогу', ['Wildfire','Highway Hymn','Glass Towers'].map(id));
-  await Library.createPlaylist('Фокус', ['Paper Planes','Snowfall Letters'].map(id));
+  await Library.createPlaylist('Evening Vibes', ['Midnight Drive','Afterglow','Coffee & Rain','Northern Echo','Carousel','Glass Towers','Sunday Window'].map(id));
+  await Library.createPlaylist('Road Trip', ['Wildfire','Highway Hymn','Glass Towers'].map(id));
+  await Library.createPlaylist('Focus', ['Paper Planes','Snowfall Letters'].map(id));
   coverURLs.clear(); colorCache.clear();
   Player.setVolume(0.6);
   Queue.set(Library.pl(Library.playlists[0].id).tracks, 0); await Player.load(true);

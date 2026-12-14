@@ -1,41 +1,45 @@
 # MyTunes
 
-Локальный музыкальный плеер в одном файле `index.html` (HTML + CSS + JS, без зависимостей) и Windows-приложение на Electron.
+A local music player in a single `index.html` file (HTML + CSS + JS, no dependencies) and a Windows app built on Electron.
 
-![Главная](docs/screenshots/home.png)
+![Home](docs/screenshots/home.png)
 
-## Скриншоты
+## Screenshots
 
-| Плейлист | Сейчас играет: эквалайзер и визуализатор |
+| Playlist | Now Playing: equalizer and visualizer |
 |---|---|
-| ![Плейлист](docs/screenshots/playlist.png) | ![Сейчас играет](docs/screenshots/now-playing.png) |
-| **Очередь воспроизведения** | **Поиск** |
-| ![Очередь](docs/screenshots/queue.png) | ![Поиск](docs/screenshots/search.png) |
-| **Статистика прослушиваний** | **Итоги года** |
-| ![Статистика](docs/screenshots/stats.png) | ![Итоги года](docs/screenshots/wrapped.png) |
-| **Светлая тема и свой акцент** | **Мобильная версия** |
-| ![Светлая тема](docs/screenshots/light-theme.png) | <img src="docs/screenshots/mobile.png" width="200"> <img src="docs/screenshots/mobile-now-playing.png" width="200"> |
+| ![Playlist](docs/screenshots/playlist.png) | ![Now Playing](docs/screenshots/now-playing.png) |
+| **Playback queue** | **Search** |
+| ![Queue](docs/screenshots/queue.png) | ![Search](docs/screenshots/search.png) |
+| **Listening statistics** | **Year in review** |
+| ![Statistics](docs/screenshots/stats.png) | ![Year in review](docs/screenshots/wrapped.png) |
+| **Light theme and custom accent** | **Mobile layout** |
+| ![Light theme](docs/screenshots/light-theme.png) | <img src="docs/screenshots/mobile.png" width="200"> <img src="docs/screenshots/mobile-now-playing.png" width="200"> |
 
-> Скриншоты сделаны на демо-треках и пересоздаются командой `npm run screenshots`.
+> Screenshots are taken with demo tracks and can be regenerated with `npm run screenshots`. They were captured before the English translation, so some may still show the old Russian interface until they are regenerated.
 
-## Возможности
-- Загрузка своих треков (mp3, wav, ogg, flac, m4a, aac) кнопкой или drag & drop файлов и папок
-- Чтение ID3-тегов и обложек, хранение треков в IndexedDB
-- Плейлисты, «Любимые треки», исполнители, альбомы, поиск, сортировка, вид списком/сеткой
-- Очередь с перетаскиванием, shuffle, repeat, кроссфейд 0–12 с, 10-полосный эквалайзер, визуализатор
-- Статистика прослушиваний (топы, минуты, графики по часам/дням/месяцам) и «Итоги года»
-- Горячие клавиши, Media Session API, тёмная/светлая тема, выбор акцента, экспорт/импорт JSON
+## Features
+- Upload your own tracks (mp3, wav, ogg, flac, m4a, aac) with a button, or drag & drop files, folders and ZIP archives
+- ID3 tag and cover art parsing; tracks are stored in IndexedDB
+- Playlists, Liked Songs, artists, albums, search, sorting, list/grid view
+- Queue with drag & drop reordering, shuffle, repeat, 0–12 s crossfade, 10-band equalizer, visualizer
+- Listening statistics (top tracks and artists, minutes, charts by hour/day/month) and a year in review
+- Keyboard shortcuts, Media Session API, dark/light theme, accent color, JSON export/import
+- Two interface languages: English and Russian. The player asks which one to use on first launch; you can switch any time in **Settings → Language**
 
-## Запуск в браузере
-Откройте `index.html` в Chrome / Edge / Firefox.
+## Run in the browser
+Open `index.html` in Chrome / Edge / Firefox.
 
-## Windows-приложение
+## Windows app
 ```bash
 npm install
-npm start        # запуск в режиме разработки
-npm run dist     # сборка установщика и portable .exe в dist/
+npm start        # run in development mode
+npm run dist     # build the installer and portable .exe into dist/
 ```
-> Собирайте в папке с коротким путём (например `C:\Projects\MyTunes`): установщик NSIS не работает с путями длиннее 260 символов.
+> Build in a folder with a short path (e.g. `C:\Projects\MyTunes`): the NSIS installer fails on paths longer than 260 characters.
 
-## Горячие клавиши
-Пробел — пауза · ←/→ — ±5 сек · Ctrl+←/→ — трек · ↑/↓ — громкость · M — mute · S — shuffle · R — repeat · F11 — полный экран
+## Keyboard shortcuts
+Space — pause · ←/→ — ±5 s · Ctrl+←/→ — previous/next track · ↑/↓ — volume · M — mute · S — shuffle · R — repeat · F11 — full screen
+
+## Adding a language
+All interface strings live in the `I18N` object near the top of the script in `index.html`. Copy the `en` block, translate the values, register the language in `LOCALES`, and add a button for it in `pickLanguage()` and in the Settings page.

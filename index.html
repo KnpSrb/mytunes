@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -194,77 +194,77 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 </head>
 <body>
 <div id="app">
-  <aside id="side" aria-label="Боковая панель">
-    <nav class="box top" aria-label="Основная навигация">
+  <aside id="side" data-t-aria="aria.sidebar">
+    <nav class="box top" data-t-aria="aria.mainNav">
       <div style="display:flex;align-items:center;gap:8px;padding:4px 12px 12px;font-weight:800;font-size:1.25rem"><span style="color:var(--ac)" data-i="logo"></span>MyTunes</div>
-      <button class="nav" data-go="home"><span data-i="home"></span>Главная</button>
-      <button class="nav" data-go="search"><span data-i="search"></span>Поиск</button>
-      <button class="nav" data-go="stats"><span data-i="chart"></span>Статистика</button>
-      <button class="nav" data-go="settings"><span data-i="gear"></span>Настройки</button>
+      <button class="nav" data-go="home"><span data-i="home"></span><span data-t="nav.home"></span></button>
+      <button class="nav" data-go="search"><span data-i="search"></span><span data-t="nav.search"></span></button>
+      <button class="nav" data-go="stats"><span data-i="chart"></span><span data-t="nav.stats"></span></button>
+      <button class="nav" data-go="settings"><span data-i="gear"></span><span data-t="nav.settings"></span></button>
     </nav>
-    <section class="box" id="libbox" aria-label="Моя медиатека">
+    <section class="box" id="libbox" data-t-aria="aria.library">
       <div class="hd">
-        <button class="nav" data-go="library" style="padding:8px 4px;width:auto"><span data-i="lib"></span>Моя медиатека</button>
-        <div><button class="ib" id="newPl" aria-label="Создать плейлист" title="Создать плейлист"><span data-i="plus"></span></button></div>
+        <button class="nav" data-go="library" style="padding:8px 4px;width:auto"><span data-i="lib"></span><span data-t="nav.library"></span></button>
+        <div><button class="ib" id="newPl" data-t-aria="newPl" data-t-title="newPl"><span data-i="plus"></span></button></div>
       </div>
       <div class="chips" style="padding:0 8px">
-        <button class="pill" data-go="artists">Исполнители</button><button class="pill" data-go="albums">Альбомы</button>
+        <button class="pill" data-go="artists" data-t="artists"></button><button class="pill" data-go="albums" data-t="albums"></button>
       </div>
       <div id="pls" role="list"></div>
-      <button class="btn" id="upBtn" style="margin:8px"><span>Загрузить треки</span></button>
+      <button class="btn" id="upBtn" style="margin:8px"><span data-t="upload"></span></button>
     </section>
   </aside>
   <main id="main" class="box" tabindex="-1"></main>
-  <footer id="bar" aria-label="Плеер">
+  <footer id="bar" data-t-aria="aria.player">
     <div class="np">
-      <div class="cv" id="bCv" role="button" tabindex="0" aria-label="Открыть «Сейчас играет»"></div>
-      <div class="t"><b class="ell" id="bTi">Ничего не играет</b><span class="muted sm ell" id="bAr" style="display:block"></span></div>
-      <button class="ib like" id="bLike" aria-label="Добавить в любимые"><span data-i="heart"></span></button>
+      <div class="cv" id="bCv" role="button" tabindex="0" data-t-aria="openNP"></div>
+      <div class="t"><b class="ell" id="bTi" data-t="nothing"></b><span class="muted sm ell" id="bAr" style="display:block"></span></div>
+      <button class="ib like" id="bLike" data-t-aria="addLiked"><span data-i="heart"></span></button>
     </div>
     <div class="ctrl" data-ctrl></div>
     <div class="right">
-      <button class="ib" id="qBtn" aria-label="Очередь" title="Очередь"><span data-i="queue"></span></button>
-      <button class="ib" id="muteBtn" aria-label="Выключить звук"><span data-i="vol"></span></button>
-      <input type="range" id="vol" min="0" max="1" step="0.01" aria-label="Громкость">
-      <button class="ib" id="fullBtn" aria-label="Полноэкранный режим" title="Сейчас играет"><span data-i="expand"></span></button>
+      <button class="ib" id="qBtn" data-t-aria="queue" data-t-title="queue"><span data-i="queue"></span></button>
+      <button class="ib" id="muteBtn" data-t-aria="mute"><span data-i="vol"></span></button>
+      <input type="range" id="vol" min="0" max="1" step="0.01" data-t-aria="volume">
+      <button class="ib" id="fullBtn" data-t-aria="fullscreen" data-t-title="nowPlaying"><span data-i="expand"></span></button>
     </div>
     <div id="mprog"><i></i></div>
   </footer>
-  <nav id="tabs" aria-label="Навигация">
-    <button data-go="home"><span data-i="home"></span>Главная</button>
-    <button data-go="search"><span data-i="search"></span>Поиск</button>
-    <button data-go="library"><span data-i="lib"></span>Медиатека</button>
-    <button data-go="stats"><span data-i="chart"></span>Статистика</button>
-    <button data-go="settings"><span data-i="gear"></span>Ещё</button>
+  <nav id="tabs" data-t-aria="aria.nav">
+    <button data-go="home"><span data-i="home"></span><span data-t="nav.home"></span></button>
+    <button data-go="search"><span data-i="search"></span><span data-t="nav.search"></span></button>
+    <button data-go="library"><span data-i="lib"></span><span data-t="nav.libShort"></span></button>
+    <button data-go="stats"><span data-i="chart"></span><span data-t="nav.stats"></span></button>
+    <button data-go="settings"><span data-i="gear"></span><span data-t="nav.more"></span></button>
   </nav>
 </div>
 
-<aside id="qp" aria-label="Очередь воспроизведения">
-  <div class="hd"><b>Очередь</b><button class="ib" id="qClose" aria-label="Закрыть очередь"><span data-i="x"></span></button></div>
+<aside id="qp" data-t-aria="aria.queuePanel">
+  <div class="hd"><b data-t="queue"></b><button class="ib" id="qClose" data-t-aria="aria.closeQueue"><span data-i="x"></span></button></div>
   <div id="ql"></div>
 </aside>
 
-<section id="full" aria-label="Сейчас играет" role="dialog">
+<section id="full" data-t-aria="nowPlaying" role="dialog">
   <div class="bg"></div>
   <div style="display:flex;justify-content:space-between;padding:16px 24px">
-    <button class="ib" id="fClose" aria-label="Свернуть"><span data-i="down"></span></button>
-    <b style="align-self:center">Сейчас играет</b>
-    <button class="ib" id="fQ" aria-label="Очередь"><span data-i="queue"></span></button>
+    <button class="ib" id="fClose" data-t-aria="aria.minimize"><span data-i="down"></span></button>
+    <b style="align-self:center" data-t="nowPlaying"></b>
+    <button class="ib" id="fQ" data-t-aria="queue"><span data-i="queue"></span></button>
   </div>
   <div class="wrap">
     <div><div class="cv" id="fcv"></div></div>
     <div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
         <div style="min-width:0"><h2 id="fTi" class="ell" style="margin:0;font-size:1.8rem">—</h2><div id="fAr" class="muted"></div></div>
-        <button class="ib like" id="fLike" aria-label="Добавить в любимые"><span data-i="heart"></span></button>
+        <button class="ib like" id="fLike" data-t-aria="addLiked"><span data-i="heart"></span></button>
       </div>
       <div class="ctrl" data-ctrl style="margin-top:16px"></div>
-      <canvas id="viz" aria-label="Визуализатор спектра"></canvas>
-      <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Эквалайзер и кроссфейд</summary>
+      <canvas id="viz" data-t-aria="aria.viz"></canvas>
+      <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600" data-t="eqTitle"></summary>
         <div class="eq" id="eq"></div>
         <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
-          <button class="pill" id="eqReset">Сброс EQ</button>
-          <label class="sm muted" style="flex:1;display:flex;gap:8px;align-items:center">Кроссфейд <input type="range" min="0" max="12" step="1" class="xf" aria-label="Кроссфейд, секунд"><span class="xfv">0 с</span></label>
+          <button class="pill" id="eqReset" data-t="eqReset"></button>
+          <label class="sm muted" style="flex:1;display:flex;gap:8px;align-items:center"><span data-t="crossfade"></span> <input type="range" min="0" max="12" step="1" class="xf" data-t-aria="crossfadeAria"><span class="xfv">0</span></label>
         </div>
       </details>
     </div>
@@ -273,7 +273,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 
 <div id="menu" role="menu"></div>
 <div id="toasts" aria-live="polite"></div>
-<div id="dragmask">Отпустите, чтобы добавить треки</div>
+<div id="dragmask" data-t="dropMask"></div>
 <input type="file" id="fileIn" multiple accept=".mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.zip,audio/*" hidden>
 <input type="file" id="imgIn" accept="image/*" hidden>
 <input type="file" id="jsonIn" accept=".json,application/json" hidden>
@@ -287,12 +287,215 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = s => { if (!isFinite(s) || s < 0) s = 0; s = Math.floor(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-const fmtBytes = b => b > 1e9 ? (b / 1e9).toFixed(2) + ' ГБ' : b > 1e6 ? (b / 1e6).toFixed(1) + ' МБ' : Math.round(b / 1e3) + ' КБ';
+const fmtBytes = b => b > 1e9 ? (b / 1e9).toFixed(2) + ' ' + $t('u.gb') : b > 1e6 ? (b / 1e6).toFixed(1) + ' ' + $t('u.mb') : Math.round(b / 1e3) + ' ' + $t('u.kb');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
 const LS = { get(k, d) { try { const v = localStorage.getItem('mt.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem('mt.' + k, JSON.stringify(v)); } catch {} } };
 const AUDIO_EXT = ['mp3','wav','ogg','oga','flac','m4a','aac'];
+
+/* =====================================================================
+   i18n — словари интерфейса (en — по умолчанию, ru) и выбор языка
+   ===================================================================== */
+const LOCALES = { en: 'en-US', ru: 'ru-RU' };
+const enPl = (n, a, b) => Math.round(Math.abs(n)) === 1 ? a : b;
+const ruPl = (n, a, b, c) => { n = Math.abs(Math.round(n)) % 100; const k = n % 10; return n > 10 && n < 20 ? c : k > 1 && k < 5 ? b : k === 1 ? a : c; };
+const I18N = {
+  en: {
+    'aria.sidebar': "Sidebar", 'aria.mainNav': "Main navigation", 'aria.library': "Your Library", 'aria.player': "Player", 'aria.nav': "Navigation",
+    'aria.queuePanel': "Playback queue", 'aria.closeQueue': "Close queue", 'aria.minimize': "Minimize", 'aria.viz': "Spectrum visualizer",
+    'nav.home': "Home", 'nav.search': "Search", 'nav.stats': "Statistics", 'nav.settings': "Settings", 'nav.library': "Your Library", 'nav.libShort': "Library", 'nav.more': "More",
+    'newPl': "Create playlist", 'artists': "Artists", 'albums': "Albums", 'upload': "Upload tracks",
+    'openNP': "Open Now Playing", 'nothing': "Nothing playing", 'addLiked': "Add to Liked Songs", 'rmLiked': "Remove from Liked Songs",
+    'queue': "Queue", 'mute': "Mute", 'unmute': "Unmute", 'volume': "Volume", 'fullscreen': "Full screen", 'nowPlaying': "Now Playing", 'next': "Next up",
+    'eqTitle': "Equalizer & crossfade", 'eqReset': "Reset EQ", 'crossfade': "Crossfade", 'crossfadeAria': "Crossfade, seconds", 'sec': v => `${v} s`,
+    'eq.band': f => `Band ${f} Hz`, 'dropMask': "Drop to add tracks",
+    'c.shuffle': "Shuffle", 'c.shuffleT': "Shuffle (S)", 'c.prev': "Previous track", 'c.prevT': "Previous (Ctrl+←)", 'c.next': "Next track", 'c.nextT': "Next (Ctrl+→)",
+    'c.repeatT': "Repeat (R)", 'c.pos': "Track position", 'of': (a, b) => `${a} of ${b}`,
+    'play': "Play", 'pause': "Pause", 'playX': x => `Play ${x}`,
+    'rep.off': "Repeat: off", 'rep.all': "Repeat: all", 'rep.one': "Repeat: one track",
+    'repT.off': "Repeat off", 'repT.all': "Repeat all", 'repT.one': "Repeat one track",
+    'shuf.on': "Shuffle on", 'shuf.off': "Shuffle off",
+    'queue.added': "Added to queue", 'queue.next': "Will play next", 'queue.empty': "The queue is empty. Add tracks from the “···” menu.",
+    'queue.item': (t, k) => `${t}, position ${k}. Alt+arrows to move`, 'queue.rm': "Remove from queue", 'queue.cantRm': "Can't remove the current track",
+    'liked': "Liked Songs", 'recent': "Recently Played", 'recentAdded': "Recently Added", 'allTracks': "All Tracks",
+    'liked.on': "Added to Liked Songs", 'liked.off': "Removed from Liked Songs",
+    'kind.playlist': "Playlist", 'kind.auto': "Auto playlist", 'kind.library': "Library", 'kind.artist': "Artist", 'kind.album': "Album",
+    'n.tr': n => `${n} ${n === 1 ? 'track' : 'tracks'}`, 'n.trk': n => `${n} ${n === 1 ? 'track' : 'tracks'}`, 'n.min': m => `${m} min`,
+    'pl.default': n => `My Playlist #${n}`, 'pl.created': n => `Created “${n}”`, 'pl.addTo': n => `Add to “${n}”`, 'pl.addedTo': n => `Added to “${n}”`,
+    'pl.already': "Track is already in the playlist", 'pl.empty': "This playlist is empty", 'pl.emptyText': "Add tracks from the “···” menu or by right-clicking a track.",
+    'pl.openLib': "Open library", 'pl.rename': "Rename playlist", 'pl.name': "Playlist name", 'pl.deleted': "Playlist deleted", 'pl.delConfirm': n => `Delete playlist “${n}”?`,
+    'pl.changeCover': "Change playlist cover", 'pl.changeCoverT': "Change cover", 'pl.renameT': "Rename", 'pl.actions': "Playlist actions",
+    'unknownArtist': "Unknown artist", 'noAlbum': "No album",
+    'upload.title': "Upload your first track", 'upload.text': "Drag files, a whole folder or a ZIP archive here — mp3, wav, ogg, flac, m4a, aac. Everything is stored locally in your browser.",
+    'upload.choose': "Choose files", 'upload.more': "Drag more tracks or a folder here · ", 'nothingHere': "Nothing here yet",
+    'greet.night': "Good night", 'greet.morning': "Good morning", 'greet.day': "Good afternoon", 'greet.evening': "Good evening",
+    'sort': "Sort by", 'sort.added': "Date added", 'sort.title': "Title", 'sort.artist': "Artist", 'sort.duration': "Duration",
+    'view.list': "List view", 'view.grid': "Grid view", 'shufPlay': "Shuffle play", 'shuffleT': "Shuffle",
+    'tbl.aria': "Track list", 'tbl.title': "Title", 'tbl.album': "Album", 'tbl.added': "Date added", 'tbl.more': t => `More actions: ${t}`,
+    'search.ph': "What do you want to listen to?", 'search.aria': "Search tracks, artists, albums", 'search.browse': "Browse artists",
+    'search.none': q => `No results for “${q}”`, 'search.hint': "Check the spelling or try a different word.", 'tracks': "Tracks",
+    'u.gb': "GB", 'u.mb': "MB", 'u.kb': "KB",
+    'busy.unzip': n => `Extracting ${n}`, 'busy.files': n => `Processing files… ${n} left`,
+    'zip.enc': n => `Skipped encrypted file in archive: ${n}`, 'zip.none': n => `No audio files in archive ${n}`, 'zip.fail': n => `Couldn't extract ${n}`,
+    'zip.extractFail': n => `Couldn't extract ${n} from the archive`,
+    'fmt.unsupported': n => `Unsupported format: ${n}`, 'file.corrupt': n => `File is corrupted or can't be played: ${n}`,
+    'quota': "Storage is full — free up some space", 'add.err': n => `Error adding ${n}`, 'added.n': n => `Tracks added: ${n}`,
+    'import.ok': (n, p) => `Import: ${n} tracks updated, ${p} playlists`, 'import.fail': "Couldn't read the library JSON",
+    'err.play': "Couldn't play the file (corrupted or unsupported format)", 'err.missing': "Track file not found in storage", 'err.idb': "IndexedDB is unavailable — tracks won't be saved",
+    'err.notInLib': "This track is no longer in your library", 'err.image': "Please choose an image file", 'err.image5': "Image is larger than 5 MB",
+    'err.quota': "Storage is full", 'err.save': "Couldn't save",
+    'menu.play': "Play", 'menu.playNext': "Play next", 'menu.addQueue': "Add to queue", 'menu.newPl': "New playlist with this track", 'menu.rmPl': "Remove from this playlist",
+    'menu.toArtist': "Go to artist", 'menu.toAlbum': "Go to album", 'menu.edit': "Edit details…", 'menu.del': "Delete track",
+    'menu.delConfirm': t => `Delete “${t}” from your library?`, 'menu.deleted': "Track deleted",
+    'menu.rename': "Rename", 'menu.cover': "Change cover", 'menu.rmCover': "Remove cover", 'menu.delPl': "Delete playlist",
+    'modal.cancel': "Cancel", 'modal.save': "Save", 'edit.title': "Edit details", 'edit.cover': "Choose cover", 'edit.name': "Title", 'edit.artist': "Artist", 'edit.album': "Album", 'edit.year': "Year", 'edit.saved': "Details saved",
+    'stats.p7': "7 days", 'stats.p30': "30 days", 'stats.all': "All time", 'stats.sub': "Your music in numbers",
+    'stats.banner': y => `${y} in review`, 'stats.bannerText': "Top tracks, artists and habits of the year",
+    'stats.empty': "No data yet", 'stats.emptyText': "Stats build up as you listen: every track that plays for at least 10 seconds counts.",
+    'stats.totals': "Totals", 'stats.minutes': "minutes listened", 'stats.plays': "plays", 'stats.diffTracks': "different tracks", 'stats.artistsN': "artists",
+    'stat.days': n => `${enPl(n, 'day', 'days')} with music`, 'stat.streak': n => `${enPl(n, 'day', 'days')} in a row — record`,
+    'stats.topTracks': "Top tracks", 'stats.topArtists': "Top artists", 'stats.byHour': "By time of day", 'stats.byDow': "By day of week", 'stats.byMonth': "By month",
+    'months': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    'monthsF': ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    'dow': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    'w.title': y => `${y} in review`, 'w.none': y => `Nothing for ${y} yet`, 'w.noneText': "Listen to music in MyTunes — your year in review will build automatically.", 'w.home': "Back to Home",
+    'w.s1a': "Your year in music", 'w.s1b': "We counted everything you listened to in MyTunes. Scroll down.",
+    'w.s2a': "You listened to music for", 'w.minWord': n => enPl(n, 'minute', 'minutes'),
+    'w.minsDetail': (h, d, plays, days) => `That's ${h} h, or ${d} days of non-stop listening. ${plays} plays over ${days} ${enPl(days, 'day', 'days')}.`,
+    'w.topArtist': "Top artist", 'w.artistDetail': (m, n, pct) => `${m} min and ${n} different ${enPl(n, 'track', 'tracks')}. That's ${pct}% of all your listening time.`,
+    'w.topTrack': "Top track", 'w.trackDetail': (a, n) => `${a} · you played it ${n} ${enPl(n, 'time', 'times')}`,
+    'w.top5t': "Top 5 tracks", 'w.top5a': "Top 5 artists", 'w.type': "Your listener type",
+    'w.part.0.t': "Night owl", 'w.part.0.d': "You listen most late at night — while everyone sleeps, your music plays.",
+    'w.part.1.t': "Early bird", 'w.part.1.d': "Your peak is the morning. Music helps you wake up and start the day.",
+    'w.part.2.t': "Daytime listener", 'w.part.2.d': "Music plays most during your day — at work, study or on the road.",
+    'w.part.3.t': "Evening music lover", 'w.part.3.d': "The evening is your time: you listen most as the day winds down.",
+    'w.peak': h => `Peak around ${h}:00.`, 'w.month': (m, x) => `Your most musical month is <b>${m}</b>${x}.`,
+    'w.bestDay': (d, m) => `, and your busiest day was <b>${d}</b> (${m} min)`,
+    'w.streak': n => `Record: ${n} ${enPl(n, 'day', 'days')} in a row with music.`,
+    'w.var.hi': "You love discovering new things — almost every play is a different track.", 'w.var.mid': "You balance favorites with new finds.", 'w.var.lo': "You stay loyal to your favorites and play them again and again.",
+    'w.plAsk': "Turn it into a playlist?", 'w.plText': y => `Your top tracks of ${y} — in one playlist.`, 'w.plBtn': y => `Create “My Top ${y}”`, 'w.plName': y => `My Top ${y}`,
+    'w.plNone': "None of the top tracks are in your library anymore",
+    'set.title': "Settings", 'set.theme': "Theme", 'set.dark': "Dark", 'set.light': "Light", 'set.accent': "Accent color", 'set.accentX': c => `Accent ${c}`,
+    'set.xfade': "Crossfade", 'set.xfadeHint': "0 — gapless transition", 'set.storage': "Storage", 'set.tracksSize': (n, s) => `Tracks: ${n} · ${s}`, 'set.used': (a, b) => ` · using ${a} of ${b}`,
+    'set.json': "Library as JSON", 'set.jsonHint': "Metadata and playlists (no audio files)", 'set.export': "Export", 'set.import': "Import",
+    'set.keys': "Keyboard shortcuts", 'set.keysText': "Space — pause · ←/→ — ±5 s · Ctrl+←/→ — track · ↑/↓ — volume · M — mute · S — shuffle · R — repeat",
+    'set.clear': "Clear library", 'set.clearBtn': "Delete all", 'set.clearConfirm': "Delete all tracks and playlists? This can't be undone.", 'set.cleared': "Library cleared",
+    'set.lang': "Language", 'set.langHint': "Interface language",
+    'lang.title': "Choose your language", 'lang.sub': "Выберите язык", 'lang.hint': "You can change it later in Settings.", 'lang.hint2': "Язык можно изменить позже в настройках.",
+  },
+  ru: {
+    'aria.sidebar': 'Боковая панель', 'aria.mainNav': 'Основная навигация', 'aria.library': 'Моя медиатека', 'aria.player': 'Плеер', 'aria.nav': 'Навигация',
+    'aria.queuePanel': 'Очередь воспроизведения', 'aria.closeQueue': 'Закрыть очередь', 'aria.minimize': 'Свернуть', 'aria.viz': 'Визуализатор спектра',
+    'nav.home': 'Главная', 'nav.search': 'Поиск', 'nav.stats': 'Статистика', 'nav.settings': 'Настройки', 'nav.library': 'Моя медиатека', 'nav.libShort': 'Медиатека', 'nav.more': 'Ещё',
+    'newPl': 'Создать плейлист', 'artists': 'Исполнители', 'albums': 'Альбомы', 'upload': 'Загрузить треки',
+    'openNP': 'Открыть «Сейчас играет»', 'nothing': 'Ничего не играет', 'addLiked': 'Добавить в любимые', 'rmLiked': 'Убрать из любимых',
+    'queue': 'Очередь', 'mute': 'Выключить звук', 'unmute': 'Включить звук', 'volume': 'Громкость', 'fullscreen': 'Полноэкранный режим', 'nowPlaying': 'Сейчас играет', 'next': 'Далее',
+    'eqTitle': 'Эквалайзер и кроссфейд', 'eqReset': 'Сброс EQ', 'crossfade': 'Кроссфейд', 'crossfadeAria': 'Кроссфейд, секунд', 'sec': v => `${v} с`,
+    'eq.band': f => `Полоса ${f} Гц`, 'dropMask': 'Отпустите, чтобы добавить треки',
+    'c.shuffle': 'Перемешать', 'c.shuffleT': 'Перемешать (S)', 'c.prev': 'Предыдущий трек', 'c.prevT': 'Назад (Ctrl+←)', 'c.next': 'Следующий трек', 'c.nextT': 'Вперёд (Ctrl+→)',
+    'c.repeatT': 'Повтор (R)', 'c.pos': 'Позиция трека', 'of': (a, b) => `${a} из ${b}`,
+    'play': 'Воспроизвести', 'pause': 'Пауза', 'playX': x => `Воспроизвести ${x}`,
+    'rep.off': 'Повтор: выкл', 'rep.all': 'Повтор: весь список', 'rep.one': 'Повтор: один трек',
+    'repT.off': 'Повтор выключен', 'repT.all': 'Повтор всего списка', 'repT.one': 'Повтор одного трека',
+    'shuf.on': 'Перемешивание включено', 'shuf.off': 'Перемешивание выключено',
+    'queue.added': 'Добавлено в очередь', 'queue.next': 'Будет воспроизведено следующим', 'queue.empty': 'Очередь пуста. Добавьте треки через меню «···».',
+    'queue.item': (t, k) => `${t}, позиция ${k}. Alt+стрелки — переместить`, 'queue.rm': 'Убрать из очереди', 'queue.cantRm': 'Нельзя убрать текущий трек',
+    'liked': 'Любимые треки', 'recent': 'Недавно прослушанные', 'recentAdded': 'Недавно добавленные', 'allTracks': 'Все треки',
+    'liked.on': 'Добавлено в «Любимые треки»', 'liked.off': 'Удалено из «Любимых треков»',
+    'kind.playlist': 'Плейлист', 'kind.auto': 'Авто-плейлист', 'kind.library': 'Медиатека', 'kind.artist': 'Исполнитель', 'kind.album': 'Альбом',
+    'n.tr': n => `${n} тр.`, 'n.trk': n => `${n} ${ruPl(n, 'трек', 'трека', 'треков')}`, 'n.min': m => `${m} мин`,
+    'pl.default': n => `Мой плейлист №${n}`, 'pl.created': n => `Создан «${n}»`, 'pl.addTo': n => `Добавить в «${n}»`, 'pl.addedTo': n => `Добавлено в «${n}»`,
+    'pl.already': 'Трек уже в плейлисте', 'pl.empty': 'Плейлист пуст', 'pl.emptyText': 'Добавляйте треки через меню «···» или правый клик по треку.',
+    'pl.openLib': 'Открыть медиатеку', 'pl.rename': 'Переименовать плейлист', 'pl.name': 'Название плейлиста', 'pl.deleted': 'Плейлист удалён', 'pl.delConfirm': n => `Удалить плейлист «${n}»?`,
+    'pl.changeCover': 'Сменить обложку плейлиста', 'pl.changeCoverT': 'Сменить обложку', 'pl.renameT': 'Переименовать', 'pl.actions': 'Действия с плейлистом',
+    'unknownArtist': 'Неизвестный исполнитель', 'noAlbum': 'Без альбома',
+    'upload.title': 'Загрузите первый трек', 'upload.text': 'Перетащите сюда файлы, целую папку или ZIP-архив — mp3, wav, ogg, flac, m4a, aac. Всё хранится локально в браузере.',
+    'upload.choose': 'Выбрать файлы', 'upload.more': 'Перетащите сюда ещё треки или папку · ', 'nothingHere': 'Здесь пока пусто',
+    'greet.night': 'Доброй ночи', 'greet.morning': 'Доброе утро', 'greet.day': 'Добрый день', 'greet.evening': 'Добрый вечер',
+    'sort': 'Сортировка', 'sort.added': 'Дата добавления', 'sort.title': 'Название', 'sort.artist': 'Исполнитель', 'sort.duration': 'Длительность',
+    'view.list': 'Вид списком', 'view.grid': 'Вид сеткой', 'shufPlay': 'Перемешать и воспроизвести', 'shuffleT': 'Перемешать',
+    'tbl.aria': 'Список треков', 'tbl.title': 'Название', 'tbl.album': 'Альбом', 'tbl.added': 'Добавлен', 'tbl.more': t => `Ещё действия: ${t}`,
+    'search.ph': 'Что хотите послушать?', 'search.aria': 'Поиск по трекам, исполнителям, альбомам', 'search.browse': 'Обзор исполнителей',
+    'search.none': q => `Ничего не найдено по запросу «${q}»`, 'search.hint': 'Проверьте написание или попробуйте другое слово.', 'tracks': 'Треки',
+    'u.gb': 'ГБ', 'u.mb': 'МБ', 'u.kb': 'КБ',
+    'busy.unzip': n => `Распаковка ${n}`, 'busy.files': n => `Обработка файлов… осталось ${n}`,
+    'zip.enc': n => `Зашифрованный файл в архиве пропущен: ${n}`, 'zip.none': n => `В архиве ${n} нет аудиофайлов`, 'zip.fail': n => `Не удалось распаковать ${n}`,
+    'zip.extractFail': n => `Не удалось извлечь ${n} из архива`,
+    'fmt.unsupported': n => `Неподдерживаемый формат: ${n}`, 'file.corrupt': n => `Файл повреждён или не воспроизводится: ${n}`,
+    'quota': 'Хранилище переполнено — освободите место', 'add.err': n => `Ошибка при добавлении ${n}`, 'added.n': n => `Добавлено треков: ${n}`,
+    'import.ok': (n, p) => `Импорт: обновлено треков ${n}, плейлистов ${p}`, 'import.fail': 'Не удалось прочитать JSON медиатеки',
+    'err.play': 'Не удалось воспроизвести файл (повреждён или формат не поддерживается)', 'err.missing': 'Файл трека не найден в хранилище', 'err.idb': 'IndexedDB недоступна — треки не будут сохраняться',
+    'err.notInLib': 'Этого трека больше нет в медиатеке', 'err.image': 'Нужен файл изображения', 'err.image5': 'Изображение больше 5 МБ',
+    'err.quota': 'Хранилище переполнено', 'err.save': 'Ошибка сохранения',
+    'menu.play': 'Воспроизвести', 'menu.playNext': 'Играть следующим', 'menu.addQueue': 'Добавить в очередь', 'menu.newPl': 'Новый плейлист с этим треком', 'menu.rmPl': 'Убрать из этого плейлиста',
+    'menu.toArtist': 'К исполнителю', 'menu.toAlbum': 'К альбому', 'menu.edit': 'Изменить сведения…', 'menu.del': 'Удалить трек',
+    'menu.delConfirm': t => `Удалить «${t}» из медиатеки?`, 'menu.deleted': 'Трек удалён',
+    'menu.rename': 'Переименовать', 'menu.cover': 'Сменить обложку', 'menu.rmCover': 'Убрать обложку', 'menu.delPl': 'Удалить плейлист',
+    'modal.cancel': 'Отмена', 'modal.save': 'Сохранить', 'edit.title': 'Изменение сведений', 'edit.cover': 'Выбрать обложку', 'edit.name': 'Название', 'edit.artist': 'Исполнитель', 'edit.album': 'Альбом', 'edit.year': 'Год', 'edit.saved': 'Сведения сохранены',
+    'stats.p7': '7 дней', 'stats.p30': '30 дней', 'stats.all': 'Всё время', 'stats.sub': 'Ваша музыка в цифрах',
+    'stats.banner': y => `Итоги ${y} года`, 'stats.bannerText': 'Главные треки, исполнители и привычки за год',
+    'stats.empty': 'Пока нет данных', 'stats.emptyText': 'Статистика копится, пока вы слушаете музыку: засчитывается каждый трек, который играл хотя бы 10 секунд.',
+    'stats.totals': 'Итого', 'stats.minutes': 'минут прослушано', 'stats.plays': 'прослушиваний', 'stats.diffTracks': 'разных треков', 'stats.artistsN': 'исполнителей',
+    'stat.days': n => `${ruPl(n, 'день', 'дня', 'дней')} с музыкой`, 'stat.streak': n => `${ruPl(n, 'день', 'дня', 'дней')} подряд — рекорд`,
+    'stats.topTracks': 'Топ треков', 'stats.topArtists': 'Топ исполнителей', 'stats.byHour': 'По времени суток', 'stats.byDow': 'По дням недели', 'stats.byMonth': 'По месяцам',
+    'months': ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'],
+    'monthsF': ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
+    'dow': ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+    'w.title': y => `Итоги ${y}`, 'w.none': y => `За ${y} год пока ничего`, 'w.noneText': 'Слушайте музыку в MyTunes — итоги года соберутся автоматически.', 'w.home': 'На главную',
+    'w.s1a': 'Ваш год в музыке', 'w.s1b': 'Мы посчитали всё, что вы слушали в MyTunes. Листайте вниз.',
+    'w.s2a': 'Вы слушали музыку', 'w.minWord': n => ruPl(n, 'минуту', 'минуты', 'минут'),
+    'w.minsDetail': (h, d, plays, days) => `Это ${h} ч, или ${d} суток без перерыва. ${plays} прослушиваний за ${days} ${ruPl(days, 'день', 'дня', 'дней')}.`,
+    'w.topArtist': 'Исполнитель года', 'w.artistDetail': (m, n, pct) => `${m} мин и ${n} ${ruPl(n, 'разный трек', 'разных трека', 'разных треков')}. Это ${pct}% всего вашего времени с музыкой.`,
+    'w.topTrack': 'Трек года', 'w.trackDetail': (a, n) => `${a} · вы включали его ${n} ${ruPl(n, 'раз', 'раза', 'раз')}`,
+    'w.top5t': 'Топ-5 треков', 'w.top5a': 'Топ-5 исполнителей', 'w.type': 'Ваш тип слушателя',
+    'w.part.0.t': 'Ночная сова', 'w.part.0.d': 'Больше всего вы слушаете глубокой ночью — пока все спят, у вас играет музыка.',
+    'w.part.1.t': 'Ранняя пташка', 'w.part.1.d': 'Ваш пик — утро. Музыка помогает вам проснуться и начать день.',
+    'w.part.2.t': 'Дневной слушатель', 'w.part.2.d': 'Чаще всего музыка звучит у вас днём — за работой, учёбой или в дороге.',
+    'w.part.3.t': 'Вечерний меломан', 'w.part.3.d': 'Вечер — ваше время: больше всего вы слушаете, когда день подходит к концу.',
+    'w.peak': h => `Пик — около ${h}:00.`, 'w.month': (m, x) => `Самый музыкальный месяц — <b>${m}</b>${x}.`,
+    'w.bestDay': (d, m) => `, самый насыщенный день — <b>${d}</b> (${m} мин)`,
+    'w.streak': n => `Рекорд: ${n} ${ruPl(n, 'день', 'дня', 'дней')} подряд с музыкой.`,
+    'w.var.hi': 'Вы любите открывать новое — почти каждый раз звучит другой трек.', 'w.var.mid': 'У вас баланс между любимым и новым.', 'w.var.lo': 'Вы верны любимым трекам и слушаете их снова и снова.',
+    'w.plAsk': 'Соберём это в плейлист?', 'w.plText': y => `Треки из вашего топа ${y} года — в одном плейлисте.`, 'w.plBtn': y => `Создать «Мой топ ${y}»`, 'w.plName': y => `Мой топ ${y}`,
+    'w.plNone': 'Треков из топа больше нет в медиатеке',
+    'set.title': 'Настройки', 'set.theme': 'Тема', 'set.dark': 'Тёмная', 'set.light': 'Светлая', 'set.accent': 'Акцентный цвет', 'set.accentX': c => `Акцент ${c}`,
+    'set.xfade': 'Кроссфейд', 'set.xfadeHint': '0 — gapless-переход', 'set.storage': 'Хранилище', 'set.tracksSize': (n, s) => `Треки: ${n} · ${s}`, 'set.used': (a, b) => ` · занято ${a} из ${b}`,
+    'set.json': 'Медиатека в JSON', 'set.jsonHint': 'Метаданные и плейлисты (без аудиофайлов)', 'set.export': 'Экспорт', 'set.import': 'Импорт',
+    'set.keys': 'Горячие клавиши', 'set.keysText': 'Пробел — пауза · ←/→ — ±5 сек · Ctrl+←/→ — трек · ↑/↓ — громкость · M — mute · S — shuffle · R — repeat',
+    'set.clear': 'Очистить медиатеку', 'set.clearBtn': 'Удалить всё', 'set.clearConfirm': 'Удалить все треки и плейлисты? Это нельзя отменить.', 'set.cleared': 'Медиатека очищена',
+    'set.lang': 'Язык', 'set.langHint': 'Язык интерфейса',
+    'lang.title': 'Выберите язык', 'lang.sub': 'Choose your language', 'lang.hint': 'Язык можно изменить позже в настройках.', 'lang.hint2': 'You can change it later in Settings.',
+  },
+};
+const guessLang = () => /^ru\b/i.test(navigator.language || '') ? 'ru' : 'en';
+let LANG = (v => I18N[v] ? v : guessLang())(LS.get('lang', null));
+/* $t('ключ', ...аргументы) — перевод; в словаре значение — строка, массив или функция */
+function $t(k, ...a) { const v = I18N[LANG][k] ?? I18N.en[k] ?? k; return typeof v === 'function' ? v(...a) : v; }
+/* Статические подписи в HTML: data-t (текст), data-t-aria / data-t-title / data-t-ph */
+function applyStatic(r = document) {
+  $$('[data-t]', r).forEach(e => e.textContent = $t(e.dataset.t));
+  [['aria', 'aria-label'], ['title', 'title'], ['ph', 'placeholder']].forEach(([k, a]) =>
+    $$(`[data-t-${k}]`, r).forEach(e => e.setAttribute(a, $t(e.getAttribute(`data-t-${k}`)))));
+  $$('[data-eq]', r).forEach(i => i.setAttribute('aria-label', $t('eq.band', EQ_BANDS[+i.dataset.eq])));
+}
+/* Смена языка: сохраняем выбор и перерисовываем весь интерфейс */
+function setLang(l) {
+  if (!I18N[l]) return;
+  LANG = l; LS.set('lang', l); document.documentElement.lang = l; $('#langPick')?.remove();
+  Library.relabel(); applyStatic(); UI.setXfade(Player.xfade); UI.syncVolume(); UI.refresh();
+}
+/* Диалог выбора языка при первом запуске (закрыть без выбора нельзя) */
+function pickLanguage() {
+  const w = document.createElement('div'); w.className = 'modal'; w.id = 'langPick';
+  w.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="lpT" style="text-align:center">
+    <h3 id="lpT">${$t('lang.title')}<br><span class="muted sm" style="font-weight:400">${$t('lang.sub')}</span></h3>
+    <p class="muted sm">${$t('lang.hint')}<br>${$t('lang.hint2')}</p>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:20px"><button class="btn" data-l="en">English</button><button class="btn" data-l="ru">Русский</button></div></div>`;
+  document.body.append(w);
+  $$('[data-l]', w).forEach(b => b.onclick = () => setLang(b.dataset.l));
+  $(`[data-l="${guessLang()}"]`, w).focus();
+}
 
 /* Inline SVG-иконки */
 const ICONS = {
@@ -462,7 +665,7 @@ const Zip = {
       const name = new TextDecoder(flags & 0x800 ? 'utf-8' : 'ibm866').decode(nameBytes);
       const base = name.split('/').pop(), ext = base.split('.').pop().toLowerCase();
       if (!base || !AUDIO_EXT.includes(ext) || base.startsWith('._')) continue;
-      if (flags & 1) { toast(`Зашифрованный файл в архиве пропущен: ${base}`, 1); continue; }
+      if (flags & 1) { toast($t('zip.enc', base), 1); continue; }
       out.push({ base, ext, method, comp, off });
     }
     // файлы распаковываются лениво — по одному, при обработке
@@ -519,8 +722,11 @@ const Library = {
   async load() {
     (await Storage.all('tracks')).forEach(t => this.tracks.set(t.id, t));
     this.playlists = (await Storage.all('playlists')).sort((a, b) => a.created - b.created);
-    this.liked = this.liked.filter(id => this.tracks.has(id));
+    this.liked = this.liked.filter(id => this.tracks.has(id)); this.relabel();
   },
+  /* Метки «Неизвестный исполнитель» / «Без альбома» хранятся в данных: переводим их на текущий язык */
+  relabel() { const U = ['Неизвестный исполнитель', 'Unknown artist'], N = ['Без альбома', 'No album'];
+    for (const t of this.tracks.values()) { if (U.includes(t.artist)) t.artist = $t('unknownArtist'); if (N.includes(t.album)) t.album = $t('noAlbum'); } },
   list() { return [...this.tracks.values()]; },
   get(id) { return this.tracks.get(id); },
   /* Импорт файлов: проверка формата, теги, длительность, запись в БД */
@@ -530,34 +736,34 @@ const Library = {
     const flat = [];
     for (const f of files) {
       if (/\.zip$/i.test(f.name)) {
-        try { UI.busy(true, 'распаковка ' + f.name); const got = await Zip.extract(f);
-          if (!got.length) toast(`В архиве ${f.name} нет аудиофайлов`, 1); flat.push(...got); }
-        catch (e) { console.error(e); toast(`Не удалось распаковать ${f.name}`, 1); }
+        try { UI.busy(true, $t('busy.unzip', f.name)); const got = await Zip.extract(f);
+          if (!got.length) toast($t('zip.none', f.name), 1); flat.push(...got); }
+        catch (e) { console.error(e); toast($t('zip.fail', f.name), 1); }
       } else flat.push(f);
     }
     files = flat; if (!files.length) { UI.busy(false); return; }
     let ok = 0, bad = 0; UI.busy(true, files.length);
     for (let f of files) {
-      if (f.lazy) { try { f = await f.lazy(); } catch (e) { bad++; toast(`Не удалось извлечь ${f.name} из архива`, 1); continue; } }
+      if (f.lazy) { try { f = await f.lazy(); } catch (e) { bad++; toast($t('zip.extractFail', f.name), 1); continue; } }
       const ext = f.name.split('.').pop().toLowerCase();
-      if (!AUDIO_EXT.includes(ext) && !/^audio\//.test(f.type)) { bad++; toast(`Неподдерживаемый формат: ${f.name}`, 1); continue; }
+      if (!AUDIO_EXT.includes(ext) && !/^audio\//.test(f.type)) { bad++; toast($t('fmt.unsupported', f.name), 1); continue; }
       try {
         const dur = await Tags.duration(f);
-        if (dur === null) { bad++; toast(`Файл повреждён или не воспроизводится: ${f.name}`, 1); continue; }
+        if (dur === null) { bad++; toast($t('file.corrupt', f.name), 1); continue; }
         const tags = await Tags.read(f), byName = Tags.fromName(f.name);
-        const t = { id: uid(), title: tags.title || byName.title, artist: tags.artist || byName.artist || 'Неизвестный исполнитель',
-          album: tags.album || 'Без альбома', year: tags.year || '', duration: dur, cover: tags.cover || null,
+        const t = { id: uid(), title: tags.title || byName.title, artist: tags.artist || byName.artist || $t('unknownArtist'),
+          album: tags.album || $t('noAlbum'), year: tags.year || '', duration: dur, cover: tags.cover || null,
           size: f.size, mime: f.type, fileName: f.name, added: Date.now(), plays: 0 };
         await Storage.addTrack(t, f); this.tracks.set(t.id, t); ok++;
         UI.busy(true, files.length - ok - bad);
       } catch (e) {
         bad++; console.error(e);
-        if (e && e.name === 'QuotaExceededError') { toast('Хранилище переполнено — освободите место', 1); break; }
-        toast(`Ошибка при добавлении ${f.name}`, 1);
+        if (e && e.name === 'QuotaExceededError') { toast($t('quota'), 1); break; }
+        toast($t('add.err', f.name), 1);
       }
     }
     UI.busy(false);
-    if (ok) toast(`Добавлено треков: ${ok}`);
+    if (ok) toast($t('added.n', ok));
     UI.refresh();
   },
   async update(t) { await Storage.put('tracks', t); this.tracks.set(t.id, t); colorCache.delete(t.id); },
@@ -571,10 +777,10 @@ const Library = {
   toggleLike(id) {
     if (!id) return; const on = !this.isLiked(id);
     this.liked = on ? [id, ...this.liked] : this.liked.filter(x => x !== id); LS.set('liked', this.liked);
-    toast(on ? 'Добавлено в «Любимые треки»' : 'Удалено из «Любимых треков»'); UI.refresh(true);
+    toast($t(on ? 'liked.on' : 'liked.off')); UI.refresh(true);
   },
   pushRecent(id) { this.recent = [id, ...this.recent.filter(x => x !== id)].slice(0, 30); LS.set('recent', this.recent); },
-  async createPlaylist(name = `Мой плейлист №${this.playlists.length + 1}`, tracks = []) {
+  async createPlaylist(name = $t('pl.default', this.playlists.length + 1), tracks = []) {
     const p = { id: uid(), name, tracks, cover: null, created: Date.now() }; await Storage.put('playlists', p); this.playlists.push(p); UI.refresh(); return p;
   },
   pl(id) { return this.playlists.find(p => p.id === id); },
@@ -608,8 +814,8 @@ const Library = {
       this.liked = [...new Set([...this.liked, ...(d.liked || []).map(id => idMap[id]).filter(Boolean)])]; LS.set('liked', this.liked);
       if (Array.isArray(d.log)) { const seen = new Set(Stats.log.map(e => e.t + e.i));
         for (const e of d.log) { const m = { ...e, i: idMap[e.i] || e.i }; if (!seen.has(m.t + m.i)) Stats.log.push(m); } Stats.log.sort((x, y) => x.t - y.t); Stats.save(); }
-      toast(`Импорт: обновлено треков ${n}, плейлистов ${(d.playlists || []).length}`); UI.refresh();
-    } catch (e) { toast('Не удалось прочитать JSON медиатеки', 1); }
+      this.relabel(); toast($t('import.ok', n, (d.playlists || []).length)); UI.refresh();
+    } catch (e) { toast($t('import.fail'), 1); }
   },
 };
 
@@ -631,11 +837,11 @@ const Queue = {
   toggleShuffle() {
     this.shuffle = !this.shuffle; LS.set('shuffle', this.shuffle);
     if (this.shuffle) this.doShuffle(); else { const c = this.current(); this.list = [...this.orig]; this.i = Math.max(0, this.list.indexOf(c)); }
-    this.save(); UI.syncControls(); UI.renderQueue(); toast(this.shuffle ? 'Перемешивание включено' : 'Перемешивание выключено');
+    this.save(); UI.syncControls(); UI.renderQueue(); toast($t(this.shuffle ? 'shuf.on' : 'shuf.off'));
   },
   cycleRepeat() {
     this.repeat = { off: 'all', all: 'one', one: 'off' }[this.repeat]; LS.set('repeat', this.repeat); UI.syncControls();
-    toast({ off: 'Повтор выключен', all: 'Повтор всего списка', one: 'Повтор одного трека' }[this.repeat]);
+    toast($t('repT.' + this.repeat));
   },
   /* Индекс следующего трека (manual=true — нажата кнопка «вперёд», repeat-one игнорируется) */
   peek(manual) {
@@ -644,11 +850,11 @@ const Queue = {
     if (this.i + 1 < this.list.length) return this.i + 1;
     return this.repeat === 'off' && !manual ? -1 : (this.repeat === 'off' ? -1 : 0);
   },
-  add(id) { this.list.push(id); this.orig.push(id); if (this.i < 0) this.i = 0; this.save(); UI.renderQueue(); toast('Добавлено в очередь'); },
+  add(id) { this.list.push(id); this.orig.push(id); if (this.i < 0) this.i = 0; this.save(); UI.renderQueue(); toast($t('queue.added')); },
   playNext(id) {
     if (this.i < 0) return this.add(id);
     this.list.splice(this.i + 1, 0, id); const oi = this.orig.indexOf(this.current()); this.orig.splice(oi + 1, 0, id);
-    this.save(); UI.renderQueue(); toast('Будет воспроизведено следующим');
+    this.save(); UI.renderQueue(); toast($t('queue.next'));
   },
   move(from, to) {
     const cur = this.current(); const [x] = this.list.splice(from, 1); this.list.splice(to, 0, x);
@@ -699,11 +905,7 @@ const Stats = {
     return { sec, plays, n: E.length, tracks: [...tr.values()].sort(by), artists: [...ar.values()].sort(by), hour, dow, mon, days: days.size, streak, bestDay };
   },
 };
-const MONTHS = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
-const MONTHS_F = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
-const DOW = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-const nf = n => Math.round(n).toLocaleString('ru-RU');
-const plural = (n, a, b, c) => { n = Math.abs(Math.round(n)) % 100; const k = n % 10; return n > 10 && n < 20 ? c : k > 1 && k < 5 ? b : k === 1 ? a : c; };
+const nf = n => Math.round(n).toLocaleString(LOCALES[LANG]);
 
 /* =====================================================================
    Player — два <audio> через Web Audio API: кроссфейд, gapless, EQ, анализатор
@@ -721,7 +923,7 @@ const Player = {
       a.addEventListener('ended', () => { if (k === this.cur && !this.fading) this.onEnded(); });
       a.addEventListener('play', () => k === this.cur && UI.syncControls());
       a.addEventListener('pause', () => k === this.cur && UI.syncControls());
-      a.addEventListener('error', () => { if (k === this.cur && a.src) toast('Не удалось воспроизвести файл (повреждён или формат не поддерживается)', 1); });
+      a.addEventListener('error', () => { if (k === this.cur && a.src) toast($t('err.play'), 1); });
     });
     this.applyVolume();
     this.mediaSession();
@@ -752,7 +954,7 @@ const Player = {
     if (!t) { this.track = null; UI.syncTrack(); return; }
     this.fading = false; this.els[1 - this.cur].pause();
     if (this.gains.length) { const n = this.ctx.currentTime; this.gains.forEach((g, k) => { g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(k === this.cur ? 1 : 0, n); }); }
-    try { await this.loadInto(this.cur, id); } catch { toast('Файл трека не найден в хранилище', 1); return; }
+    try { await this.loadInto(this.cur, id); } catch { toast($t('err.missing'), 1); return; }
     this.track = t; if (pos) this.el.currentTime = pos;
     if (autoplay) this.play(); this.started(t);
   },
@@ -825,13 +1027,13 @@ const UI = {
     // контролы дублируются в нижней панели и полноэкранном экране
     $$('[data-ctrl]').forEach(c => { c.innerHTML = `
       <div class="btns">
-        <button class="ib" data-a="shuffle" aria-label="Перемешать" title="Перемешать (S)">${I('shuffle')}</button>
-        <button class="ib" data-a="prev" aria-label="Предыдущий трек" title="Назад (Ctrl+←)">${I('prev')}</button>
-        <button class="pp" data-a="toggle" aria-label="Воспроизвести">${I('play')}</button>
-        <button class="ib" data-a="next" aria-label="Следующий трек" title="Вперёд (Ctrl+→)">${I('next')}</button>
-        <button class="ib" data-a="repeat" aria-label="Повтор" title="Повтор (R)" style="position:relative">${I('repeat')}</button>
+        <button class="ib" data-a="shuffle" data-t-aria="c.shuffle" data-t-title="c.shuffleT">${I('shuffle')}</button>
+        <button class="ib" data-a="prev" data-t-aria="c.prev" data-t-title="c.prevT">${I('prev')}</button>
+        <button class="pp" data-a="toggle" data-t-aria="play">${I('play')}</button>
+        <button class="ib" data-a="next" data-t-aria="c.next" data-t-title="c.nextT">${I('next')}</button>
+        <button class="ib" data-a="repeat" data-t-aria="rep.off" data-t-title="c.repeatT" style="position:relative">${I('repeat')}</button>
       </div>
-      <div class="prog"><span data-cur>0:00</span><input type="range" data-seek min="0" max="1000" value="0" aria-label="Позиция трека"><span data-dur>0:00</span></div>`; });
+      <div class="prog"><span data-cur>0:00</span><input type="range" data-seek min="0" max="1000" value="0" data-t-aria="c.pos"><span data-dur>0:00</span></div>`; });
     document.addEventListener('click', e => {
       const a = e.target.closest('[data-a]'); if (a) { const f = { shuffle: () => Queue.toggleShuffle(), prev: () => Player.prev(), toggle: () => Player.toggle(), next: () => Player.next(), repeat: () => Queue.cycleRepeat() }[a.dataset.a]; f && f(); }
       const g = e.target.closest('[data-go]'); if (g) { this.go(g.dataset.go, g.dataset.arg); if (window.innerWidth <= 768) $('#full').classList.remove('open'); }
@@ -857,20 +1059,20 @@ const UI = {
     $('#fileIn').onchange = e => { Library.addFiles(e.target.files); e.target.value = ''; };
     $('#jsonIn').onchange = e => { e.target.files[0] && Library.importJSON(e.target.files[0]); e.target.value = ''; };
     // эквалайзер
-    $('#eq').innerHTML = EQ_BANDS.map((f, k) => `<label><input type="range" min="-12" max="12" step="1" value="${Player.eq[k]}" data-eq="${k}" aria-label="Полоса ${f} Гц"><span>${f >= 1000 ? f / 1000 + 'k' : f}</span></label>`).join('');
+    $('#eq').innerHTML = EQ_BANDS.map((f, k) => `<label><input type="range" min="-12" max="12" step="1" value="${Player.eq[k]}" data-eq="${k}" aria-label="${$t('eq.band', f)}"><span>${f >= 1000 ? f / 1000 + 'k' : f}</span></label>`).join('');
     $('#eq').addEventListener('input', e => e.target.dataset.eq && Player.setEq(+e.target.dataset.eq, +e.target.value));
     $('#eqReset').onclick = () => { EQ_BANDS.forEach((_, k) => Player.setEq(k, 0)); $$('[data-eq]').forEach(i => i.value = 0); };
     document.addEventListener('input', e => { if (e.target.classList.contains('xf')) this.setXfade(+e.target.value); });
-    this.setXfade(Player.xfade);
+    this.setXfade(Player.xfade); applyStatic();
     this.dnd(); this.keys(); this.viz();
     window.addEventListener('resize', () => this.closeMenu());
   },
-  setXfade(v) { Player.xfade = v; LS.set('xfade', v); $$('.xf').forEach(i => { i.value = v; this.paintRange(i); }); $$('.xfv').forEach(s => s.textContent = v + ' с'); },
+  setXfade(v) { Player.xfade = v; LS.set('xfade', v); $$('.xf').forEach(i => { i.value = v; this.paintRange(i); }); $$('.xfv').forEach(s => s.textContent = $t('sec', v)); },
   paintRange(r) { const min = +r.min || 0, max = +r.max || 100; r.style.setProperty('--v', ((r.value - min) / (max - min) * 100) + '%'); },
   busy(on, n) {
     let b = $('#busy'); if (!on) { b && b.remove(); return; }
     if (!b) { b = document.createElement('div'); b.id = 'busy'; b.className = 'toast'; b.setAttribute('role', 'status'); $('#toasts').append(b); }
-    b.textContent = typeof n === "string" ? n[0].toUpperCase() + n.slice(1) + "…" : `Обработка файлов… осталось ${n}`;
+    b.textContent = typeof n === 'string' ? n + '…' : $t('busy.files', n);
   },
 
   /* ---------- Навигация ---------- */
@@ -887,11 +1089,11 @@ const UI = {
     const liked = Library.liked.length;
     $('#pls').innerHTML = `
       <button class="pl ${this.route === 'liked' ? 'on' : ''}" data-go="liked" role="listitem"><div class="cv" style="background:linear-gradient(135deg,#450af5,#8e8ee5);display:grid;place-items:center">${I('heartF')}</div>
-        <div><b>Любимые треки</b><div class="muted sm">Плейлист · ${liked} тр.</div></div></button>
+        <div><b>${$t('liked')}</b><div class="muted sm">${$t('kind.playlist')} · ${$t('n.tr', liked)}</div></div></button>
       <button class="pl ${this.route === 'recent' ? 'on' : ''}" data-go="recent" role="listitem"><div class="cv" style="background:linear-gradient(135deg,#1e3264,#e8115b);display:grid;place-items:center">${I('note')}</div>
-        <div><b>Недавно прослушанные</b><div class="muted sm">Авто-плейлист</div></div></button>
+        <div><b>${$t('recent')}</b><div class="muted sm">${$t('kind.auto')}</div></div></button>
       ${Library.playlists.map(p => `<button class="pl ${this.route === 'playlist' && this.arg === p.id ? 'on' : ''}" data-go="playlist" data-arg="${p.id}" role="listitem" data-pl="${p.id}">
-        <div class="cv" style="${this.plCover(p)}"></div><div style="min-width:0"><b class="ell" style="display:block">${esc(p.name)}</b><div class="muted sm">Плейлист · ${p.tracks.length} тр.</div></div></button>`).join('')}`;
+        <div class="cv" style="${this.plCover(p)}"></div><div style="min-width:0"><b class="ell" style="display:block">${esc(p.name)}</b><div class="muted sm">${$t('kind.playlist')} · ${$t('n.tr', p.tracks.length)}</div></div></button>`).join('')}`;
     $$('#pls [data-pl]').forEach(b => b.oncontextmenu = e => { e.preventDefault(); this.plMenu(e, Library.pl(b.dataset.pl)); });
   },
   plCover(p) {
@@ -907,16 +1109,16 @@ const UI = {
     const V = {
       home: () => this.home(all),
       search: () => this.searchView(),
-      library: () => this.trackPage({ title: 'Все треки', kind: 'Медиатека', tracks: all, sortable: true, cover: `background-image:linear-gradient(135deg,var(--ac),#0b3d20)` }),
-      liked: () => this.trackPage({ title: 'Любимые треки', kind: 'Плейлист', tracks: Library.liked.map(id => Library.get(id)).filter(Boolean), cover: 'background-image:linear-gradient(135deg,#450af5,#8e8ee5)', color: '#5038a0' }),
-      recent: () => this.trackPage({ title: 'Недавно прослушанные', kind: 'Авто-плейлист', tracks: Library.recent.map(id => Library.get(id)).filter(Boolean), cover: 'background-image:linear-gradient(135deg,#1e3264,#e8115b)', color: '#6a1b3f' }),
-      added: () => this.trackPage({ title: 'Недавно добавленные', kind: 'Авто-плейлист', tracks: [...all].sort((x, y) => y.added - x.added).slice(0, 50), cover: `background-image:${gradientFor('added')}` }),
+      library: () => this.trackPage({ title: $t('allTracks'), kind: $t('kind.library'), tracks: all, sortable: true, cover: `background-image:linear-gradient(135deg,var(--ac),#0b3d20)` }),
+      liked: () => this.trackPage({ title: $t('liked'), kind: $t('kind.playlist'), tracks: Library.liked.map(id => Library.get(id)).filter(Boolean), cover: 'background-image:linear-gradient(135deg,#450af5,#8e8ee5)', color: '#5038a0' }),
+      recent: () => this.trackPage({ title: $t('recent'), kind: $t('kind.auto'), tracks: Library.recent.map(id => Library.get(id)).filter(Boolean), cover: 'background-image:linear-gradient(135deg,#1e3264,#e8115b)', color: '#6a1b3f' }),
+      added: () => this.trackPage({ title: $t('recentAdded'), kind: $t('kind.auto'), tracks: [...all].sort((x, y) => y.added - x.added).slice(0, 50), cover: `background-image:${gradientFor('added')}` }),
       playlist: () => { const p = Library.pl(a); if (!p) return this.go('home');
-        return this.trackPage({ title: p.name, kind: 'Плейлист', tracks: p.tracks.map(id => Library.get(id)).filter(Boolean), cover: this.plCover(p), pl: p, coverTrack: Library.get(p.tracks[0]) }); },
-      artists: () => this.cardsPage('Исполнители', [...Library.artists()].map(([n, ts]) => ({ title: n, sub: `${ts.length} тр.`, t: ts.find(x => x.cover) || ts[0], go: 'artist', arg: n, round: true, ids: ts.map(x => x.id) }))),
-      albums: () => this.cardsPage('Альбомы', [...Library.albums()].map(([k, ts]) => ({ title: ts[0].album, sub: ts[0].artist, t: ts.find(x => x.cover) || ts[0], go: 'album', arg: k, ids: ts.map(x => x.id) }))),
-      artist: () => { const ts = Library.artists().get(a) || []; return this.trackPage({ title: a, kind: 'Исполнитель', tracks: ts, coverTrack: ts.find(x => x.cover), round: true, sortable: true }); },
-      album: () => { const ts = Library.albums().get(a) || []; const t0 = ts[0] || {}; return this.trackPage({ title: t0.album, kind: 'Альбом', sub: `${esc(t0.artist)}${t0.year ? ' · ' + esc(t0.year) : ''}`, tracks: ts, coverTrack: ts.find(x => x.cover) }); },
+        return this.trackPage({ title: p.name, kind: $t('kind.playlist'), tracks: p.tracks.map(id => Library.get(id)).filter(Boolean), cover: this.plCover(p), pl: p, coverTrack: Library.get(p.tracks[0]) }); },
+      artists: () => this.cardsPage($t('artists'), [...Library.artists()].map(([n, ts]) => ({ title: n, sub: $t('n.tr', ts.length), t: ts.find(x => x.cover) || ts[0], go: 'artist', arg: n, round: true, ids: ts.map(x => x.id) }))),
+      albums: () => this.cardsPage($t('albums'), [...Library.albums()].map(([k, ts]) => ({ title: ts[0].album, sub: ts[0].artist, t: ts.find(x => x.cover) || ts[0], go: 'album', arg: k, ids: ts.map(x => x.id) }))),
+      artist: () => { const ts = Library.artists().get(a) || []; return this.trackPage({ title: a, kind: $t('kind.artist'), tracks: ts, coverTrack: ts.find(x => x.cover), round: true, sortable: true }); },
+      album: () => { const ts = Library.albums().get(a) || []; const t0 = ts[0] || {}; return this.trackPage({ title: t0.album, kind: $t('kind.album'), sub: `${esc(t0.artist)}${t0.year ? ' · ' + esc(t0.year) : ''}`, tracks: ts, coverTrack: ts.find(x => x.cover) }); },
       settings: () => this.settings(),
       stats: () => this.statsView(),
       wrapped: () => this.wrapped(+a || new Date().getFullYear()),
@@ -927,14 +1129,14 @@ const UI = {
   },
   setHeader(color) { $('#main').style.setProperty('--hdr', color); },
 
-  emptyUpload(title = 'Загрузите первый трек', text = 'Перетащите сюда файлы , целую папку или ZIP-архив — mp3, wav, ogg, flac, m4a, aac. Всё хранится локально в браузере.') {
+  emptyUpload(title = $t('upload.title'), text = $t('upload.text')) {
     return `<div class="drop" id="dropZone" style="margin:24px"><div class="empty" style="padding:24px">${I('upload')}<h3>${title}</h3><p>${text}</p>
-      <button class="btn" onclick="$('#fileIn').click()">Выбрать файлы</button></div></div>`;
+      <button class="btn" onclick="$('#fileIn').click()">${$t('upload.choose')}</button></div></div>`;
   },
   card(o) {
     return `<div class="card" role="button" tabindex="0" data-go="${o.go}" data-arg="${esc(o.arg)}" aria-label="${esc(o.title)}">
       <div class="cv ${o.round ? 'round' : ''}" style="${coverCSS(o.t, o.title)}"></div>
-      <button class="play-big fab" data-playids="${esc(JSON.stringify(o.ids))}" aria-label="Воспроизвести ${esc(o.title)}">${I('play')}</button>
+      <button class="play-big fab" data-playids="${esc(JSON.stringify(o.ids))}" aria-label="${esc($t('playX', o.title))}">${I('play')}</button>
       <b>${esc(o.title)}</b><span class="muted">${esc(o.sub)}</span></div>`;
   },
   bindCards(root) {
@@ -944,7 +1146,7 @@ const UI = {
   home(all) {
     this.setHeader(`hsl(${new Date().getHours() * 15} 35% 28%)`); this.list = all;
     const m = $('#main'); const h = new Date().getHours();
-    const greet = h < 6 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
+    const greet = $t(h < 6 ? 'greet.night' : h < 12 ? 'greet.morning' : h < 18 ? 'greet.day' : 'greet.evening');
     if (!all.length) { m.innerHTML = `<div class="hdr"><h1>${greet}</h1></div>${this.emptyUpload()}`; this.bindDropZone(); return; }
     const recent = Library.recent.map(id => Library.get(id)).filter(Boolean).slice(0, 8);
     const added = [...all].sort((a, b) => b.added - a.added).slice(0, 8);
@@ -953,24 +1155,24 @@ const UI = {
     m.innerHTML = `<div class="hdr" style="padding-bottom:8px"><h1 style="font-size:2rem">${greet}</h1></div>
       <div class="sec">
         <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px">
-          ${[['liked', 'Любимые треки', 'linear-gradient(135deg,#450af5,#8e8ee5)'], ['added', 'Недавно добавленные', gradientFor('added')], ['recent', 'Недавно прослушанные', 'linear-gradient(135deg,#1e3264,#e8115b)'], ['library', 'Все треки', 'linear-gradient(135deg,var(--ac),#0b3d20)']]
+          ${[['liked', $t('liked'), 'linear-gradient(135deg,#450af5,#8e8ee5)'], ['added', $t('recentAdded'), gradientFor('added')], ['recent', $t('recent'), 'linear-gradient(135deg,#1e3264,#e8115b)'], ['library', $t('allTracks'), 'linear-gradient(135deg,var(--ac),#0b3d20)']]
             .map(([g, n, bg]) => `<button class="pl" data-go="${g}" style="background:#ffffff12;padding:0;overflow:hidden;gap:16px"><div class="cv" style="width:64px;height:64px;border-radius:0;background-image:${bg}"></div><b>${n}</b></button>`).join('')}
         </div>
-        ${recent.length ? `<h2>Недавно прослушанные</h2><div class="grid">${recent.map(trackCard).join('')}</div>` : ''}
-        <h2>Недавно добавленные</h2><div class="grid">${added.map(trackCard).join('')}</div>
-        <h2><button data-go="artists" style="font-weight:700">Исполнители</button></h2><div class="grid">${artists.map(([n, ts]) => this.card({ title: n, sub: 'Исполнитель', t: ts.find(x => x.cover) || ts[0], go: 'artist', arg: n, round: true, ids: ts.map(x => x.id) })).join('')}</div>
-        <h2><button data-go="albums" style="font-weight:700">Альбомы</button></h2><div class="grid">${albums.map(([k, ts]) => this.card({ title: ts[0].album, sub: ts[0].artist, t: ts.find(x => x.cover) || ts[0], go: 'album', arg: k, ids: ts.map(x => x.id) })).join('')}</div>
-        <div class="drop" id="dropZone" style="margin-top:32px"><p class="muted">Перетащите сюда ещё треки или папку · <button class="pill" onclick="$('#fileIn').click()">Загрузить треки</button></p></div>
+        ${recent.length ? `<h2>${$t('recent')}</h2><div class="grid">${recent.map(trackCard).join('')}</div>` : ''}
+        <h2>${$t('recentAdded')}</h2><div class="grid">${added.map(trackCard).join('')}</div>
+        <h2><button data-go="artists" style="font-weight:700">${$t('artists')}</button></h2><div class="grid">${artists.map(([n, ts]) => this.card({ title: n, sub: $t('kind.artist'), t: ts.find(x => x.cover) || ts[0], go: 'artist', arg: n, round: true, ids: ts.map(x => x.id) })).join('')}</div>
+        <h2><button data-go="albums" style="font-weight:700">${$t('albums')}</button></h2><div class="grid">${albums.map(([k, ts]) => this.card({ title: ts[0].album, sub: ts[0].artist, t: ts.find(x => x.cover) || ts[0], go: 'album', arg: k, ids: ts.map(x => x.id) })).join('')}</div>
+        <div class="drop" id="dropZone" style="margin-top:32px"><p class="muted">${$t('upload.more')}<button class="pill" onclick="$('#fileIn').click()">${$t('upload')}</button></p></div>
       </div>`;
     this.bindCards(m); this.bindDropZone();
   },
   cardsPage(title, items) {
     this.setHeader('#2a2a40'); this.list = [];
-    $('#main').innerHTML = `<div class="hdr"><h1>${title}</h1></div><div class="sec">${items.length ? `<div class="grid">${items.map(o => this.card(o)).join('')}</div>` : this.emptyUpload('Здесь пока пусто')}</div>`;
+    $('#main').innerHTML = `<div class="hdr"><h1>${title}</h1></div><div class="sec">${items.length ? `<div class="grid">${items.map(o => this.card(o)).join('')}</div>` : this.emptyUpload($t('nothingHere'))}</div>`;
     this.bindCards($('#main')); this.bindDropZone();
   },
   sortTracks(ts) {
-    const s = this.sort, c = (a, b) => String(a).localeCompare(String(b), 'ru');
+    const s = this.sort, c = (a, b) => String(a).localeCompare(String(b), LOCALES[LANG]);
     return [...ts].sort({ title: (a, b) => c(a.title, b.title), artist: (a, b) => c(a.artist, b.artist) || c(a.title, b.title),
       added: (a, b) => b.added - a.added, duration: (a, b) => a.duration - b.duration }[s] || (() => 0));
   },
@@ -982,22 +1184,22 @@ const UI = {
     dominantColor(o.color ? null : ct).then(c => this.setHeader(o.color || c));
     const m = $('#main');
     m.innerHTML = `<div class="hdr">
-        <div class="cv big ${o.round ? '' : ''}" style="${o.cover || coverCSS(ct, o.title)};${o.round ? 'border-radius:50%' : ''}" ${o.pl ? 'role="button" tabindex="0" id="plCover" aria-label="Сменить обложку плейлиста" title="Сменить обложку"' : ''}></div>
-        <div style="min-width:0"><div class="sm" style="font-weight:600">${o.kind}</div><h1 ${o.pl ? 'id="plName" title="Переименовать" style="cursor:pointer"' : ''}>${esc(o.title)}</h1>
-        <div class="sm">${o.sub ? o.sub + ' · ' : ''}${ts.length} тр. · ${Math.round(total / 60)} мин</div></div></div>
+        <div class="cv big ${o.round ? '' : ''}" style="${o.cover || coverCSS(ct, o.title)};${o.round ? 'border-radius:50%' : ''}" ${o.pl ? `role="button" tabindex="0" id="plCover" aria-label="${$t('pl.changeCover')}" title="${$t('pl.changeCoverT')}"` : ''}></div>
+        <div style="min-width:0"><div class="sm" style="font-weight:600">${o.kind}</div><h1 ${o.pl ? `id="plName" title="${$t('pl.renameT')}" style="cursor:pointer"` : ''}>${esc(o.title)}</h1>
+        <div class="sm">${o.sub ? o.sub + ' · ' : ''}${$t('n.tr', ts.length)} · ${$t('n.min', Math.round(total / 60))}</div></div></div>
       <div class="toolbar">
-        <button class="play-big" id="pgPlay" aria-label="Воспроизвести">${I('play')}</button>
-        <button class="ib" id="pgShuf" aria-label="Перемешать и воспроизвести" title="Перемешать">${I('shuffle')}</button>
-        ${o.pl ? `<button class="ib" id="pgMore" aria-label="Действия с плейлистом">${I('more')}</button>` : ''}
+        <button class="play-big" id="pgPlay" aria-label="${$t('play')}">${I('play')}</button>
+        <button class="ib" id="pgShuf" aria-label="${$t('shufPlay')}" title="${$t('shuffleT')}">${I('shuffle')}</button>
+        ${o.pl ? `<button class="ib" id="pgMore" aria-label="${$t('pl.actions')}">${I('more')}</button>` : ''}
         <span style="flex:1"></span>
-        ${o.sortable ? `<label class="sm muted">Сортировка <select class="inp" id="sortSel" style="width:auto;padding:6px 8px" aria-label="Сортировка">
-          ${[['added', 'Дата добавления'], ['title', 'Название'], ['artist', 'Исполнитель'], ['duration', 'Длительность']].map(([v, n]) => `<option value="${v}" ${this.sort === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
-        <button class="ib ${this.view === 'list' ? 'on' : ''}" data-view="list" aria-label="Вид списком">${I('list')}</button>
-        <button class="ib ${this.view === 'grid' ? 'on' : ''}" data-view="grid" aria-label="Вид сеткой">${I('gridI')}</button>
+        ${o.sortable ? `<label class="sm muted">${$t('sort')} <select class="inp" id="sortSel" style="width:auto;padding:6px 8px" aria-label="${$t('sort')}">
+          ${[['added', $t('sort.added')], ['title', $t('sort.title')], ['artist', $t('sort.artist')], ['duration', $t('sort.duration')]].map(([v, n]) => `<option value="${v}" ${this.sort === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
+        <button class="ib ${this.view === 'list' ? 'on' : ''}" data-view="list" aria-label="${$t('view.list')}">${I('list')}</button>
+        <button class="ib ${this.view === 'grid' ? 'on' : ''}" data-view="grid" aria-label="${$t('view.grid')}">${I('gridI')}</button>
       </div>
       <div class="sec">${ts.length ? (this.view === 'grid'
-        ? `<div class="grid">${ts.map(t => `<div class="card" role="button" tabindex="0" data-row="${t.id}" aria-label="${esc(t.title)}"><div class="cv" style="${coverCSS(t)}"></div><button class="play-big fab" data-rowplay aria-label="Воспроизвести ${esc(t.title)}">${I('play')}</button><b>${esc(t.title)}</b><span class="muted">${esc(t.artist)}</span></div>`).join('')}</div>`
-        : this.rows(ts, o)) : (o.pl ? `<div class="empty">${I('note')}<h3>Плейлист пуст</h3><p>Добавляйте треки через меню «···» или правый клик по треку.</p><button class="btn" data-go="library">Открыть медиатеку</button></div>` : this.emptyUpload())}
+        ? `<div class="grid">${ts.map(t => `<div class="card" role="button" tabindex="0" data-row="${t.id}" aria-label="${esc(t.title)}"><div class="cv" style="${coverCSS(t)}"></div><button class="play-big fab" data-rowplay aria-label="${esc($t('playX', t.title))}">${I('play')}</button><b>${esc(t.title)}</b><span class="muted">${esc(t.artist)}</span></div>`).join('')}</div>`
+        : this.rows(ts, o)) : (o.pl ? `<div class="empty">${I('note')}<h3>${$t('pl.empty')}</h3><p>${$t('pl.emptyText')}</p><button class="btn" data-go="library">${$t('pl.openLib')}</button></div>` : this.emptyUpload())}
       </div>`;
     const playFrom = (k, shuffle) => { if (!ts.length) return; if (shuffle && !Queue.shuffle) Queue.toggleShuffle(); Queue.set(ts.map(t => t.id), k); Player.load(true); };
     $('#pgPlay').onclick = () => { if (Player.track && ts.some(t => t.id === Player.track.id) && Queue.list.join() === ts.map(t => t.id).join()) Player.toggle(); else playFrom(0); };
@@ -1020,20 +1222,20 @@ const UI = {
     this.bindDropZone(); this.markPlaying();
   },
   rows(ts) {
-    return `<div role="table" aria-label="Список треков"><div class="row head" role="row"><span class="n">#</span><span>Название</span><span>Альбом</span><span>Добавлен</span><span>⏱</span><span></span></div>
+    return `<div role="table" aria-label="${$t('tbl.aria')}"><div class="row head" role="row"><span class="n">#</span><span>${$t('tbl.title')}</span><span>${$t('tbl.album')}</span><span>${$t('tbl.added')}</span><span>⏱</span><span></span></div>
       ${ts.map((t, k) => `<div class="row" role="row" tabindex="0" data-row="${t.id}">
-        <span class="n"><span>${k + 1}</span><button class="ib" data-rowplay aria-label="Воспроизвести ${esc(t.title)}" style="width:24px;height:24px">${I('play')}</button></span>
+        <span class="n"><span>${k + 1}</span><button class="ib" data-rowplay aria-label="${esc($t('playX', t.title))}" style="width:24px;height:24px">${I('play')}</button></span>
         <div class="ti"><div class="cv" style="${coverCSS(t)}"></div><div><b class="ell">${esc(t.title)}</b><span class="sm ell" style="display:block"><a href="#" data-go="artist" data-arg="${esc(t.artist)}" style="color:inherit" onclick="event.preventDefault()">${esc(t.artist)}</a></span></div></div>
         <span class="ell sm"><a href="#" data-go="album" data-arg="${esc(t.album + '\u0001' + t.artist)}" style="color:inherit" onclick="event.preventDefault()">${esc(t.album)}</a></span>
-        <span class="sm">${new Date(t.added).toLocaleDateString('ru')}</span>
+        <span class="sm">${new Date(t.added).toLocaleDateString(LOCALES[LANG])}</span>
         <span class="sm">${fmt(t.duration)}</span>
-        <span class="mc"><button class="ib more" aria-label="Ещё действия: ${esc(t.title)}">${I('more')}</button></span></div>`).join('')}</div>`;
+        <span class="mc"><button class="ib more" aria-label="${esc($t('tbl.more', t.title))}">${I('more')}</button></span></div>`).join('')}</div>`;
   },
   markPlaying() { const id = Player.track?.id; $$('[data-row]').forEach(r => r.classList.toggle('playing', r.dataset.row === id)); },
   searchView() {
     this.setHeader('#1e2a3a'); const m = $('#main');
     if (!$('#sq', m)) {
-      m.innerHTML = `<div class="hdr" style="padding-top:24px;display:block"><label class="search">${I('search')}<input id="sq" type="search" placeholder="Что хотите послушать?" aria-label="Поиск по трекам, исполнителям, альбомам" autocomplete="off"></label></div><div id="sres" class="sec"></div>`;
+      m.innerHTML = `<div class="hdr" style="padding-top:24px;display:block"><label class="search">${I('search')}<input id="sq" type="search" placeholder="${$t('search.ph')}" aria-label="${$t('search.aria')}" autocomplete="off"></label></div><div id="sres" class="sec"></div>`;
       const inp = $('#sq'); inp.value = this.q; inp.oninput = () => { this.q = inp.value; this.renderResults(); }; setTimeout(() => inp.focus(), 0);
     }
     this.renderResults();
@@ -1041,14 +1243,14 @@ const UI = {
   renderResults() {
     const box = $('#sres'); if (!box) return; const r = Library.search(this.q);
     if (!r) { const ar = [...Library.artists()]; this.list = Library.list();
-      box.innerHTML = Library.tracks.size ? `<h2>Обзор исполнителей</h2><div class="grid">${ar.map(([n, ts]) => this.card({ title: n, sub: `${ts.length} тр.`, t: ts.find(x => x.cover) || ts[0], go: 'artist', arg: n, round: true, ids: ts.map(x => x.id) })).join('')}</div>` : this.emptyUpload();
+      box.innerHTML = Library.tracks.size ? `<h2>${$t('search.browse')}</h2><div class="grid">${ar.map(([n, ts]) => this.card({ title: n, sub: $t('n.tr', ts.length), t: ts.find(x => x.cover) || ts[0], go: 'artist', arg: n, round: true, ids: ts.map(x => x.id) })).join('')}</div>` : this.emptyUpload();
       this.bindCards(box); this.bindDropZone(); return; }
     this.list = r.tracks;
-    if (!r.tracks.length && !r.artists.length) { box.innerHTML = `<div class="empty"><h3>Ничего не найдено по запросу «${esc(this.q)}»</h3><p>Проверьте написание или попробуйте другое слово.</p></div>`; return; }
+    if (!r.tracks.length && !r.artists.length) { box.innerHTML = `<div class="empty"><h3>${esc($t('search.none', this.q))}</h3><p>${$t('search.hint')}</p></div>`; return; }
     const A = Library.artists();
-    box.innerHTML = `${r.tracks.length ? `<h2>Треки</h2>${this.rows(r.tracks.slice(0, 20))}` : ''}
-      ${r.artists.length ? `<h2>Исполнители</h2><div class="grid">${r.artists.map(n => { const ts = A.get(n); return this.card({ title: n, sub: 'Исполнитель', t: ts.find(x => x.cover) || ts[0], go: 'artist', arg: n, round: true, ids: ts.map(x => x.id) }); }).join('')}</div>` : ''}
-      ${r.albums.length ? `<h2>Альбомы</h2><div class="grid">${r.albums.map(([k, ts]) => this.card({ title: ts[0].album, sub: ts[0].artist, t: ts.find(x => x.cover) || ts[0], go: 'album', arg: k, ids: ts.map(x => x.id) })).join('')}</div>` : ''}`;
+    box.innerHTML = `${r.tracks.length ? `<h2>${$t('tracks')}</h2>${this.rows(r.tracks.slice(0, 20))}` : ''}
+      ${r.artists.length ? `<h2>${$t('artists')}</h2><div class="grid">${r.artists.map(n => { const ts = A.get(n); return this.card({ title: n, sub: $t('kind.artist'), t: ts.find(x => x.cover) || ts[0], go: 'artist', arg: n, round: true, ids: ts.map(x => x.id) }); }).join('')}</div>` : ''}
+      ${r.albums.length ? `<h2>${$t('albums')}</h2><div class="grid">${r.albums.map(([k, ts]) => this.card({ title: ts[0].album, sub: ts[0].artist, t: ts.find(x => x.cover) || ts[0], go: 'album', arg: k, ids: ts.map(x => x.id) })).join('')}</div>` : ''}`;
     fillIcons(box); this.bindCards(box);
     const ts = r.tracks.slice(0, 20);
     $$('[data-row]', box).forEach(row => { const k = ts.findIndex(t => t.id === row.dataset.row); const play = () => { Queue.set(ts.map(t => t.id), k); Player.load(true); };
@@ -1061,34 +1263,34 @@ const UI = {
   /* ---------- Статистика ---------- */
   statPeriod: 'month',
   topRows(items, kind) {
-    return items.map((x, k) => { if (kind === 't') return `<button class="trow" data-playtop="${x.id}"><span class="n">${k + 1}</span><div class="cv" style="${coverCSS(Library.get(x.id), x.ti)}"></div><div style="min-width:0"><b class="ell" style="display:block">${esc(x.ti)}</b><span class="sm muted ell" style="display:block">${esc(x.a)}</span></div><span class="r">${x.n} × · ${nf(x.s / 60)} мин</span></button>`;
+    return items.map((x, k) => { if (kind === 't') return `<button class="trow" data-playtop="${x.id}"><span class="n">${k + 1}</span><div class="cv" style="${coverCSS(Library.get(x.id), x.ti)}"></div><div style="min-width:0"><b class="ell" style="display:block">${esc(x.ti)}</b><span class="sm muted ell" style="display:block">${esc(x.a)}</span></div><span class="r">${x.n} × · ${$t('n.min', nf(x.s / 60))}</span></button>`;
       const t = Library.list().find(y => y.artist === x.a && y.cover);
-      return `<button class="trow" data-go="artist" data-arg="${esc(x.a)}"><span class="n">${k + 1}</span><div class="cv" style="border-radius:50%;${coverCSS(t, x.a)}"></div><div style="min-width:0"><b class="ell" style="display:block">${esc(x.a)}</b><span class="sm muted">${x.ids.size} ${plural(x.ids.size, 'трек', 'трека', 'треков')}</span></div><span class="r">${nf(x.s / 60)} мин</span></button>`; }).join('');
+      return `<button class="trow" data-go="artist" data-arg="${esc(x.a)}"><span class="n">${k + 1}</span><div class="cv" style="border-radius:50%;${coverCSS(t, x.a)}"></div><div style="min-width:0"><b class="ell" style="display:block">${esc(x.a)}</b><span class="sm muted">${$t('n.trk', x.ids.size)}</span></div><span class="r">${$t('n.min', nf(x.s / 60))}</span></button>`; }).join('');
   },
   barChart(vals, labels) { const mx = Math.max(...vals, 1);
-    return `<div class="bars">${vals.map((v, k) => `<div title="${nf(v / 60)} мин"><i style="height:${(v / mx * 100).toFixed(1)}%"></i><span>${labels[k]}</span></div>`).join('')}</div>`; },
-  bindTop(root) { if (!root) return; $$('[data-playtop]', root).forEach(b => b.onclick = () => { const id = b.dataset.playtop; if (!Library.get(id)) return toast('Этого трека больше нет в медиатеке', 1);
+    return `<div class="bars">${vals.map((v, k) => `<div title="${$t('n.min', nf(v / 60))}"><i style="height:${(v / mx * 100).toFixed(1)}%"></i><span>${labels[k]}</span></div>`).join('')}</div>`; },
+  bindTop(root) { if (!root) return; $$('[data-playtop]', root).forEach(b => b.onclick = () => { const id = b.dataset.playtop; if (!Library.get(id)) return toast($t('err.notInLib'), 1);
     const ids = [...$$('[data-playtop]', root)].map(x => x.dataset.playtop).filter(i => Library.get(i)); Queue.set(ids, ids.indexOf(id)); Player.load(true); }); },
   statsView() {
     this.setHeader('#3a2a5a'); this.list = [];
     const p = this.statPeriod, years = Stats.years(), y = new Date().getFullYear(), S = Stats.agg(Stats.range(p));
-    const per = [['week', '7 дней'], ['month', '30 дней'], ...years.map(v => [String(v), String(v)]), ['all', 'Всё время']];
+    const per = [['week', $t('stats.p7')], ['month', $t('stats.p30')], ...years.map(v => [String(v), String(v)]), ['all', $t('stats.all')]];
     const m = $('#main');
-    m.innerHTML = `<div class="hdr"><div><div class="sm" style="font-weight:600">Ваша музыка в цифрах</div><h1>Статистика</h1></div></div>
+    m.innerHTML = `<div class="hdr"><div><div class="sm" style="font-weight:600">${$t('stats.sub')}</div><h1>${$t('nav.stats')}</h1></div></div>
       <div class="toolbar">${per.map(([v, n]) => `<button class="pill ${p === v ? 'on' : ''}" data-per="${v}">${n}</button>`).join('')}</div>
       <div class="sec">
-        <button class="wbanner" data-go="wrapped" data-arg="${years[0] || y}"><div style="font-size:2.4rem">✦</div><div><b>Итоги ${years[0] || y} года</b><div>Главные треки, исполнители и привычки за год</div></div><span style="margin-left:auto;font-size:1.6rem">→</span></button>
-        ${!S.n ? `<div class="empty">${I('chart')}<h3>Пока нет данных</h3><p>Статистика копится, пока вы слушаете музыку: засчитывается каждый трек, который играл хотя бы 10 секунд.</p></div>` : `
-        <h2>Итого</h2><div class="tiles">
-          <div class="tile"><b>${nf(S.sec / 60)}</b><span>минут прослушано</span></div>
-          <div class="tile"><b>${nf(S.plays)}</b><span>прослушиваний</span></div>
-          <div class="tile"><b>${nf(S.tracks.length)}</b><span>разных треков</span></div>
-          <div class="tile"><b>${nf(S.artists.length)}</b><span>исполнителей</span></div>
-          <div class="tile"><b>${S.days}</b><span>${plural(S.days, 'день', 'дня', 'дней')} с музыкой</span></div>
-          <div class="tile"><b>${S.streak}</b><span>${plural(S.streak, 'день', 'дня', 'дней')} подряд — рекорд</span></div></div>
-        <div class="cols2"><div><h2>Топ треков</h2><div id="sTop">${this.topRows(S.tracks.slice(0, 10), 't')}</div></div><div><h2>Топ исполнителей</h2>${this.topRows(S.artists.slice(0, 10), 'a')}</div></div>
-        <div class="cols2"><div><h2>По времени суток</h2>${this.barChart(S.hour, S.hour.map((_, h) => h % 3 ? '' : h))}</div><div><h2>По дням недели</h2>${this.barChart(S.dow, DOW)}</div></div>
-        ${p === 'week' || p === 'month' ? '' : `<h2>По месяцам</h2>${this.barChart(S.mon, MONTHS)}`}`}
+        <button class="wbanner" data-go="wrapped" data-arg="${years[0] || y}"><div style="font-size:2.4rem">✦</div><div><b>${$t('stats.banner', years[0] || y)}</b><div>${$t('stats.bannerText')}</div></div><span style="margin-left:auto;font-size:1.6rem">→</span></button>
+        ${!S.n ? `<div class="empty">${I('chart')}<h3>${$t('stats.empty')}</h3><p>${$t('stats.emptyText')}</p></div>` : `
+        <h2>${$t('stats.totals')}</h2><div class="tiles">
+          <div class="tile"><b>${nf(S.sec / 60)}</b><span>${$t('stats.minutes')}</span></div>
+          <div class="tile"><b>${nf(S.plays)}</b><span>${$t('stats.plays')}</span></div>
+          <div class="tile"><b>${nf(S.tracks.length)}</b><span>${$t('stats.diffTracks')}</span></div>
+          <div class="tile"><b>${nf(S.artists.length)}</b><span>${$t('stats.artistsN')}</span></div>
+          <div class="tile"><b>${S.days}</b><span>${$t('stat.days', S.days)}</span></div>
+          <div class="tile"><b>${S.streak}</b><span>${$t('stat.streak', S.streak)}</span></div></div>
+        <div class="cols2"><div><h2>${$t('stats.topTracks')}</h2><div id="sTop">${this.topRows(S.tracks.slice(0, 10), 't')}</div></div><div><h2>${$t('stats.topArtists')}</h2>${this.topRows(S.artists.slice(0, 10), 'a')}</div></div>
+        <div class="cols2"><div><h2>${$t('stats.byHour')}</h2>${this.barChart(S.hour, S.hour.map((_, h) => h % 3 ? '' : h))}</div><div><h2>${$t('stats.byDow')}</h2>${this.barChart(S.dow, $t('dow'))}</div></div>
+        ${p === 'week' || p === 'month' ? '' : `<h2>${$t('stats.byMonth')}</h2>${this.barChart(S.mon, $t('months'))}`}`}
       </div>`;
     $$('[data-per]', m).forEach(b => b.onclick = () => { this.statPeriod = b.dataset.per; this.render(); });
     this.bindTop($('#sTop'));
@@ -1097,57 +1299,58 @@ const UI = {
   wrapped(year) {
     this.setHeader('#5a1e6e'); this.list = [];
     const S = Stats.agg(Stats.range(String(year))), m = $('#main'), years = Stats.years();
-    const head = `<div class="hdr"><div><div class="sm" style="font-weight:600">MyTunes</div><h1>Итоги ${year}</h1></div></div>
+    const head = `<div class="hdr"><div><div class="sm" style="font-weight:600">MyTunes</div><h1>${$t('w.title', year)}</h1></div></div>
       ${years.length > 1 ? `<div class="toolbar">${years.map(v => `<button class="pill ${v === year ? 'on' : ''}" data-go="wrapped" data-arg="${v}">${v}</button>`).join('')}</div>` : ''}`;
-    if (!S.n) { m.innerHTML = head + `<div class="sec"><div class="empty">${I('chart')}<h3>За ${year} год пока ничего</h3><p>Слушайте музыку в MyTunes — итоги года соберутся автоматически.</p><button class="btn" data-go="home">На главную</button></div></div>`; return; }
+    if (!S.n) { m.innerHTML = head + `<div class="sec"><div class="empty">${I('chart')}<h3>${$t('w.none', year)}</h3><p>${$t('w.noneText')}</p><button class="btn" data-go="home">${$t('w.home')}</button></div></div>`; return; }
     const min = S.sec / 60, ta = S.artists[0], tt = S.tracks[0];
     const taT = Library.list().find(t => t.artist === ta.a && t.cover), ttT = Library.get(tt.id);
     const bm = S.mon.indexOf(Math.max(...S.mon)), bh = S.hour.indexOf(Math.max(...S.hour));
-    const part = [[0, 5, 'Ночная сова', 'Больше всего вы слушаете глубокой ночью — пока все спят, у вас играет музыка.'], [5, 12, 'Ранняя пташка', 'Ваш пик — утро. Музыка помогает вам проснуться и начать день.'],
-      [12, 18, 'Дневной слушатель', 'Чаще всего музыка звучит у вас днём — за работой, учёбой или в дороге.'], [18, 24, 'Вечерний меломан', 'Вечер — ваше время: больше всего вы слушаете, когда день подходит к концу.']]
-      .find(([a, b]) => bh >= a && bh < b);
+    const part = [[0, 5], [5, 12], [12, 18], [18, 24]].findIndex(([a, b]) => bh >= a && bh < b);
     const variety = S.tracks.length / Math.max(1, S.n);
     const bd = S.bestDay && new Date(S.bestDay[0]);
-    const dec = v => v.toFixed(1).replace('.', ',');
+    const dec = v => LANG === 'ru' ? v.toFixed(1).replace('.', ',') : v.toFixed(1);
+    const extra = bd ? $t('w.bestDay', bd.toLocaleDateString(LOCALES[LANG], { day: 'numeric', month: 'long' }), nf(S.bestDay[1] / 60)) : '';
     const sl = (bg, html) => `<section class="ws in" style="background:${bg}">${html}</section>`;
     m.innerHTML = head + `<div class="wr">
-      ${sl('linear-gradient(135deg,#ff2e93,#8338ec)', `<p>Ваш год в музыке</p><div class="big">${year}</div><p>Мы посчитали всё, что вы слушали в MyTunes. Листайте вниз.</p>`)}
-      ${sl('linear-gradient(135deg,#1DB954,#0b5d2a)', `<p>Вы слушали музыку</p><div class="big">${nf(min)}</div><h2>${plural(min, 'минуту', 'минуты', 'минут')}</h2><p>Это ${dec(min / 60)} ч, или ${dec(min / 1440)} суток без перерыва. ${S.plays} прослушиваний за ${S.days} ${plural(S.days, 'день', 'дня', 'дней')}.</p>`)}
-      ${sl('linear-gradient(135deg,#f77f00,#d62828)', `<div class="acv" style="${coverCSS(taT, ta.a)}"></div><p>Исполнитель года</p><h2>${esc(ta.a)}</h2><p>${nf(ta.s / 60)} мин и ${ta.ids.size} ${plural(ta.ids.size, 'разный трек', 'разных трека', 'разных треков')}. Это ${Math.round(ta.s / S.sec * 100)}% всего вашего времени с музыкой.</p>`)}
-      ${sl('linear-gradient(135deg,#3a86ff,#03045e)', `<div class="acv" style="border-radius:12px;${coverCSS(ttT, tt.ti)}"></div><p>Трек года</p><h2>${esc(tt.ti)}</h2><p>${esc(tt.a)} · вы включали его ${tt.n} ${plural(tt.n, 'раз', 'раза', 'раз')}</p>`)}
-      ${sl('linear-gradient(135deg,#7209b7,#3a0ca3)', `<h2>Топ-5 треков</h2><div id="wTop">${this.topRows(S.tracks.slice(0, 5), 't')}</div>`)}
-      ${sl('linear-gradient(135deg,#e63946,#6a040f)', `<h2>Топ-5 исполнителей</h2>${this.topRows(S.artists.slice(0, 5), 'a')}`)}
-      ${sl('linear-gradient(135deg,#118ab2,#073b4c)', `<p>Ваш тип слушателя</p><h2>${part[2]}</h2><p>${part[3]} Пик — около ${bh}:00.</p>
-        <p>Самый музыкальный месяц — <b>${MONTHS_F[bm]}</b>${bd ? `, самый насыщенный день — <b>${bd.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</b> (${nf(S.bestDay[1] / 60)} мин)` : ''}.</p>
-        <p>Рекорд: ${S.streak} ${plural(S.streak, 'день', 'дня', 'дней')} подряд с музыкой. ${variety > .6 ? 'Вы любите открывать новое — почти каждый раз звучит другой трек.' : variety > .3 ? 'У вас баланс между любимым и новым.' : 'Вы верны любимым трекам и слушаете их снова и снова.'}</p>`)}
-      ${sl('linear-gradient(135deg,#ffb703,#fb8500)', `<h2>Соберём это в плейлист?</h2><p>Треки из вашего топа ${year} года — в одном плейлисте.</p><div class="chips" style="margin-top:12px"><button class="btn" id="wPl" style="background:#000;color:#fff">Создать «Мой топ ${year}»</button></div>`)}
+      ${sl('linear-gradient(135deg,#ff2e93,#8338ec)', `<p>${$t('w.s1a')}</p><div class="big">${year}</div><p>${$t('w.s1b')}</p>`)}
+      ${sl('linear-gradient(135deg,#1DB954,#0b5d2a)', `<p>${$t('w.s2a')}</p><div class="big">${nf(min)}</div><h2>${$t('w.minWord', min)}</h2><p>${$t('w.minsDetail', dec(min / 60), dec(min / 1440), S.plays, S.days)}</p>`)}
+      ${sl('linear-gradient(135deg,#f77f00,#d62828)', `<div class="acv" style="${coverCSS(taT, ta.a)}"></div><p>${$t('w.topArtist')}</p><h2>${esc(ta.a)}</h2><p>${$t('w.artistDetail', nf(ta.s / 60), ta.ids.size, Math.round(ta.s / S.sec * 100))}</p>`)}
+      ${sl('linear-gradient(135deg,#3a86ff,#03045e)', `<div class="acv" style="border-radius:12px;${coverCSS(ttT, tt.ti)}"></div><p>${$t('w.topTrack')}</p><h2>${esc(tt.ti)}</h2><p>${$t('w.trackDetail', esc(tt.a), tt.n)}</p>`)}
+      ${sl('linear-gradient(135deg,#7209b7,#3a0ca3)', `<h2>${$t('w.top5t')}</h2><div id="wTop">${this.topRows(S.tracks.slice(0, 5), 't')}</div>`)}
+      ${sl('linear-gradient(135deg,#e63946,#6a040f)', `<h2>${$t('w.top5a')}</h2>${this.topRows(S.artists.slice(0, 5), 'a')}`)}
+      ${sl('linear-gradient(135deg,#118ab2,#073b4c)', `<p>${$t('w.type')}</p><h2>${$t('w.part.' + part + '.t')}</h2><p>${$t('w.part.' + part + '.d')} ${$t('w.peak', bh)}</p>
+        <p>${$t('w.month', $t('monthsF')[bm], extra)}</p>
+        <p>${$t('w.streak', S.streak)} ${$t(variety > .6 ? 'w.var.hi' : variety > .3 ? 'w.var.mid' : 'w.var.lo')}</p>`)}
+      ${sl('linear-gradient(135deg,#ffb703,#fb8500)', `<h2>${$t('w.plAsk')}</h2><p>${$t('w.plText', year)}</p><div class="chips" style="margin-top:12px"><button class="btn" id="wPl" style="background:#000;color:#fff">${$t('w.plBtn', year)}</button></div>`)}
     </div>`;
     this.bindTop($('#wTop'));
     $('#wPl').onclick = async () => { const ids = S.tracks.map(x => x.id).filter(i => Library.get(i)).slice(0, 50);
-      if (!ids.length) return toast('Треков из топа больше нет в медиатеке', 1);
-      const pl = await Library.createPlaylist('Мой топ ' + year, ids); this.go('playlist', pl.id); };
+      if (!ids.length) return toast($t('w.plNone'), 1);
+      const pl = await Library.createPlaylist($t('w.plName', year), ids); this.go('playlist', pl.id); };
   },
   async settings() {
     this.setHeader('#333'); this.list = [];
     const accents = ['#1DB954', '#1E90FF', '#E91E63', '#FF9800', '#9C27B0', '#00BCD4'];
     const theme = LS.get('theme', 'dark'), acc = LS.get('accent', '#1DB954');
     const est = await Storage.usage(); const lib = Library.list().reduce((s, t) => s + (t.size || 0), 0);
-    $('#main').innerHTML = `<div class="hdr"><h1>Настройки</h1></div><div class="sec"><div class="set">
-      <div class="line"><div><b>Тема</b></div><div class="chips"><button class="pill ${theme === 'dark' ? 'on' : ''}" data-theme-set="dark">Тёмная</button><button class="pill ${theme === 'light' ? 'on' : ''}" data-theme-set="light">Светлая</button></div></div>
-      <div class="line"><b>Акцентный цвет</b><div class="chips">${accents.map(c => `<button class="sw ${c === acc ? 'on' : ''}" style="background:${c}" data-acc="${c}" aria-label="Акцент ${c}"></button>`).join('')}</div></div>
-      <div class="line"><div><b>Кроссфейд</b><div class="muted sm">0 — gapless-переход</div></div><div style="display:flex;gap:8px;align-items:center;width:220px"><input type="range" class="xf" min="0" max="12" step="1" value="${Player.xfade}" aria-label="Кроссфейд, секунд"><span class="xfv">${Player.xfade} с</span></div></div>
-      <div class="line" style="display:block"><b>Хранилище</b><p class="muted sm">Треки: ${Library.tracks.size} · ${fmtBytes(lib)}${est ? ` · занято ${fmtBytes(est.usage)} из ${fmtBytes(est.quota)}` : ''}</p>
+    $('#main').innerHTML = `<div class="hdr"><h1>${$t('set.title')}</h1></div><div class="sec"><div class="set">
+      <div class="line"><div><b>${$t('set.lang')}</b><div class="muted sm">${$t('set.langHint')}</div></div><div class="chips"><button class="pill ${LANG === 'en' ? 'on' : ''}" data-lang="en">English</button><button class="pill ${LANG === 'ru' ? 'on' : ''}" data-lang="ru">Русский</button></div></div>
+      <div class="line"><div><b>${$t('set.theme')}</b></div><div class="chips"><button class="pill ${theme === 'dark' ? 'on' : ''}" data-theme-set="dark">${$t('set.dark')}</button><button class="pill ${theme === 'light' ? 'on' : ''}" data-theme-set="light">${$t('set.light')}</button></div></div>
+      <div class="line"><b>${$t('set.accent')}</b><div class="chips">${accents.map(c => `<button class="sw ${c === acc ? 'on' : ''}" style="background:${c}" data-acc="${c}" aria-label="${$t('set.accentX', c)}"></button>`).join('')}</div></div>
+      <div class="line"><div><b>${$t('set.xfade')}</b><div class="muted sm">${$t('set.xfadeHint')}</div></div><div style="display:flex;gap:8px;align-items:center;width:220px"><input type="range" class="xf" min="0" max="12" step="1" value="${Player.xfade}" aria-label="${$t('crossfadeAria')}"><span class="xfv">${$t('sec', Player.xfade)}</span></div></div>
+      <div class="line" style="display:block"><b>${$t('set.storage')}</b><p class="muted sm">${$t('set.tracksSize', Library.tracks.size, fmtBytes(lib))}${est ? $t('set.used', fmtBytes(est.usage), fmtBytes(est.quota)) : ''}</p>
         ${est ? `<div class="bar"><i style="width:${Math.min(100, est.usage / est.quota * 100).toFixed(2)}%"></i></div>` : ''}</div>
-      <div class="line"><div><b>Медиатека в JSON</b><div class="muted sm">Метаданные и плейлисты (без аудиофайлов)</div></div><div class="chips"><button class="pill" id="exp">Экспорт</button><button class="pill" id="imp">Импорт</button></div></div>
-      <div class="line" style="display:block"><b>Горячие клавиши</b><p class="muted sm">Пробел — пауза · ←/→ — ±5 сек · Ctrl+←/→ — трек · ↑/↓ — громкость · M — mute · S — shuffle · R — repeat</p></div>
-      <div class="line"><b>Очистить медиатеку</b><button class="pill" id="wipe" style="background:#c0392b;color:#fff">Удалить всё</button></div>
+      <div class="line"><div><b>${$t('set.json')}</b><div class="muted sm">${$t('set.jsonHint')}</div></div><div class="chips"><button class="pill" id="exp">${$t('set.export')}</button><button class="pill" id="imp">${$t('set.import')}</button></div></div>
+      <div class="line" style="display:block"><b>${$t('set.keys')}</b><p class="muted sm">${$t('set.keysText')}</p></div>
+      <div class="line"><b>${$t('set.clear')}</b><button class="pill" id="wipe" style="background:#c0392b;color:#fff">${$t('set.clearBtn')}</button></div>
     </div></div>`;
+    $$('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
     $$('[data-theme-set]').forEach(b => b.onclick = () => { applyTheme(b.dataset.themeSet, null); this.render(); });
     $$('[data-acc]').forEach(b => b.onclick = () => { applyTheme(null, b.dataset.acc); this.render(); });
     $('#exp').onclick = () => Library.exportJSON(); $('#imp').onclick = () => $('#jsonIn').click();
-    $('#wipe').onclick = async () => { if (!confirm('Удалить все треки и плейлисты? Это нельзя отменить.')) return;
+    $('#wipe').onclick = async () => { if (!confirm($t('set.clearConfirm'))) return;
       Player.pause(); for (const id of [...Library.tracks.keys()]) await Library.remove(id); for (const p of [...Library.playlists]) await Library.removePl(p.id);
-      Player.track = null; Queue.set([]); toast('Медиатека очищена'); this.refresh(); };
+      Player.track = null; Queue.set([]); toast($t('set.cleared')); this.refresh(); };
     $$('input[type=range]', $('#main')).forEach(i => this.paintRange(i));
   },
 
@@ -1167,66 +1370,66 @@ const UI = {
   trackMenu(e, t, pl) {
     if (!t) return;
     const items = [
-      ['Воспроизвести', () => { Queue.set([t.id]); Player.load(true); }],
-      ['Играть следующим', () => Queue.playNext(t.id)],
-      ['Добавить в очередь', () => Queue.add(t.id)], '-',
-      [Library.isLiked(t.id) ? 'Убрать из любимых' : 'Добавить в любимые', () => Library.toggleLike(t.id)],
-      ['Новый плейлист с этим треком', async () => { const p = await Library.createPlaylist(undefined, [t.id]); toast(`Создан «${p.name}»`); }],
-      ...Library.playlists.filter(p => p !== pl).map(p => [`Добавить в «${p.name}»`, async () => { if (p.tracks.includes(t.id)) return toast('Трек уже в плейлисте'); p.tracks.push(t.id); await Library.savePl(p); toast(`Добавлено в «${p.name}»`); }]),
-      ...(pl ? [['Убрать из этого плейлиста', async () => { pl.tracks = pl.tracks.filter(x => x !== t.id); await Library.savePl(pl); }]] : []), '-',
-      ['К исполнителю', () => this.go('artist', t.artist)], ['К альбому', () => this.go('album', t.album + '\u0001' + t.artist)],
-      ['Изменить сведения…', () => this.editTrack(t)],
-      ['Удалить трек', async () => { if (!confirm(`Удалить «${t.title}» из медиатеки?`)) return;
-        if (Player.track?.id === t.id) { Player.pause(); Player.track = null; } await Library.remove(t.id); toast('Трек удалён'); this.refresh(); }],
+      [$t('menu.play'), () => { Queue.set([t.id]); Player.load(true); }],
+      [$t('menu.playNext'), () => Queue.playNext(t.id)],
+      [$t('menu.addQueue'), () => Queue.add(t.id)], '-',
+      [$t(Library.isLiked(t.id) ? 'rmLiked' : 'addLiked'), () => Library.toggleLike(t.id)],
+      [$t('menu.newPl'), async () => { const p = await Library.createPlaylist(undefined, [t.id]); toast($t('pl.created', p.name)); }],
+      ...Library.playlists.filter(p => p !== pl).map(p => [$t('pl.addTo', p.name), async () => { if (p.tracks.includes(t.id)) return toast($t('pl.already')); p.tracks.push(t.id); await Library.savePl(p); toast($t('pl.addedTo', p.name)); }]),
+      ...(pl ? [[$t('menu.rmPl'), async () => { pl.tracks = pl.tracks.filter(x => x !== t.id); await Library.savePl(pl); }]] : []), '-',
+      [$t('menu.toArtist'), () => this.go('artist', t.artist)], [$t('menu.toAlbum'), () => this.go('album', t.album + '\u0001' + t.artist)],
+      [$t('menu.edit'), () => this.editTrack(t)],
+      [$t('menu.del'), async () => { if (!confirm($t('menu.delConfirm', t.title))) return;
+        if (Player.track?.id === t.id) { Player.pause(); Player.track = null; } await Library.remove(t.id); toast($t('menu.deleted')); this.refresh(); }],
     ];
     this.openMenu(e, items);
   },
   plMenu(e, p) {
     if (!p) return;
     this.openMenu(e, [
-      ['Воспроизвести', () => { if (p.tracks.length) { Queue.set(p.tracks); Player.load(true); } }],
-      ['Добавить в очередь', () => p.tracks.forEach(id => Queue.add(id))],
-      ['Переименовать', () => this.renamePl(p)],
-      ['Сменить обложку', () => this.pickImage(async b => { p.cover = b; p._u = null; await Library.savePl(p); })],
-      ...(p.cover ? [['Убрать обложку', async () => { p.cover = null; p._u = null; await Library.savePl(p); }]] : []), '-',
-      ['Удалить плейлист', async () => { if (!confirm(`Удалить плейлист «${p.name}»?`)) return; await Library.removePl(p.id); toast('Плейлист удалён'); if (this.arg === p.id) this.go('home'); else this.refresh(); }],
+      [$t('menu.play'), () => { if (p.tracks.length) { Queue.set(p.tracks); Player.load(true); } }],
+      [$t('menu.addQueue'), () => p.tracks.forEach(id => Queue.add(id))],
+      [$t('menu.rename'), () => this.renamePl(p)],
+      [$t('menu.cover'), () => this.pickImage(async b => { p.cover = b; p._u = null; await Library.savePl(p); })],
+      ...(p.cover ? [[$t('menu.rmCover'), async () => { p.cover = null; p._u = null; await Library.savePl(p); }]] : []), '-',
+      [$t('menu.delPl'), async () => { if (!confirm($t('pl.delConfirm', p.name))) return; await Library.removePl(p.id); toast($t('pl.deleted')); if (this.arg === p.id) this.go('home'); else this.refresh(); }],
     ]);
   },
   renamePl(p) {
-    this.modal(`<h3>Переименовать плейлист</h3><div class="fld"><input class="inp" id="mName" value="${esc(p.name)}" aria-label="Название плейлиста" maxlength="100"></div>`,
+    this.modal(`<h3>${$t('pl.rename')}</h3><div class="fld"><input class="inp" id="mName" value="${esc(p.name)}" aria-label="${$t('pl.name')}" maxlength="100"></div>`,
       async d => { const v = $('#mName', d).value.trim(); if (v) { p.name = v; await Library.savePl(p); } });
   },
   pickImage(cb) {
     const inp = $('#imgIn'); inp.onchange = () => { const f = inp.files[0]; inp.value = ''; if (!f) return;
-      if (!f.type.startsWith('image/')) return toast('Нужен файл изображения', 1);
-      if (f.size > 5e6) return toast('Изображение больше 5 МБ', 1); cb(f); }; inp.click();
+      if (!f.type.startsWith('image/')) return toast($t('err.image'), 1);
+      if (f.size > 5e6) return toast($t('err.image5'), 1); cb(f); }; inp.click();
   },
   /* Модальное окно: Enter — сохранить, Esc — закрыть, фокус ловится внутри */
   modal(html, onSave) {
     const w = document.createElement('div'); w.className = 'modal'; const prev = document.activeElement;
-    w.innerHTML = `<div class="dlg" role="dialog" aria-modal="true">${html}<div class="actions"><button class="btn ghost" data-x>Отмена</button><button class="btn" data-ok>Сохранить</button></div></div>`;
+    w.innerHTML = `<div class="dlg" role="dialog" aria-modal="true">${html}<div class="actions"><button class="btn ghost" data-x>${$t('modal.cancel')}</button><button class="btn" data-ok>${$t('modal.save')}</button></div></div>`;
     document.body.append(w); fillIcons(w);
     const close = () => { w.remove(); prev?.focus?.(); };
     $('[data-x]', w).onclick = close; w.onclick = e => e.target === w && close();
-    $('[data-ok]', w).onclick = async () => { try { await onSave(w); close(); } catch (e) { toast(e.name === 'QuotaExceededError' ? 'Хранилище переполнено' : 'Ошибка сохранения', 1); } };
+    $('[data-ok]', w).onclick = async () => { try { await onSave(w); close(); } catch (e) { toast($t(e.name === 'QuotaExceededError' ? 'err.quota' : 'err.save'), 1); } };
     w.onkeydown = e => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && e.target.tagName === 'INPUT') $('[data-ok]', w).click(); };
     setTimeout(() => $('input', w)?.focus(), 0); return w;
   },
   editTrack(t) {
     let newCover;
-    const w = this.modal(`<h3>Изменение сведений</h3><div class="form">
-      <div class="cv" id="eCv" role="button" tabindex="0" aria-label="Выбрать обложку" title="Выбрать обложку" style="${coverCSS(t)};cursor:pointer"></div>
-      <div class="fld"><label class="sm">Название<input class="inp" id="eT" value="${esc(t.title)}"></label>
-        <label class="sm">Исполнитель<input class="inp" id="eA" value="${esc(t.artist)}"></label>
-        <label class="sm">Альбом<input class="inp" id="eAl" value="${esc(t.album)}"></label>
-        <label class="sm">Год<input class="inp" id="eY" value="${esc(t.year)}" inputmode="numeric" maxlength="4"></label></div></div>
+    const w = this.modal(`<h3>${$t('edit.title')}</h3><div class="form">
+      <div class="cv" id="eCv" role="button" tabindex="0" aria-label="${$t('edit.cover')}" title="${$t('edit.cover')}" style="${coverCSS(t)};cursor:pointer"></div>
+      <div class="fld"><label class="sm">${$t('edit.name')}<input class="inp" id="eT" value="${esc(t.title)}"></label>
+        <label class="sm">${$t('edit.artist')}<input class="inp" id="eA" value="${esc(t.artist)}"></label>
+        <label class="sm">${$t('edit.album')}<input class="inp" id="eAl" value="${esc(t.album)}"></label>
+        <label class="sm">${$t('edit.year')}<input class="inp" id="eY" value="${esc(t.year)}" inputmode="numeric" maxlength="4"></label></div></div>
       <p class="muted sm">${esc(t.fileName || '')} · ${fmtBytes(t.size || 0)}</p>
-      <div class="chips"><button class="pill" id="eRm">Убрать обложку</button></div>`,
+      <div class="chips"><button class="pill" id="eRm">${$t('menu.rmCover')}</button></div>`,
       async d => {
-        t.title = $('#eT', d).value.trim() || t.title; t.artist = $('#eA', d).value.trim() || 'Неизвестный исполнитель';
-        t.album = $('#eAl', d).value.trim() || 'Без альбома'; t.year = $('#eY', d).value.trim();
+        t.title = $('#eT', d).value.trim() || t.title; t.artist = $('#eA', d).value.trim() || $t('unknownArtist');
+        t.album = $('#eAl', d).value.trim() || $t('noAlbum'); t.year = $('#eY', d).value.trim();
         if (newCover !== undefined) { t.cover = newCover; dropCoverURL(t.id); }
-        await Library.update(t); toast('Сведения сохранены'); this.refresh(); if (Player.track?.id === t.id) Player.updateMediaSession();
+        await Library.update(t); toast($t('edit.saved')); this.refresh(); if (Player.track?.id === t.id) Player.updateMediaSession();
       });
     const pick = () => this.pickImage(f => { newCover = f; $('#eCv', w).style.backgroundImage = `url('${URL.createObjectURL(f)}')`; });
     $('#eCv', w).onclick = pick; $('#eCv', w).onkeydown = e => e.key === 'Enter' && (e.stopPropagation(), pick());
@@ -1236,31 +1439,31 @@ const UI = {
   /* ---------- Плеер: синхронизация интерфейса ---------- */
   syncTrack() {
     const t = Player.track;
-    $('#bTi').textContent = t ? t.title : 'Ничего не играет'; $('#bAr').textContent = t ? t.artist : '';
+    $('#bTi').textContent = t ? t.title : $t('nothing'); $('#bAr').textContent = t ? t.artist : '';
     $('#fTi').textContent = t ? t.title : '—'; $('#fAr').textContent = t ? `${t.artist} · ${t.album}` : '';
     $('#bCv').style.cssText = t ? coverCSS(t) : ''; $('#fcv').style.cssText = t ? coverCSS(t) : `background-image:${gradientFor('x')}`;
     const liked = t && Library.isLiked(t.id);
-    $$('.like').forEach(b => { b.innerHTML = I(liked ? 'heartF' : 'heart'); b.classList.toggle('on', !!liked); b.setAttribute('aria-label', liked ? 'Убрать из любимых' : 'Добавить в любимые'); b.disabled = !t; });
+    $$('.like').forEach(b => { b.innerHTML = I(liked ? 'heartF' : 'heart'); b.classList.toggle('on', !!liked); b.setAttribute('aria-label', $t(liked ? 'rmLiked' : 'addLiked')); b.disabled = !t; });
     document.title = t ? `${t.title} · ${t.artist}` : 'MyTunes';
     if (t) dominantColor(t).then(c => $('#full').style.setProperty('--hdr', c));
     Player.updateMediaSession(); this.markPlaying(); this.renderQueue(); this.syncControls(); this.progress();
   },
   syncControls() {
     const playing = !Player.el.paused;
-    $$('[data-a=toggle]').forEach(b => { b.innerHTML = I(playing ? 'pause' : 'play'); b.setAttribute('aria-label', playing ? 'Пауза' : 'Воспроизвести'); });
+    $$('[data-a=toggle]').forEach(b => { b.innerHTML = I(playing ? 'pause' : 'play'); b.setAttribute('aria-label', $t(playing ? 'pause' : 'play')); });
     $$('[data-a=shuffle]').forEach(b => { b.classList.toggle('on', Queue.shuffle); b.setAttribute('aria-pressed', Queue.shuffle); });
     $$('[data-a=repeat]').forEach(b => { b.classList.toggle('on', Queue.repeat !== 'off'); b.classList.toggle('rep1', Queue.repeat === 'one');
-      b.setAttribute('aria-label', { off: 'Повтор: выкл', all: 'Повтор: весь список', one: 'Повтор: один трек' }[Queue.repeat]); });
+      b.setAttribute('aria-label', $t('rep.' + Queue.repeat)); });
     const pb = $('#pgPlay'); if (pb && Player.track && this.list.some(t => t.id === Player.track.id)) pb.innerHTML = I(playing ? 'pause' : 'play');
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
   },
   syncVolume() {
     const v = $('#vol'); if (!v) return; v.value = Player.muted ? 0 : Player.volume; this.paintRange(v);
-    const off = Player.muted || Player.volume === 0; $('#muteBtn').innerHTML = I(off ? 'volOff' : 'vol'); $('#muteBtn').setAttribute('aria-label', off ? 'Включить звук' : 'Выключить звук');
+    const off = Player.muted || Player.volume === 0; $('#muteBtn').innerHTML = I(off ? 'volOff' : 'vol'); $('#muteBtn').setAttribute('aria-label', $t(off ? 'unmute' : 'mute'));
   },
   progress() {
     const a = Player.el, d = a.duration || Player.track?.duration || 0, c = a.currentTime || 0;
-    $$('[data-seek]').forEach(r => { if (r.dragging) return; r.value = d ? c / d * 1000 : 0; this.paintRange(r); r.previousElementSibling.textContent = fmt(c); r.nextElementSibling.textContent = fmt(d); r.setAttribute('aria-valuetext', `${fmt(c)} из ${fmt(d)}`); });
+    $$('[data-seek]').forEach(r => { if (r.dragging) return; r.value = d ? c / d * 1000 : 0; this.paintRange(r); r.previousElementSibling.textContent = fmt(c); r.nextElementSibling.textContent = fmt(d); r.setAttribute('aria-valuetext', $t('of', fmt(c), fmt(d))); });
     $('#mprog i').style.width = (d ? c / d * 100 : 0) + '%';
     if (Date.now() - (this._ps || 0) > 2000) { this._ps = Date.now(); LS.set('pos', c);
       if ('mediaSession' in navigator && d && navigator.mediaSession.setPositionState) try { navigator.mediaSession.setPositionState({ duration: d, position: Math.min(c, d), playbackRate: 1 }); } catch {} }
@@ -1270,14 +1473,14 @@ const UI = {
   toggleQueue(on) { const q = $('#qp'); on = on ?? !q.classList.contains('open'); q.classList.toggle('open', on); $('#qBtn').classList.toggle('on', on); if (on) { this.renderQueue(); $('#qClose').focus(); } },
   renderQueue() {
     const box = $('#ql'); if (!$('#qp').classList.contains('open')) return;
-    if (!Queue.list.length) { box.innerHTML = `<div class="empty" style="padding:32px 8px"><p>Очередь пуста. Добавьте треки через меню «···».</p></div>`; return; }
+    if (!Queue.list.length) { box.innerHTML = `<div class="empty" style="padding:32px 8px"><p>${$t('queue.empty')}</p></div>`; return; }
     const item = (id, k) => { const t = Library.get(id); if (!t) return '';
-      return `<div class="qi ${k === Queue.i ? 'cur' : ''}" draggable="true" data-qk="${k}" tabindex="0" aria-label="${esc(t.title)}, позиция ${k + 1}. Alt+стрелки — переместить">
+      return `<div class="qi ${k === Queue.i ? 'cur' : ''}" draggable="true" data-qk="${k}" tabindex="0" aria-label="${esc($t('queue.item', t.title, k + 1))}">
         <div class="cv" style="${coverCSS(t)}"></div><div style="min-width:0;flex:1"><b class="ell" style="display:block;font-weight:500">${esc(t.title)}</b><span class="muted sm">${esc(t.artist)}</span></div>
-        <button class="ib" data-qrm="${k}" aria-label="Убрать из очереди">${I('x')}</button></div>`; };
-    const cur = Queue.i >= 0 ? `<h4 class="muted" style="margin:8px">Сейчас играет</h4>${item(Queue.list[Queue.i], Queue.i)}` : '';
+        <button class="ib" data-qrm="${k}" aria-label="${$t('queue.rm')}">${I('x')}</button></div>`; };
+    const cur = Queue.i >= 0 ? `<h4 class="muted" style="margin:8px">${$t('nowPlaying')}</h4>${item(Queue.list[Queue.i], Queue.i)}` : '';
     const next = Queue.list.map((id, k) => k > Queue.i ? item(id, k) : '').join('');
-    box.innerHTML = cur + (next ? `<h4 class="muted" style="margin:16px 8px 8px">Далее</h4>${next}` : '');
+    box.innerHTML = cur + (next ? `<h4 class="muted" style="margin:16px 8px 8px">${$t('next')}</h4>${next}` : '');
     let from = null;
     $$('.qi', box).forEach(el => {
       const k = +el.dataset.qk;
@@ -1290,7 +1493,7 @@ const UI = {
       el.onkeydown = e => { if (e.key === 'Enter') { Queue.i = k; Player.load(true); }
         if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); const to = k + (e.key === 'ArrowUp' ? -1 : 1); if (to >= 0 && to < Queue.list.length) { Queue.move(k, to); $(`[data-qk="${to}"]`)?.focus(); } } };
     });
-    $$('[data-qrm]', box).forEach(b => b.onclick = e => { e.stopPropagation(); const k = +b.dataset.qrm; if (k === Queue.i) return toast('Нельзя убрать текущий трек');
+    $$('[data-qrm]', box).forEach(b => b.onclick = e => { e.stopPropagation(); const k = +b.dataset.qrm; if (k === Queue.i) return toast($t('queue.cantRm'));
       Queue.list.splice(k, 1); if (k < Queue.i) Queue.i--; if (!Queue.shuffle) Queue.orig = [...Queue.list]; Queue.save(); this.renderQueue(); });
   },
   toggleFull(on) { const f = $('#full'); on = on ?? !f.classList.contains('open'); f.classList.toggle('open', on); if (on) $('#fClose').focus(); },
@@ -1367,9 +1570,9 @@ function applyTheme(theme, accent) {
    Запуск
    ===================================================================== */
 (async function boot() {
-  applyTheme(); Stats.init(); UI.init(); Player.init(); UI.render(); UI.syncVolume();
+  document.documentElement.lang = LANG; applyTheme(); Stats.init(); UI.init(); Player.init(); UI.render(); UI.syncVolume();
   try { await Storage.open(); await Library.load(); }
-  catch (e) { toast('IndexedDB недоступна — треки не будут сохраняться', 1); console.error(e); }
+  catch (e) { toast($t('err.idb'), 1); console.error(e); }
   UI.loading = false;
   Queue.restore(); UI.renderSidebar();
   // восстановление маршрута из адреса
@@ -1378,6 +1581,8 @@ function applyTheme(theme, accent) {
   // восстановление текущего трека и позиции (без автозапуска)
   if (Queue.current()) await Player.load(false, LS.get('pos', 0));
   UI.syncTrack();
+  // первый запуск: спрашиваем язык интерфейса
+  if (LS.get('lang', null) === null) pickLanguage();
 })();
 </script>
 </body>
