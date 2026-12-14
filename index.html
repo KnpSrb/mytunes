@@ -1566,13 +1566,13 @@ const Wrap = {
 };
 /* Поделиться итогами года: картинка 1080×1920 для сторис — минуты, исполнитель, топ-треки, год по месяцам,
    и внизу QR-код со ссылкой на MyTunes, чтобы друзья могли поставить плеер. */
-const SITE = 'https://github.com/KnpSrb/mytunes';
+const SITE = 'https://knpsrb.github.io/mytunes/', REPO_URL = 'https://github.com/KnpSrb/mytunes', SHARE_URL = SITE + '?from=wrapped';
 // ссылки наружу: на компьютере — в браузере, на Android — в системном браузере
 const openExt = url => App.api?.openUrl ? App.api.openUrl(url) : window.open(url, '_blank');
 const Feedback = {
   ver() { return NATIVE ? Native.version : App.version; },
   where() { return TV ? 'Google TV / Android TV' : NATIVE ? 'Android (телефон)' : /Mac/.test(navigator.platform) ? 'Mac' : App.api ? 'Windows' : 'Браузер'; },
-  url(kind) { return kind === 'bug' ? `${SITE}/issues/new?template=bug.yml&version=${encodeURIComponent(this.ver() || '')}&platform=${encodeURIComponent(this.where())}` : `${SITE}/issues/new?template=idea.yml`; },
+  url(kind) { return kind === 'bug' ? `${REPO_URL}/issues/new?template=bug.yml&version=${encodeURIComponent(this.ver() || '')}&platform=${encodeURIComponent(this.where())}` : `${REPO_URL}/issues/new?template=idea.yml`; },
   html() { return TV || DEMO ? '' : `<div class="line"><div><b>Нашли ошибку или есть идея?</b><div class="muted sm">Откроется страница MyTunes на GitHub — версия и устройство подставятся сами</div></div><div class="chips"><button class="pill" data-fb="bug">Сообщить об ошибке</button><button class="pill" data-fb="idea">Предложить идею</button></div></div>`; },
 };
 const WrapShare = {
@@ -1586,7 +1586,7 @@ const WrapShare = {
     return { S, min: Math.round(S.sec / 60), ta: S.artists[0], tt: S.tracks[0], type };
   },
   text(year) { const f = this.facts(year); if (!f) return '';
-    return `Мои итоги ${year} в MyTunes: ${nf(f.min)} ${plural(f.min, 'минута', 'минуты', 'минут')} музыки, исполнитель года — ${f.ta.a}, трек года — «${f.tt.ti}». Бесплатный плеер для компьютера, телефона и ТВ: ${SITE}`; },
+    return `Мои итоги ${year} в MyTunes: ${nf(f.min)} ${plural(f.min, 'минута', 'минуты', 'минут')} музыки, исполнитель года — ${f.ta.a}, трек года — «${f.tt.ti}». Бесплатный плеер для компьютера, телефона и ТВ: ${SHARE_URL}`; },
   async draw(year, k = 0) {
     const f = this.facts(year); if (!f) return null; const { S, min, ta } = f;
     const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
@@ -1617,12 +1617,12 @@ const WrapShare = {
     S.mon.forEach((v, i) => { const h = Math.max(6, v / m * 80); g.fillStyle = i === S.mon.indexOf(m) ? A : T; g.globalAlpha = i === S.mon.indexOf(m) ? 1 : 0.55; g.beginPath(); g.roundRect(X + i * bw + 6, 1615 - h, bw - 12, h, 8); g.fill(); });
     g.globalAlpha = 1;
     // низ: QR и приглашение
-    const qy = 1660, M = QR.matrix(SITE), n = M.length, qs = 200, cell = qs / (n + 4);
+    const qy = 1660, M = QR.matrix(SHARE_URL), n = M.length, qs = 200, cell = qs / (n + 4);
     g.fillStyle = '#fff'; g.beginPath(); g.roundRect(X, qy, qs + 20, qs + 20, 22); g.fill(); g.fillStyle = '#000';
     M.forEach((row, y) => row.forEach((on, x) => { if (on) g.fillRect(X + 10 + (x + 2) * cell, qy + 10 + (y + 2) * cell, Math.ceil(cell), Math.ceil(cell)); }));
     g.fillStyle = T; g.font = this.F(900, 54); g.fillText('Слушаю в MyTunes', X + qs + 60, qy + 78);
     g.font = this.F(700, 31); g.globalAlpha = 0.85; g.fillText('Бесплатный плеер для ПК, телефона и ТВ', X + qs + 60, qy + 132);
-    g.font = this.F(700, 30); g.fillText(SITE.replace(/^https:\/\//, ''), X + qs + 60, qy + 182); g.globalAlpha = 1;
+    g.font = this.F(700, 30); g.fillText(SITE.replace(/^https:\/\//, '').replace(/\/$/, ''), X + qs + 60, qy + 182); g.globalAlpha = 1;
     return new Promise(r => c.toBlob(b => r(b), 'image/png'));
   },
   b64(blob) { return new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); }); },
@@ -1643,7 +1643,7 @@ const WrapShare = {
     $('#wsNext', w).onclick = () => { k++; render(); };
     $('#wsText', w).onclick = async () => { try { await navigator.clipboard.writeText(this.text(year)); toast('Текст со ссылкой скопирован'); done(); } catch { toast('Не удалось скопировать', 1); } };
     if ($('#wsSave', w)) $('#wsSave', w).onclick = () => { const a = document.createElement('a'); a.href = url; a.download = `MyTunes-итоги-${year}.png`; document.body.append(a); a.click(); a.remove(); done(); };
-    if ($('#wsCopy', w)) $('#wsCopy', w).onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); toast('Картинка скопирована — вставьте её в чат или сторис'); done(); } catch { toast('Не удалось скопировать картинку', 1); } };
+    if ($('#wsCopy', w)) $('#wsCopy', w).onclick = async () => { try { if (App.api?.copyImage) { if (!(await App.api.copyImage(new Uint8Array(await blob.arrayBuffer())))) throw 0; } else await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); toast('Картинка скопирована — вставьте её в чат или сторис'); done(); } catch { toast('Не удалось скопировать картинку', 1); } };
     if ($('#wsSend', w)) $('#wsSend', w).onclick = async () => { try { await Native.dev.shareImage({ data: await this.b64(blob), name: `MyTunes-itogi-${year}.png`, text: this.text(year) }); done(); } catch (e) { console.warn(e); toast('Не удалось открыть «Поделиться»', 1); } };
     await render(); $('.chips .pill', w)?.focus({ preventScroll: true }); return w;
   },

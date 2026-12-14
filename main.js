@@ -1,6 +1,6 @@
 // MyTunes — оболочка Electron для Windows.
 // Загружает тот же index.html; данные (IndexedDB, localStorage) хранятся в %APPDATA%\MyTunes.
-const { app, BrowserWindow, Menu, Tray, shell, ipcMain, net, powerSaveBlocker, globalShortcut } = require('electron');
+const { app, BrowserWindow, Menu, Tray, shell, ipcMain, net, powerSaveBlocker, globalShortcut, clipboard, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -642,6 +642,8 @@ else {
   ipcMain.handle('hotkeys', (_e, map) => setHotkeys(map));
   ipcMain.on('discord', (e, st) => { if (win && e.sender === win.webContents && (!st || typeof st === 'object')) Discord.set(st); });
   ipcMain.handle('discord-status', () => Discord.status());
+  // картинка итогов в буфер обмена (не зависит от фокуса окна, в отличие от navigator.clipboard)
+  ipcMain.handle('copy-image', (e, buf) => { if (!win || e.sender !== win.webContents || !buf || buf.byteLength > 2e7) return false; const im = nativeImage.createFromBuffer(Buffer.from(buf)); if (im.isEmpty()) return false; clipboard.writeImage(im); return true; });
   ipcMain.handle('mini', (_e, on) => toggleMini(on === undefined ? undefined : !!on));
   ipcMain.on('mini-state', (e, d) => { if (!win || e.sender !== win.webContents || !d || typeof d !== 'object') return; Object.assign(miniState, d); if (mini && !mini.isDestroyed()) mini.webContents.send('mini-state', d); });
   ipcMain.on('mini-cmd', (e, c) => {
