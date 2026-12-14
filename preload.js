@@ -3,6 +3,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('mtApp', {
   version: () => ipcRenderer.invoke('version'),
+  // язык интерфейса (Настройки → Язык): трей, мини-плеер, страница гостей вечеринки
+  setLang: l => ipcRenderer.send('lang', l),
   host: () => ipcRenderer.invoke('host'),
   // страница готова — вернуть файлы, с которыми приложение было запущено
   ready: () => ipcRenderer.invoke('ready'),
