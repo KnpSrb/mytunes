@@ -753,6 +753,17 @@ const Lang = {
   },
 };
 Lang.dom();
+/* Номер установки (задел на «каждый MyTunes свой»): создаётся при первом запуске, в т. ч. у тех, кто обновился.
+   Хранится только в localStorage этого устройства; не уходит ни в сеть, ни в «Поделиться», ни в QR. */
+const INSTALL = (() => {
+  let v = LS.get('install', null);
+  if (!v || typeof v.id !== 'string' || !(v.n >= 100000)) {
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    v = { id: [...b].map(x => x.toString(16).padStart(2, '0')).join(''), n: 100000 + (new DataView(b.buffer).getUint32(0) % 900000), at: Date.now() };
+    LS.set('install', v);
+  }
+  return v;
+})();
 const NATIVE = !!window.Capacitor?.isNativePlatform?.(); // приложение для Android (Capacitor)
 
 /* Смена порядка перетаскиванием. Мышью можно тянуть за любое место строки, пальцем — за ручку ⠿
@@ -1297,8 +1308,7 @@ const Library = {
       for (const p of d.playlists || []) { const tr = (p.tracks || []).map(id => idMap[id]).filter(Boolean);
         await this.createPlaylist(p.name, tr); }
       this.liked = [...new Set([...this.liked, ...(d.liked || []).map(id => idMap[id]).filter(Boolean)])]; LS.set('liked', this.liked);
-      if (Array.isArray(d.log)) { const seen = new Set(Stats.log.map(e => e.t + e.i));
-        for (const e of d.log) { const m = { ...e, i: idMap[e.i] || e.i }; if (!seen.has(m.t + m.i)) Stats.log.push(m); } Stats.log.sort((x, y) => x.t - y.t); Stats.save(); }
+      if (Array.isArray(d.log)) { Stats.add(d.log.map(e => ({ ...e, i: idMap[e.i] || e.i }))); Stats.log.sort((x, y) => x.t - y.t); Stats.save(); }
       toast(`${Tr('Импорт: обновлено треков')} ${n}${Tr(', плейлистов')} ${(d.playlists || []).length}`); UI.refresh();
     } catch (e) { toast(Tr('Не удалось прочитать JSON медиатеки'), 1); }
   },
@@ -1398,7 +1408,19 @@ const Queue = {
    ===================================================================== */
 const Stats = {
   log: LS.get('log', []), cur: null, last: null, saved: 0,
-  init() { const c = LS.get('logCur'); if (c && c.s >= 10) this.log.push(c); this.save();
+  /* Одно прослушивание = одна запись с ключом «начало|трек». Копии одной записи (синхронизация посреди трека, эхо
+     с другого устройства, импорт) не множатся: остаётся наибольшее время и отметка «дослушан» из любой копии.
+     Запись трека, который играет прямо сейчас, со стороны пропускаем — полную допишет flush(). */
+  key(e) { return e.t + '|' + e.i; },
+  add(list) {
+    const ix = new Map(this.log.map((x, n) => [this.key(x), n])), ck = this.cur ? this.key(this.cur) : null; let ch = 0;
+    for (const e of list) { if (!e || !(e.t > 0) || e.i == null) continue; const k = this.key(e); if (k === ck) continue;
+      const n = ix.get(k); if (n == null) { ix.set(k, this.log.length); this.log.push({ ...e }); ch++; continue; }
+      const o = this.log[n]; if ((+e.s || 0) > (+o.s || 0)) { o.s = e.s; ch++; } if (e.e && !o.e) { o.e = 1; ch++; } }
+    return ch;
+  },
+  init() { const c = LS.get('logCur'), old = this.log; this.log = []; this.add(old); // сворачивает дубли, накопленные до 1.12.1
+    if (c && c.s >= 10) this.add([c]); this.log.sort((a, b) => a.t - b.t); this.save();
     window.addEventListener('beforeunload', () => this.flush());
     document.addEventListener('visibilitychange', () => document.hidden && this.save()); },
   begin(t) { this.flush(); this.cur = { i: t.id, ti: t.title, a: t.artist, al: t.album, t: Date.now(), s: 0, v: 2, d: TV ? 't' : NATIVE ? 'm' : 'c', ...(typeof Party !== 'undefined' && Party.on ? { p: 1 } : {}) }; this.last = null; this.saved = 0; },
@@ -1407,7 +1429,7 @@ const Stats = {
     const du = el.duration; if (du > 0 && isFinite(du) && ct >= du - Math.min(15, du * 0.1)) c.e = 1; // дослушан (с учётом плавного перехода)
     if (c.s - this.saved > 15) { this.saved = c.s; LS.set('logCur', this.pack(c)); } },
   pack(c) { return { ...c, s: Math.round(c.s) }; },
-  flush() { const c = this.cur; this.cur = null; if (c && c.s >= 10) this.log.push(this.pack(c)); this.save(); },
+  flush() { const c = this.cur; this.cur = null; if (c && c.s >= 10) this.add([this.pack(c)]); this.save(); },
   save() { LS.set('log', this.log); LS.set('logCur', this.cur ? this.pack(this.cur) : null); },
   all() { return this.cur && this.cur.s >= 10 ? [...this.log, this.pack(this.cur)] : this.log; },
   years() { return [...new Set(this.all().map(e => new Date(e.t).getFullYear()))].sort((a, b) => b - a); },
@@ -2519,7 +2541,7 @@ const UI = {
       <div class="line"><div><b>${Tr('Склейка без пауз')}</b><div class="muted sm">${Tr('Следующий трек загружается заранее и начинается встык. Внутри одного альбома кроссфейд не применяется — концертные альбомы и миксы звучат непрерывно.')}</div></div>
         <button class="pill ${Player.gapless ? 'on' : ''}" id="gapT" role="switch" aria-checked="${Player.gapless}">${Player.gapless ? Tr('Вкл') : Tr('Выкл')}</button></div>
       <div class="line"><div><b>${Tr('Звучание')}</b><div class="muted sm">${Tr('Кассета — тёплый плотный звук, шипение ленты и лёгкое «плавание» скорости. Пластинка — мягкие верха, тихий треск и щелчки. В «Сейчас играет» вместо обложки — проигрыватель или магнитофон: пластинка и кассета вставляются и вынимаются при смене трека.')}</div></div><span data-retro-chips></span></div>
-      <div class="line" style="display:block"><b>${Tr('Вид плеера')}</b><div class="muted sm">${Tr('Как выглядит «Сейчас играет»: фон, обложка, расположение, цвет магнитофона и пластинки. Меняется сразу — то же есть в самом плеере.')}</div><div data-look></div></div>
+      <div class="line" style="display:block"><div style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>${Tr('Вид плеера')}</b><div class="muted sm">${Tr('Как выглядит «Сейчас играет»: фон, обложка, расположение, цвет магнитофона и пластинки. Меняется сразу — то же есть в самом плеере.')}</div></div><button class="pill" data-lkopen aria-expanded="${Look.open}">${Look.btn()}</button></div><div data-look${Look.open ? '' : ' hidden'}></div></div>
       ${Retro.mode !== 'off' ? `<div class="line"><div><b>${Tr('Сила эффекта')}</b><div class="muted sm">${Tr('Сколько шума, «плавания» и окраски звука')}</div></div><div class="rng"><input type="range" id="retroK" min="0" max="1" step="0.05" value="${Retro.k}" aria-label="${Tr('Сила эффекта')}"><span id="retroKv">${Math.round(Retro.k * 100)}%</span></div></div>` : ''}
       <div class="line"><div><b>${Tr('Умное перемешивание')}</b><div class="muted sm">${Tr('Порядок случайный, но один исполнитель и альбом не идут подряд. Треки с высокой оценкой и лайком звучат раньше, а недавно прослушанные и с оценкой 1★ — позже.')}</div></div>
         <button class="pill ${Queue.smart ? 'on' : ''}" id="smShT" role="switch" aria-checked="${Queue.smart}">${Queue.smart ? Tr('Вкл') : Tr('Выкл')}</button></div>
@@ -3292,7 +3314,7 @@ const Transfer = {
     return { app: 'MyTunes', kind: 'library', version: 3, created: Date.now(),
       tracks: Library.list().map(({ cover, ...t }) => ({ ...t, hasCover: !!cover, coverType: cover?.type || '' })),
       playlists: Library.playlists.map(({ cover, _u, ...p }) => ({ ...p, hasCover: !!cover, coverType: cover?.type || '' })),
-      liked: Library.liked, log: Stats.all(),
+      liked: Library.liked, log: Stats.all(), removed: LS.get('removed', {}),
       likes: Object.fromEntries([...new Set([...Library.liked, ...Object.keys(Library.likeMod)])].map(id => [id, [Library.liked.includes(id) ? 1 : 0, Library.likeMod[id] || 0]])),
       plDel: Library.plDel };
   },
@@ -3312,8 +3334,9 @@ const Transfer = {
       if ((m.mod || 0) > (t.mod || 0)) { // там изменили позже (оценка, текст, название) — берём оттуда
         for (const k of ['rating', 'lyrics', 'lyrOff', 'title', 'artist', 'album', 'year']) if (m[k] !== undefined && m[k] !== t[k]) { t[k] = m[k]; ch = true; }
         t.mod = m.mod; ch = true; }
-      if (!t.rating && m.rating) { t.rating = m.rating; ch = true; }
-      if (!t.lyrics && m.lyrics) { t.lyrics = m.lyrics; t.lyrOff = m.lyrOff || 0; ch = true; }
+      const old = !t.mod || !m.mod; // обе стороны с метками — побеждает последнее изменение (в том числе «оценка снята», «текст стёрт»)
+      if (old && !t.rating && m.rating) { t.rating = m.rating; ch = true; }
+      if (old && !t.lyrics && m.lyrics) { t.lyrics = m.lyrics; t.lyrOff = m.lyrOff || 0; ch = true; }
       for (const k of ['plays', 'skips', 'lastPlayed']) if ((m[k] || 0) > (t[k] || 0)) { t[k] = m[k]; ch = true; }
       if (ch) { changed++; await Storage.put('tracks', t); } }
     // удалённые плейлисты (удаление позже последнего изменения — удаляем и здесь)
@@ -3338,9 +3361,7 @@ const Transfer = {
     else (d.liked || []).map(i => map[i]).filter(Boolean).forEach(i => liked.add(i));
     if (liked.size !== n0) changed++;
     Library.liked = [...Library.liked.filter(i => liked.has(i)), ...[...liked].filter(i => !Library.liked.includes(i))]; LS.set('liked', Library.liked); LS.set('likeMod', lm);
-    if (Array.isArray(d.log)) { const seen = new Set(Stats.log.map(e => e.t + e.i));
-      for (const e of d.log) { const x = { ...e, i: map[e.i] || e.i }; if (!seen.has(x.t + x.i)) { seen.add(x.t + x.i); Stats.log.push(x); } }
-      Stats.log.sort((a, b) => a.t - b.t); Stats.save(); }
+    if (Array.isArray(d.log) && Stats.add(d.log.map(e => ({ ...e, i: map[e.i] || e.i })))) { Stats.log.sort((a, b) => a.t - b.t); Stats.save(); this.logCh = 1; }
     Rec._m = null; this.changed = (this.changed || 0) + changed; return changed;
   },
   ext: t => (/\.([a-z0-9]{2,4})$/i.exec(t.fileName || '')?.[1] || 'mp3').toLowerCase(),
@@ -3405,7 +3426,7 @@ const Transfer = {
     if (!hosts.length || !code) return silent ? false : toast(Tr('Введите адрес и код с другого устройства'), 1);
     let host = hosts[0]; this.code = code; if (!silent) this.peer = hosts.join(','); // если связи не будет — адрес останется в поле для повтора
     const id = { pull: '#tfPull', push: '#tfPush', sync: '#tfSync' }[dir], label = silent ? '' : $(id)?.textContent;
-    this.busy = true; this.cancel = false; this.changed = 0; if (!silent && $(id)) $(id).textContent = Tr('Остановить'); this.set(silent ? Tr('Автосинхронизация…') : Tr('Подключение…'));
+    this.busy = true; this.cancel = false; this.changed = 0; this.logCh = 0; if (!silent && $(id)) $(id).textContent = Tr('Остановить'); this.set(silent ? Tr('Автосинхронизация…') : Tr('Подключение…'));
     let lock = null; if (!silent) try { lock = await navigator.wakeLock?.request('screen'); } catch {} // экран не гаснет, пока идёт перенос
     const sig = () => Library.tracks.size + '|' + Library.liked.length + '|' + Library.playlists.map(p => p.id + p.name + p.tracks.length).join(), before = sig();
     try {
@@ -3421,7 +3442,7 @@ const Transfer = {
       if (dir === 'sync') { const p = this.pair(); if (p && p.code === code) { p.hosts = [host, ...p.hosts.filter(h => h !== host)]; p.name = info.name || p.name; p.last = Date.now(); p.err = ''; LS.set('pair', p); } }
       if (!silent) { toast(res); UI.refresh(); }
       else if (sig() !== before || this.changed) { UI.refresh(); toast(`${Tr('Синхронизировано с «')}${info.name || host}${Tr('»')}`); }
-      else this.renderPair();
+      else { this.renderPair(); if (this.logCh) UI.refresh(true); }
       return true;
     } catch (e) {
       console.error(e);
@@ -3601,7 +3622,8 @@ const Transfer = {
   async push() {
     const man = await (await this.req('manifest')).json(), ids = new Set(man.tracks.map(t => t.id)), keys = new Set(man.tracks.map(t => t.fileName + '|' + t.size));
     const mine = this.manifest(), metaOf = new Map(mine.tracks.map(m => [m.id, m]));
-    const need = Library.list().filter(t => !t.remote && !ids.has(t.id) && !keys.has(t.fileName + '|' + t.size));
+    const rm = man.removed || {}; // удалённые там вручную — не отправляем обратно
+    const need = Library.list().filter(t => !t.remote && !ids.has(t.id) && !keys.has(t.fileName + '|' + t.size) && !rm[t.id] && !rm[t.fileName + '|' + t.size]);
     const total = need.reduce((a, t) => a + (t.size || 0), 0) || 1; let done = 0, n = 0;
     const failed = []; let streak = 0, sent = 0;
     for (const t of need) {
@@ -3639,6 +3661,7 @@ const Transfer = {
         const ml = new DataView(u.buffer, u.byteOffset, u.byteLength).getUint32(0, true), m = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + ml))), a0 = 4 + ml;
         const audio = new Blob([u.subarray(a0, a0 + m.audioSize)], { type: m.mime || '' });
         const cover = m.coverSize ? new Blob([u.subarray(a0 + m.audioSize, a0 + m.audioSize + m.coverSize)], { type: m.coverType || 'image/jpeg' }) : null;
+        const rm = LS.get('removed', {}); if (rm[m.id] || rm[m.fileName + '|' + m.size]) return J({ ok: true, skip: 1 }); // удалён здесь вручную (телефон старой версии)
         await this.receiveTrack(m, audio, cover); this.stat('got'); return J({ ok: true });
       }
       if (p[0] === 'plcover') { this.inPl[p[1]] = new Blob([u]); return J({ ok: true }); }
@@ -5094,6 +5117,8 @@ const Look = {
     vin: ['Пластинка', { get black() { return Tr('Чёрная'); }, get cover() { return Tr('В цвет обложки'); }, get clear() { return Tr('Прозрачная'); } }],
   },
   DEF: { bg: 'cover', shape: 'soft', size: 'm', layout: 'side', title: 'n', viz: 'bars', deck: 'silver', tt: 'walnut', vin: 'black' },
+  open: false, // блок в настройках свёрнут; состояние живёт до перезапуска, на сохранённые значения не влияет
+  btn() { return this.open ? Tr('Скрыть') + ' ▾' : Tr('Настроить') + ' ▸'; },
   TVNO: { bg: ['color', 'photo', 'aurora'] }, // на ТВ — без слоёв картинки и постоянной анимации; «Обложка» там и есть цвет обложки
   get() {
     const l = { ...this.DEF, ...LS.get('look', {}) };
@@ -5114,6 +5139,14 @@ const Look = {
   init() {
     this.apply(); this.paint();
     document.addEventListener('click', e => {
+      const o = e.target.closest('[data-lkopen]');
+      if (o) { // раскрыть/свернуть без перерисовки — фокус пульта остаётся на кнопке
+        this.open = !this.open; const box = $('[data-look]', o.closest('.line'));
+        if (box) box.hidden = !this.open; o.setAttribute('aria-expanded', this.open); o.textContent = this.btn();
+        // на ТВ пульт сразу переходит к выбранному варианту первого ряда; «↑» возвращает на кнопку
+        if (TV && this.open && box) { const f = $('.pill.on', box); if (f) { f.focus({ preventScroll: true }); TVNav.last = { from: o, to: f, dir: 'down' }; } }
+        return;
+      }
       const b = e.target.closest('[data-lk],[data-lkreset]'); if (!b || !b.closest('[data-look]')) return;
       const box = b.closest('[data-look]'), k = b.dataset.lk, v = b.dataset.lv, focused = document.activeElement === b;
       if (b.hasAttribute('data-lkreset')) { LS.set('look', {}); this.apply(); this.paint(); } else this.set(k, v);
