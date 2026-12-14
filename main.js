@@ -211,6 +211,78 @@ function liveServe(req, res, u) {
   win.webContents.send('live-join', id);
 }
 function liveStop() { liveTok = null; for (const [id, r] of liveClients) { try { r.end(); } catch {} if (win && !win.isDestroyed()) win.webContents.send('live-leave', id); } liveClients.clear(); }
+/* ---------- Язык (Настройки → Язык в окне): трей, мини-плеер, ошибки Discord, страницы гостей вечеринки ---------- */
+const LANG_FILE = () => path.join(app.getPath('userData'), 'lang.json');
+let LANG = 'ru'; // у кого файла нет — русский, как раньше; окно присылает выбранный язык при запуске
+const T_EN = {"Discord не запущен":"Discord is not running","Неверный ID приложения Discord":"Wrong Discord application ID","Discord закрыл соединение":"Discord closed the connection","ошибка Discord":"Discord error","MyTunes — работает в фоне":"MyTunes — running in the background","Открыть MyTunes":"Open MyTunes","Мини-плеер":"Mini player","Выход":"Quit","MyTunes — мини-плеер":"MyTunes — mini player"};
+const T = s => LANG === 'en' ? (T_EN[s] || s) : s;
+const L_PAIRS = [["Хозяин завершил её или ссылка устарела. Попросите показать новый QR-код.","The host ended it or the link is out of date. Ask them to show a new QR code."],
+  ["Вечеринка закончилась","The party is over"],
+  ["Вечеринка MyTunes","MyTunes Party"],
+  ["Сейчас играет","Now playing"],
+  ["Добавьте первый трек — он заиграет следующим","Add the first track — it will play next"],
+  ["Добавьте первый трек","Add the first track"],
+  ["Пока тихо","Quiet for now"],
+  ["Тихая дискотека: та же музыка в ваших наушниках, синхронно с колонкой","Silent disco: the same music in your headphones, in sync with the speaker"],
+  ["Слушать в наушниках","Listen in headphones"],
+  ["Слушаете в наушниках","Listening in headphones"],
+  ["Очередь пуста. Нажмите «Добавить трек» — он заиграет следующим","The queue is empty. Tap “Add track” and it will play next"],
+  ["Дальше играют — голосуйте 🔥, чтобы трек заиграл раньше","Up next — vote 🔥 to make a track play sooner"],
+  ["Добавить в очередь","Add to queue"],
+  ["Добавить трек","Add track"],
+  ["Трек, исполнитель или альбом","Track, artist or album"],
+  ["aria-label=\"Поиск\"","aria-label=\"Search\""],
+  [">Очередь<",">Queue<"],
+  ["Привет! Как вас зовут?","Hi! What’s your name?"],
+  ["Имя увидят другие гости рядом с треками, которые вы добавите.","Other guests will see your name next to the tracks you add."],
+  ["placeholder=\"Имя\"","placeholder=\"Name\""],
+  ["На вечеринку","Join the party"],
+  ["'заказ: '","'requested by '"],
+  ["'Заказ: '","'Requested by '"],
+  ["Убрать голос","Remove vote"],
+  ["Голосовать за трек","Vote for the track"],
+  ["Не получилось — попробуйте ещё раз","That didn’t work — try again"],
+  ["Ничего не нашлось","Nothing found"],
+  ["В медиатеке пока пусто","The library is empty for now"],
+  ["Любимое у хозяина — или найдите своё","The host’s favorites — or find your own"],
+  ["Отправлено хозяину — трек заиграет после одобрения","Sent to the host — the track will play once approved"],
+  ["Этот трек уже в очереди — ваш голос засчитан 🔥","This track is already in the queue — your vote counts 🔥"],
+  ["'Добавлено! В очереди: ' + r.place + '-й'","'Added! Place in queue: ' + r.place"],
+  ["Добавлено!","Added!"],
+  ["У вас уже 3 трека в очереди — дождитесь, пока они заиграют","You already have 3 tracks in the queue — wait until they play"],
+  ["Этот трек хозяин не открыл для заказа","The host hasn’t opened this track for requests"],
+  ["На колонке пауза","The speaker is paused"],
+  ["Пока ничего не играет","Nothing is playing yet"],
+  ["Нажмите ещё раз, чтобы включить звук","Tap again to turn on the sound"],
+  ["Подключаемся…","Connecting…"],
+  ["Синхронно с колонкой — можно танцевать","In sync with the speaker — time to dance"],
+  ["Подстраиваемся под колонку…","Syncing with the speaker…"],
+  ["'🔊 Раскалбас · басы +' + s.bass + ' дБ'","'🔊 Bass Blast · bass +' + s.bass + ' dB'"],
+  ["'гостей: '","'guests: '"],
+  ["MyTunes — мини-плеер","MyTunes — mini player"],
+  ["Ничего не играет","Nothing playing"],
+  ["title=\"Предыдущий\"","title=\"Previous\""],
+  ["title=\"Пауза / играть\"","title=\"Pause / play\""],
+  ["title=\"Следующий\"","title=\"Next\""],
+  ["title=\"В любимые\"","title=\"Like\""],
+  ["title=\"Развернуть MyTunes\"","title=\"Open MyTunes\""],
+  ["title=\"Закрыть мини-плеер\"","title=\"Close mini player\""],
+  ["title=\"Перемотка\"","title=\"Seek\""],
+  ["lang=\"ru\"","lang=\"en\""]];
+const L_CACHE = new Map();
+/* русская страница → на текущем языке (замена готовых фраз, длинные раньше коротких) */
+function loc(html) {
+  if (LANG !== 'en') return html; const k = html.length + ':' + html.slice(0, 40); if (L_CACHE.has(k)) return L_CACHE.get(k);
+  let r = html; for (const [a, b] of [...L_PAIRS].sort((x, y) => y[0].length - x[0].length)) r = r.split(a).join(b);
+  L_CACHE.set(k, r); return r;
+}
+function setLang(l) {
+  if (l !== 'ru' && l !== 'en') return; const changed = l !== LANG; LANG = l;
+  try { fs.writeFileSync(LANG_FILE(), JSON.stringify({ lang: l })); } catch {}
+  if (!changed) return;
+  if (tray) { tray.destroy(); tray = null; applyBackground(); }
+  if (mini && !mini.isDestroyed()) { mini.setTitle(T('MyTunes — мини-плеер')); mini.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(loc(MINI_HTML))); }
+}
 const PARTY_OVER = '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MyTunes</title></head><body style="font:16px system-ui,sans-serif;background:#121212;color:#fff;display:grid;place-items:center;min-height:90vh;text-align:center;padding:24px"><div><div style="font-size:48px">🎉</div><h2>Вечеринка закончилась</h2><p style="color:#ffffff99">Хозяин завершил её или ссылка устарела. Попросите показать новый QR-код.</p></div></body></html>';
 const PARTY_HTML = String.raw`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#121212"><title>Вечеринка MyTunes</title><style>
 :root{--ac:#1db954;--p2:#2a2a2a;--mu:#ffffff99}
@@ -379,8 +451,8 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 async function party(req, res, u) {
   const [, , tok, what = '', arg = ''] = u.pathname.split('/');
   const hdr = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
-  if (!partyTok || tok !== partyTok) { res.writeHead(404, { ...hdr, 'Content-Type': 'text/html; charset=utf-8' }); return res.end(PARTY_OVER); }
-  if (!what) { res.writeHead(200, { ...hdr, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'" }); return res.end(PARTY_HTML); }
+  if (!partyTok || tok !== partyTok) { res.writeHead(404, { ...hdr, 'Content-Type': 'text/html; charset=utf-8' }); return res.end(loc(PARTY_OVER)); }
+  if (!what) { res.writeHead(200, { ...hdr, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'" }); return res.end(loc(PARTY_HTML)); }
   const J = (s, o) => { res.writeHead(s, { ...hdr, 'Content-Type': 'application/json; charset=utf-8' }); res.end(typeof o === 'string' ? o : JSON.stringify(o)); };
   if (what === 'time') return J(200, { t: Date.now() });
   if (what === 'state') return J(200, partyState);
@@ -418,7 +490,7 @@ const Discord = {
   },
   connect(n = 0) {
     if (!this.id || this.sock || (this.busy && !n)) return; this.busy = true;
-    if (n > 9) { this.busy = false; this.err = 'Discord не запущен'; return this.later(); }
+    if (n > 9) { this.busy = false; this.err = T('Discord не запущен'); return this.later(); }
     const s = nodeNet.createConnection(this.pipe(n)); let ok = false;
     s.on('connect', () => { ok = true; this.busy = false; this.sock = s; this.buf = Buffer.alloc(0); s.write(this.frame(0, { v: 1, client_id: this.id })); });
     s.on('data', d => this.read(d));
@@ -433,9 +505,9 @@ const Discord = {
     while (this.buf.length >= 8) { const op = this.buf.readInt32LE(0), len = this.buf.readInt32LE(4); if (this.buf.length < 8 + len) break;
       const body = this.buf.subarray(8, 8 + len); this.buf = this.buf.subarray(8 + len); let m = {}; try { m = JSON.parse(body.toString('utf8')); } catch {}
       if (op === 3) { try { this.sock.write(this.frame(4, m)); } catch {} continue; }
-      if (op === 2) { this.err = m.code === 4000 || /client/i.test(m.message || '') ? 'Неверный ID приложения Discord' : (m.message || 'Discord закрыл соединение'); const s = this.sock; this.sock = null; this.ready = false; s?.destroy(); if (!/ID/.test(this.err)) this.later(); return; }
+      if (op === 2) { this.err = m.code === 4000 || /client/i.test(m.message || '') ? T('Неверный ID приложения Discord') : (m.message || T('Discord закрыл соединение')); const s = this.sock; this.sock = null; this.ready = false; s?.destroy(); if (!/ID/.test(this.err)) this.later(); return; }
       if (m.evt === 'READY') { this.ready = true; this.err = ''; this.queue(); }
-      else if (m.evt === 'ERROR') this.err = m.data?.message || 'ошибка Discord'; }
+      else if (m.evt === 'ERROR') this.err = m.data?.message || T('ошибка Discord'); }
   },
   // Discord разрешает ~5 обновлений за 20 с: собираем изменения и шлём не чаще раза в 4 с
   queue() { clearTimeout(this.sendT); this.sendT = setTimeout(() => this.push(), Math.max(300, 4000 - (Date.now() - this.sentAt))); },
@@ -525,14 +597,15 @@ function toggleMini(on) {
   mini = new BrowserWindow({
     width: 380, height: 110, x: inside ? b.x : wa.x + wa.width - 400, y: inside ? b.y : wa.y + wa.height - 130,
     frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, alwaysOnTop: true, show: false,
-    backgroundColor: '#181818', title: 'MyTunes — мини-плеер',
+    backgroundColor: '#181818', title: T('MyTunes — мини-плеер'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, 'preload.js') },
   });
   mini.setAlwaysOnTop(true, 'floating');
   mini.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   mini.webContents.on('will-navigate', e => e.preventDefault());
-  mini.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(MINI_HTML));
+  mini.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(loc(MINI_HTML)));
   mini.once('ready-to-show', () => { mini.showInactive(); mini.webContents.send('mini-state', miniState); });
+  mini.webContents.on('did-finish-load', () => { if (mini && !mini.isDestroyed()) mini.webContents.send('mini-state', miniState); }); // после смены языка страница перезагружается
   mini.on('moved', () => { try { const [x, y] = mini.getPosition(); fs.writeFileSync(MINI_FILE(), JSON.stringify({ x, y })); } catch {} });
   mini.on('closed', () => { mini = null; if (win && !win.isDestroyed()) win.webContents.send('mini', false); });
   if (win && !win.isDestroyed()) { win.webContents.send('mini', true); if (win.isVisible() && !win.isMinimized()) win.minimize(); }
@@ -548,6 +621,7 @@ const BG_FILE = () => path.join(app.getPath('userData'), 'background.json');
 const exePath = () => process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
 let bgOn = false, tray = null, quitting = false, psb = null;
 try { bgOn = !!JSON.parse(fs.readFileSync(BG_FILE(), 'utf8')).on; } catch {}
+try { const l = JSON.parse(fs.readFileSync(LANG_FILE(), 'utf8')).lang; if (l === 'en' || l === 'ru') LANG = l; } catch {}
 const startHidden = process.argv.includes('--background');
 
 async function applyBackground() {
@@ -557,12 +631,12 @@ async function applyBackground() {
   if (bgOn && !tray) {
     let icon; try { icon = await app.getFileIcon(exePath(), { size: 'small' }); } catch {}
     tray = new Tray(icon || require('electron').nativeImage.createEmpty());
-    tray.setToolTip('MyTunes — работает в фоне');
+    tray.setToolTip(T('MyTunes — работает в фоне'));
     tray.setContextMenu(Menu.buildFromTemplate([
-      { label: 'Открыть MyTunes', click: showWindow },
-      { label: 'Мини-плеер', click: () => toggleMini() },
+      { label: T('Открыть MyTunes'), click: showWindow },
+      { label: T('Мини-плеер'), click: () => toggleMini() },
       { type: 'separator' },
-      { label: 'Выход', click: () => { quitting = true; app.quit(); } },
+      { label: T('Выход'), click: () => { quitting = true; app.quit(); } },
     ]));
     tray.on('click', showWindow);
   }
@@ -622,6 +696,7 @@ else {
   app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
   ipcMain.handle('version', () => app.getVersion());
+  ipcMain.on('lang', (e, l) => { if (win && e.sender === win.webContents) setLang(l); });
   ipcMain.handle('host', () => os.hostname()); // имя компьютера — для списка устройств (пульт)
   ipcMain.handle('ready', () => { rendererReady = true; const p = pending; pending = []; return readFiles(p); });
   ipcMain.handle('update-check', () => checkUpdates());

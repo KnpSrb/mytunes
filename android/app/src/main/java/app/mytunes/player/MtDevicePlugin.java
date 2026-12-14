@@ -98,7 +98,7 @@ public class MtDevicePlugin extends Plugin {
             android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
             i.setType("image/png"); i.putExtra(android.content.Intent.EXTRA_STREAM, uri); i.putExtra(android.content.Intent.EXTRA_TEXT, text);
             i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            android.content.Intent ch = android.content.Intent.createChooser(i, "Поделиться итогами"); ch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            android.content.Intent ch = android.content.Intent.createChooser(i, call.getString("title", "Поделиться итогами")); ch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             getActivity().startActivity(ch); call.resolve();
         } catch (Exception e) { call.reject(e.getMessage()); }
     }
