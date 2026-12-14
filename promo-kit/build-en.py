@@ -60,8 +60,9 @@ rep('<a class="btn btn-ac" href="#download">Скачать</a>', '<a class="btn 
 rep('Вам прислали итоги года из MyTunes. Соберите свои — это бесплатно.',
     'Someone shared their MyTunes year in music with you. Make your own — it’s free.')
 rep('Бесплатно и с открытым кодом</span>', 'Free and open source</span>')
-rep('<h1>Ваша музыка. <span class="ac">На всех экранах</span> дома.</h1>',
-    '<h1>Your music. <span class="ac">On every screen</span> at home.</h1>')
+rep('<h1>Твоя музыка. <span class="ac">Твой плеер.</span></h1>',
+    '<h1>Your music. <span class="ac">Your player.</span></h1>')
+rep('<p class="tagline">Каждый MyTunes свой.</p>', '<p class="tagline">No two MyTunes are alike.</p>')
 rep('<p class="lead">MyTunes — плеер для своей медиатеки. Компьютер, телефон и телевизор играют одни и те же треки, сводят их как диджей и превращают вечер в вечеринку. Без аккаунтов, рекламы и подписки.</p>',
     '<p class="lead">MyTunes is a player for your own music library. Your computer, phone and TV play the same tracks, mix them like a DJ and turn any evening into a party. No accounts, no ads, no subscription.</p>')
 rep('<span id="heroLabel">Скачать MyTunes</span>', '<span id="heroLabel">Download MyTunes</span>')
