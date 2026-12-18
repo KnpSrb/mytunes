@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyTunes — a free music player for your own library</title>
+<meta name="description" content="A free, open-source player for your own music: your computer, phone and TV play one library. QR-code party mode, karaoke from any track, DJ-style transitions and a yearly recap. No accounts, no subscription.">
+<meta name="theme-color" content="#121212">
+<link rel="canonical" href="https://knpsrb.github.io/mytunes/en/">
+<link rel="alternate" hreflang="ru" href="https://knpsrb.github.io/mytunes/">
+<link rel="alternate" hreflang="en" href="https://knpsrb.github.io/mytunes/en/">
+<link rel="alternate" hreflang="x-default" href="https://knpsrb.github.io/mytunes/">
+<link rel="icon" type="image/png" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MyTunes">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:url" content="https://knpsrb.github.io/mytunes/en/">
+<meta property="og:title" content="MyTunes — your music, your player">
+<meta property="og:description" content="A free, open-source player for your computer, phone and TV: QR-code party mode, karaoke and a yearly recap. No accounts, no subscription.">
+<meta property="og:image" content="https://knpsrb.github.io/mytunes/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The MyTunes window with a music library on a dark background">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MyTunes — your music, your player">
+<meta name="twitter:description" content="A free, open-source player for your computer, phone and TV: party mode, karaoke, yearly recap.">
+<meta name="twitter:image" content="https://knpsrb.github.io/mytunes/og-en.png">
+
+<style>
+:root{
+  --bg:#0d0d0d; --bg2:#151515; --card:#1a1a1a; --line:#262626;
+  --tx:#fff; --mut:#a7a7a7; --dim:#6d6d6d;
+  --ac:#1ed760; --ac2:#169c46;
+  --r:18px; --w:1160px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{background:var(--bg);color:var(--tx);font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%;height:auto}
+[hidden]{display:none!important}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 24px}
+section{padding:120px 0}
+h1,h2,h3{letter-spacing:-.025em;line-height:1.08;font-weight:800}
+h2{font-size:clamp(34px,5vw,56px);margin-bottom:20px}
+h3{font-size:21px;letter-spacing:-.01em;line-height:1.25;font-weight:700}
+.lead{font-size:clamp(18px,2vw,21px);color:var(--mut);max-width:680px}
+.eyebrow{display:inline-block;color:var(--ac);font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px}
+.ac{color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:8px}
+
+/* Кнопки */
+.btn{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 30px;border-radius:999px;font-weight:700;font-size:17px;transition:transform .25s var(--ease),background .25s,box-shadow .25s;white-space:nowrap}
+.btn svg{width:20px;height:20px;flex:none}
+.btn-ac{background:var(--ac);color:#000}
+.btn-ac:hover{transform:scale(1.04);background:#3be477;box-shadow:0 10px 40px -10px rgba(30,215,96,.6)}
+.btn-gh{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #3a3a3a}
+.btn-gh:hover{box-shadow:inset 0 0 0 1px #fff;transform:scale(1.04)}
+.btn-try svg{width:18px;height:18px}
+.btn small{font-weight:500;opacity:.7;font-size:14px}
+
+/* Шапка */
+header{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,backdrop-filter .3s,box-shadow .3s}
+header.solid{background:rgba(13,13,13,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--line)}
+.nav{display:flex;align-items:center;height:68px;gap:28px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo img{width:30px;height:30px;border-radius:8px}
+.nav nav{display:flex;gap:26px;margin-left:auto;font-size:15px;color:var(--mut)}
+.nav nav a:hover{color:#fff}
+.nav .btn{height:40px;padding:0 20px;font-size:15px}
+.lang{font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--mut);height:34px;padding:0 10px;display:inline-flex;align-items:center;border-radius:8px;box-shadow:inset 0 0 0 1px #3a3a3a;transition:color .2s,box-shadow .2s}
+.lang:hover{color:#fff;box-shadow:inset 0 0 0 1px #fff}
+@media (max-width:820px){.nav{gap:12px}.nav nav{display:none}.nav .lang{margin-left:auto}}
+
+/* Первый экран */
+.hero{padding:160px 0 40px;text-align:center;position:relative;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;left:50%;top:-200px;width:1100px;height:900px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(30,215,96,.20),transparent 70%);pointer-events:none;z-index:-1}
+.hero h1{font-size:clamp(44px,8vw,96px);max-width:960px;margin:0 auto 26px}
+.hero .tagline{font-size:clamp(22px,3vw,32px);font-weight:700;letter-spacing:-.015em;color:var(--tx);margin:-8px auto 24px}
+.hero .lead{margin:0 auto 40px}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.cta-note{margin-top:18px;font-size:14px;color:var(--dim)}
+.cta-note a{color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+.eq{display:inline-flex;gap:4px;align-items:flex-end;height:22px;margin-right:6px;vertical-align:-3px}
+.eq i{width:4px;background:var(--ac);border-radius:2px;animation:eq 1.1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.35s}.eq i:nth-child(3){animation-delay:-.7s}.eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:5px}50%{height:22px}}
+.friend{display:none;margin:0 auto 26px;padding:10px 18px;border-radius:999px;background:rgba(30,215,96,.1);color:var(--ac);font-size:15px;font-weight:600;width:max-content;max-width:100%}
+.friend.on{display:block}
+
+.shot{margin:80px auto 0;max-width:1100px;perspective:1600px}
+.shot .frame{border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #2a2a2a,0 60px 120px -30px rgba(0,0,0,.9),0 30px 80px -40px rgba(30,215,96,.35);transform:rotateX(14deg) scale(.94);transform-origin:50% 0;transition:transform 1.4s var(--ease)}
+.shot.in .frame{transform:none}
+.shot .frame img{width:100%}
+
+/* Чем отличается */
+.diff{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}
+.diff div{padding:32px;border-radius:var(--r);background:var(--card)}
+.diff b{display:block;font-size:44px;font-weight:800;letter-spacing:-.03em;color:var(--ac);line-height:1;margin-bottom:16px}
+.diff p{color:var(--mut)}
+.diff h3{margin-bottom:8px}
+@media (max-width:860px){.diff{grid-template-columns:1fr}}
+
+/* Возможности */
+.feats{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-flow:dense;gap:20px;margin-top:56px}
+.feat{padding:28px;border-radius:var(--r);background:var(--card);transition:background .3s,transform .4s var(--ease)}
+.feat:hover{background:#202020;transform:translateY(-4px)}
+.feat svg{width:30px;height:30px;color:var(--ac);margin-bottom:22px}
+.feat h3{margin-bottom:10px}
+.feat p{color:var(--mut);font-size:15.5px;line-height:1.55}
+.feat.wide{grid-column:span 2}
+@media (max-width:1180px){.feats{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:860px){.feats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.feats{grid-template-columns:1fr}.feat.wide{grid-column:auto}}
+
+/* Блок с картинкой */
+.split{display:grid;grid-template-columns:1fr 1.25fr;gap:64px;align-items:center}
+.split.rev{grid-template-columns:1.25fr 1fr}
+.split.rev .txt{order:2}
+.split .pic{border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #2a2a2a,0 40px 90px -30px rgba(0,0,0,.9)}
+.split ul{list-style:none;margin-top:28px;display:grid;gap:14px}
+.split li{padding-left:28px;position:relative;color:var(--mut)}
+.split li::before{content:"";position:absolute;left:0;top:.62em;width:12px;height:2px;background:var(--ac)}
+.split li b{color:#fff;font-weight:600}
+@media (max-width:900px){.split,.split.rev{grid-template-columns:1fr;gap:40px}.split.rev .txt{order:0}}
+
+/* Скриншоты */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:40px 0 28px}
+.tabs button{font:inherit;font-size:15px;font-weight:600;color:var(--mut);background:var(--card);border:0;height:42px;padding:0 18px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
+.tabs button:hover{color:#fff}
+.tabs button[aria-selected=true]{background:#fff;color:#000}
+.stage{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #2a2a2a;background:#000;aspect-ratio:16/10}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(1.015);transition:opacity .6s var(--ease),transform .9s var(--ease)}
+.stage img.on{opacity:1;transform:none}
+.stage .phones{position:absolute;inset:0;display:flex;gap:4%;justify-content:center;align-items:center;opacity:0;transition:opacity .6s var(--ease);background:radial-gradient(closest-side,rgba(30,215,96,.15),#0a0a0a)}
+.stage .phones.on{opacity:1}
+.stage .phones img{position:static;opacity:1;transform:none;height:88%;width:auto;border-radius:22px;box-shadow:0 0 0 1px #333}
+.cap{margin-top:16px;color:var(--mut);font-size:15px;min-height:1.6em}
+
+/* Скачать */
+.dl{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:56px}
+.os{padding:30px;border-radius:var(--r);background:var(--card);display:flex;flex-direction:column;gap:6px;transition:box-shadow .3s}
+.os.me{box-shadow:inset 0 0 0 2px var(--ac)}
+.os svg{width:34px;height:34px;margin-bottom:14px}
+.os .req{color:var(--dim);font-size:14px;flex:1;margin-bottom:18px}
+.os .tag{display:none;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ac)}
+.os.me .tag{display:block}
+.os .links{display:grid;gap:8px}
+.os .links a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:#242424;font-weight:600;font-size:15px;transition:background .2s}
+.os .links a:hover{background:#2e2e2e}
+.os .links a.main{background:var(--ac);color:#000}
+.os .links a.main:hover{background:#3be477}
+.os .links span{font-weight:500;opacity:.65;font-size:13px;white-space:nowrap}
+.relinfo{margin-top:26px;color:var(--dim);font-size:14px}
+.relinfo a{color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:1180px){.dl{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.dl{grid-template-columns:1fr}}
+
+/* Что нового */
+.news{display:grid;gap:20px;margin-top:48px;max-width:900px}
+.rel{display:grid;grid-template-columns:150px 1fr;gap:28px;padding:30px;border-radius:var(--r);background:var(--card)}
+.rel .ver{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.rel .date{color:var(--dim);font-size:14px;margin-top:6px}
+.rel .new{display:inline-block;margin-top:12px;padding:3px 10px;border-radius:999px;background:rgba(30,215,96,.12);color:var(--ac);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.rel .body{color:var(--mut);font-size:15.5px;line-height:1.6;display:grid;gap:12px;position:relative;overflow:hidden}
+.rel .body.clamp{max-height:230px}
+.rel .body.clamp::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,var(--card));pointer-events:none}
+.rel .body b{color:#fff;font-weight:600}
+.rel .body h4{color:#fff;font-size:16px;font-weight:700;margin-top:4px}
+.rel .body ul{list-style:none;display:grid;gap:6px}
+.rel .body li{padding-left:22px;position:relative}
+.rel .body li::before{content:"";position:absolute;left:0;top:.75em;width:10px;height:2px;background:var(--ac)}
+.rel .body a{color:var(--ac);text-decoration:underline;text-underline-offset:3px;word-break:break-word}
+.rel .more{font:inherit;font-size:15px;font-weight:600;color:var(--ac);background:none;border:0;padding:0;margin-top:14px;cursor:pointer}
+.rel .more:hover{text-decoration:underline;text-underline-offset:3px}
+.news-all{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin-top:28px}
+.news-all .btn{height:48px;padding:0 24px;font-size:16px}
+.news-note{color:var(--dim);font-size:14px}
+.news-note a,a.news-note{color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:700px){.rel{grid-template-columns:1fr;gap:14px;padding:24px}.rel .head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.rel .date,.rel .new{margin-top:0}}
+
+/* Поддержать */
+.wallets{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:48px}
+.wal{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;position:relative}
+.wal .qr{background:#fff;border-radius:12px;padding:6px;line-height:0}
+.wal .qr svg{width:168px;height:168px}
+.wal b{font-size:22px}
+.wal .net{color:var(--mut);font-size:14px;margin-top:-10px}
+.wal code{font:500 13px/1.5 ui-monospace,Consolas,monospace;color:var(--tx);background:#111;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-all;width:100%}
+.wal .btn{height:44px;padding:0 22px;font-size:15px}
+.wal .btn.ok{box-shadow:inset 0 0 0 1px var(--ac);color:var(--ac)}
+.wal .stamp{position:absolute;top:14px;right:14px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#000;background:#ffb703;border-radius:999px;padding:4px 10px}
+.wallet-note{color:var(--dim);font-size:14px;margin-top:24px;max-width:820px}
+@media (max-width:1100px){.wallets{grid-template-columns:repeat(2,1fr);max-width:640px}}
+@media (max-width:600px){.wallets{grid-template-columns:1fr;max-width:420px}}
+
+/* FAQ */
+.faq{max-width:820px;margin-top:48px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:26px 44px 26px 0;font-size:20px;font-weight:700;letter-spacing:-.01em;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:6px;top:50%;width:14px;height:14px;margin-top:-10px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .3s var(--ease)}
+details[open] summary::after{transform:rotate(225deg);margin-top:-2px}
+details .a{color:var(--mut);padding:0 0 28px;display:grid;gap:12px}
+details .a b{color:#fff;font-weight:600}
+details .a ol{padding-left:22px;display:grid;gap:6px}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:#242424;padding:2px 7px;border-radius:6px;color:#ddd}
+
+/* Финал и подвал */
+.final{text-align:center;padding:140px 0}
+.final h2{font-size:clamp(40px,7vw,84px);margin-bottom:32px}
+footer{border-top:1px solid var(--line);padding:36px 0;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+footer nav{display:flex;gap:22px;margin-left:auto}
+footer a:hover{color:#fff}
+
+/* Появление при прокрутке */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.feats .rv:nth-child(4n+2),.dl .rv:nth-child(2),.diff .rv:nth-child(2){transition-delay:.08s}
+.feats .rv:nth-child(4n+3),.dl .rv:nth-child(3),.diff .rv:nth-child(3){transition-delay:.16s}
+.feats .rv:nth-child(4n+4),.dl .rv:nth-child(4){transition-delay:.24s}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+  .shot .frame{transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap nav">
+    <a class="logo" href="#"><img src="../icon.png" alt="" width="30" height="30">MyTunes</a>
+    <nav aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#screens">Screenshots</a>
+      <a href="#download">Download</a>
+      <a href="#news">What’s new</a>
+      <a href="#faq">FAQ</a>
+      <a href="#support" data-support hidden>Support</a>
+      <a href="https://github.com/KnpSrb/mytunes">GitHub</a>
+    </nav>
+    <a class="lang" href="../" hreflang="ru" lang="ru" data-lang="ru" title="Русская версия" aria-label="Русская версия">RU</a>
+    <a class="btn btn-ac" href="#download">Download</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="friend" id="friend">Someone shared their MyTunes year in music with you. Make your own — it’s free.</p>
+    <span class="eyebrow"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Free and open source</span>
+    <h1>Your music. <span class="ac">Your player.</span></h1>
+    <p class="tagline">No two MyTunes are alike.</p>
+    <p class="lead">MyTunes is a player for your own music library. Your computer, phone and TV play the same tracks, mix them like a DJ and turn any evening into a party. No accounts, no ads, no subscription.</p>
+    <div class="cta">
+      <a class="btn btn-ac" id="heroDl" href="https://github.com/KnpSrb/mytunes/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>
+        <span id="heroLabel">Download MyTunes</span>
+      </a>
+      <a class="btn btn-gh btn-try" href="../app/?lang=en">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5Z"/></svg>
+        Try in browser
+      </a>
+      <a class="btn btn-gh" href="https://github.com/KnpSrb/mytunes">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        Source code
+      </a>
+    </div>
+    <p class="cta-note" id="heroNote">Windows, macOS, Android and Google TV · <a href="#download">all versions</a></p>
+  </div>
+  <div class="wrap">
+    <div class="shot" id="heroShot"><div class="frame"><img src="screenshots/home.png" width="1440" height="900" alt="The MyTunes home screen: library, recommendations and the player at the bottom"></div></div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <span class="eyebrow rv">What’s different</span>
+    <h2 class="rv">Not streaming. Your collection&nbsp;— just smarter.</h2>
+    <p class="lead rv">Bring your own mp3 and flac files — MyTunes does what usually only the big services can: recommendations, lyrics, a yearly recap, music in every room.</p>
+    <div class="diff">
+      <div class="rv"><b>$0</b><h3>Free forever</h3><p>No subscription, no ads, no “premium”. The code is open under the MIT license — you can check what’s inside.</p></div>
+      <div class="rv"><b>0</b><h3>Accounts and clouds</h3><p>Music, playlists and history stay on your devices only. Sync goes directly over your home Wi‑Fi.</p></div>
+      <div class="rv"><b>4</b><h3>Platforms, one player</h3><p>Windows, macOS, Android and Google TV. Start a track on your computer and carry on from the same spot on your TV.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="features" style="padding-top:40px">
+  <div class="wrap">
+    <span class="eyebrow rv">Features</span>
+    <h2 class="rv">What a regular player can’t do</h2>
+    <div class="feats">
+      <article class="feat wide rv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
+        <h3>QR-code party</h3>
+        <p>Guests scan a code and, right in their phone’s browser with nothing to install, search your library, add tracks to the queue and vote. “Silent disco” mode: everyone hears the same music in their own headphones, in sync with the speaker.</p>
+      </article>
+      <article class="feat wide rv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18c3 0 4-9 7-9s3 6 5 6 3-9 6-11"/><path d="M3 21h18"/></svg>
+        <h3>Party sound</h3>
+        <p>Draw the shape of the night — warm-up, peak, cool-down — and the player orders the tracks, nudges the tempo up on the rise, adds bass at the peak and gently rolls off the highs at the end. Controlled from your phone.</p>
+      </article>
+      <article class="feat rv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>
+        <h3>Whole home</h3>
+        <p>Every room plays one queue in sync, each with its own volume. Your phone lines up a Bluetooth speaker’s delay by itself, listening to clicks through the mic.</p>
+      </article>
+      <article class="feat rv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>
+        <h3>Karaoke from any track</h3>
+        <p>The vocals are removed from a regular stereo recording, and the lyrics fill in line by line as the song plays. On the TV too.</p>
+      </article>
+      <article class="feat rv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <h3>Year in music</h3>
+        <p>Stories about what you listened to: top lists, minutes, the soundtrack of every month, tempo and mood. A new look every time.</p>
+      </article>
+      <article class="feat rv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="14" height="10" rx="1.5"/><path d="M6 18h6M9 14v4"/><rect x="17" y="9" width="5" height="11" rx="1.2"/></svg>
+        <h3>Computer, phone, TV</h3>
+        <p>Sync by QR code over your home Wi‑Fi. Your phone and TV play the computer’s library without downloading it. Your phone is a remote for any screen.</p>
+      </article>
+      <article class="feat rv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h.01M16 12h.01"/><path d="M7.5 5.5C9 5 10.5 4.8 12 4.8s3 .2 4.5.7C19 8.5 20 12 20 16c-1.5 1.2-3 1.8-4.5 2.2l-1-1.7M9.5 16.5l-1 1.7C7 17.8 5.5 17.2 4 16c0-4 1-7.5 3.5-10.5"/></svg>
+        <h3>“Listening to MyTunes” on Discord</h3>
+        <p>Friends see what’s playing on your profile: track, artist, album and time. You choose what to show.</p>
+      </article>
+      <article class="feat rv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>
+        <h3>Open source</h3>
+        <p>The whole player is one file with no dependencies. MIT license: read it, change it, suggest improvements on GitHub.</p>
+      </article>
+      <article class="feat rv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="4"/><circle cx="18" cy="12" r="4"/><path d="M10 12h4"/></svg>
+        <h3>DJ-style transitions</h3>
+        <p>The player listens for tempo and key and mixes tracks with no gaps: it matches the tempo and swaps the bass halfway through the transition.</p>
+      </article>
+      <article class="feat rv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>
+        <h3>Music for the moment</h3>
+        <p>Type “quiet evening”, “workout” or “morning” and MyTunes builds a playlist from your library by tempo, loudness and mode. Plus “Mix for you”, “Haven’t heard in a while”, track radio, an equalizer and “cassette” and “vinyl” sound.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="wrapped">
+  <div class="wrap split">
+    <div class="txt">
+      <span class="eyebrow rv">Year in music</span>
+      <h2 class="rv">Your year in music&nbsp;— no one else’s servers</h2>
+      <p class="lead rv">MyTunes keeps track of what you listen to and turns it into stories with charts. Everything is counted on your device; nothing goes online.</p>
+      <ul class="rv">
+        <li><b>Top lists and minutes</b> — artists, tracks and albums of the year</li>
+        <li><b>The soundtrack of every month</b> and a listening calendar</li>
+        <li><b>Tempo and key</b> — what your year sounded like</li>
+        <li><b>Different designs</b> — rings, waves, calendar</li>
+      </ul>
+    </div>
+    <div class="pic rv"><img src="screenshots/wrapped.png" width="1440" height="900" loading="lazy" alt="Year in music in MyTunes: a story with charts"></div>
+  </div>
+</section>
+
+<section id="lyrics" style="padding-top:0">
+  <div class="wrap split rev">
+    <div class="txt">
+      <span class="eyebrow rv">Lyrics and karaoke</span>
+      <h2 class="rv">Sing along. The words are on screen.</h2>
+      <p class="lead rv">Lyrics come from the file’s tags, from an .lrc file next to the track, or from an open lyrics database with one click — for a whole album at once.</p>
+      <ul class="rv">
+        <li><b>Lines light up</b> as the song plays</li>
+        <li><b>Karaoke mode</b> removes the vocals</li>
+        <li><b>On the TV</b> — big and full screen</li>
+      </ul>
+    </div>
+    <div class="pic rv"><img src="screenshots/lyrics.png" width="1440" height="900" loading="lazy" alt="The lyrics screen with the current line highlighted"></div>
+  </div>
+</section>
+
+<section id="screens" style="background:var(--bg2)">
+  <div class="wrap">
+    <span class="eyebrow rv">Screenshots</span>
+    <h2 class="rv">Take a closer look</h2>
+    <div class="tabs rv" role="tablist" aria-label="App screens"></div>
+    <div class="stage rv" id="stage" aria-live="polite"></div>
+    <p class="cap" id="cap"></p>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <span class="eyebrow rv">Download</span>
+    <h2 class="rv">Install it on everything at home</h2>
+    <p class="lead rv">All versions come from the official GitHub releases page. The desktop app updates itself.</p>
+    <div class="dl">
+      <div class="os rv" data-os="win">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
+        <span class="tag">Your system</span>
+        <h3>Windows</h3>
+        <p class="req">Windows 10 and 11, 64-bit. The installer updates itself; the portable version runs without installing.</p>
+        <div class="links">
+          <a class="main" data-asset="setup" href="https://github.com/KnpSrb/mytunes/releases/latest">Installer <span>.exe</span></a>
+          <a data-asset="portable" href="https://github.com/KnpSrb/mytunes/releases/latest">Portable <span>.exe</span></a>
+        </div>
+      </div>
+      <div class="os rv" data-os="mac">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1ZM13.9 5c.7-.9 1.2-2 1-3.2-1 .1-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5Z"/></svg>
+        <span class="tag">Your system</span>
+        <h3>macOS</h3>
+        <p class="req">Apple M1–M4 or Intel. Drag it to Applications; open it the first time with “Open Anyway”.</p>
+        <div class="links">
+          <a class="main" data-asset="mac-arm64" href="https://github.com/KnpSrb/mytunes/releases/latest">Apple M1–M4 <span>.dmg</span></a>
+          <a data-asset="mac-x64" href="https://github.com/KnpSrb/mytunes/releases/latest">Intel <span>.dmg</span></a>
+        </div>
+      </div>
+      <div class="os rv" data-os="android">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 9.5H6.5a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h1V21a1.2 1.2 0 0 0 2.4 0v-3h4.2v3a1.2 1.2 0 0 0 2.4 0v-3h1a1 1 0 0 0 1-1v-6.5a1 1 0 0 0-1-1ZM3.8 9.5a1.2 1.2 0 0 0-1.2 1.2v4.6a1.2 1.2 0 0 0 2.4 0v-4.6a1.2 1.2 0 0 0-1.2-1.2Zm16.4 0a1.2 1.2 0 0 0-1.2 1.2v4.6a1.2 1.2 0 0 0 2.4 0v-4.6a1.2 1.2 0 0 0-1.2-1.2ZM15.4 4.2l1-1.6a.3.3 0 0 0-.5-.3l-1 1.6a6.4 6.4 0 0 0-5.8 0l-1-1.6a.3.3 0 0 0-.5.3l1 1.6A5.2 5.2 0 0 0 6.5 8.6h11a5.2 5.2 0 0 0-2.1-4.4ZM9.5 7a.6.6 0 1 1 0-1.2.6.6 0 0 1 0 1.2Zm5 0a.6.6 0 1 1 0-1.2.6.6 0 0 1 0 1.2Z"/></svg>
+        <span class="tag">Your system</span>
+        <h3>Android</h3>
+        <p class="req">Android 7.0 or newer. Plays in the background, with lock-screen controls.</p>
+        <div class="links">
+          <a class="main" data-asset="apk" href="https://github.com/KnpSrb/mytunes/releases/latest">Download APK <span>.apk</span></a>
+        </div>
+      </div>
+      <div class="os rv" data-os="tv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <span class="tag">Your system</span>
+        <h3>Google TV</h3>
+        <p class="req">The same APK as for Android. Plays music from your computer and works with the remote.</p>
+        <div class="links">
+          <a class="main" data-asset="apk" href="https://github.com/KnpSrb/mytunes/releases/latest">APK for TV <span>.apk</span></a>
+          <a href="#faq-tv">How to install <span>FAQ</span></a>
+        </div>
+      </div>
+    </div>
+    <p class="relinfo rv" id="relinfo">The latest version and its changes are on the <a href="https://github.com/KnpSrb/mytunes/releases/latest">release page</a>. Want to try it without your own files? There’s a demo with a ready-made library there too.</p>
+    <p class="relinfo rv" id="langinfo">The app speaks English and Russian: it picks your system language, and you can switch it any time in Settings → Language.</p>
+  </div>
+</section>
+
+<section id="news" style="background:var(--bg2)">
+  <div class="wrap">
+    <span class="eyebrow rv">What’s new</span>
+    <h2 class="rv">MyTunes updates often</h2>
+    <p class="lead rv">Newest versions first. The desktop app updates itself; on a phone or TV just install the new APK over the old one. Release notes are in Russian with a short English summary.</p>
+    <div class="news" id="news-list">
+      <p class="news-note">See the changes on the <a href="https://github.com/KnpSrb/mytunes/releases">releases page</a>.</p>
+    </div>
+    <div class="news-all" id="news-all" hidden>
+      <button class="btn btn-gh" type="button" id="news-more">Show more</button>
+      <a class="news-note" href="https://github.com/KnpSrb/mytunes/releases">All versions on GitHub</a>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <span class="eyebrow rv">FAQ</span>
+    <h2 class="rv">Frequently asked questions</h2>
+    <div class="faq rv">
+      <details>
+        <summary>Windows says “Windows protected your PC”. Is it a virus?</summary>
+        <div class="a">
+          <p>No. Windows SmartScreen shows this for any program without a paid code-signing certificate that few people have downloaded yet. MyTunes is an open-source project by one developer and doesn’t have a certificate yet.</p>
+          <ol><li>Click <b>“More info”</b>.</li><li>Click <b>“Run anyway”</b>.</li></ol>
+          <p>If in doubt: all the code is open on GitHub, and you can check the file on VirusTotal before running it.</p>
+        </div>
+      </details>
+      <details>
+        <summary>How do I install the APK on Android?</summary>
+        <div class="a">
+          <ol>
+            <li>Open this site on your phone and tap “Download APK”.</li>
+            <li>Open the downloaded file from the notification or from Downloads.</li>
+            <li>Android asks you to allow installs from this source (your browser) — allow it and go back.</li>
+            <li>Tap “Install”. If Google Play Protect appears, choose “Install anyway”.</li>
+          </ol>
+          <p>The app finds new versions by itself and offers to download them.</p>
+        </div>
+      </details>
+      <details id="faq-tv">
+        <summary>How do I put MyTunes on Google TV or Android TV?</summary>
+        <div class="a">
+          <p>A TV can’t download files from a browser, so there are two easy ways:</p>
+          <ol>
+            <li><b>Downloader.</b> Install the Downloader app from Google Play, allow it to install unknown apps (Settings → Apps → Security) and open <code>knpsrb.github.io/mytunes</code> or a direct APK link in it.</li>
+            <li><b>Send Files to TV.</b> Install the app of that name on your phone and TV, download the APK on your phone and send it to the TV.</li>
+          </ol>
+          <p>Then on the computer: Settings → Sync → Turn on; and on the TV: Settings → Find computer on network, and enter the 6-digit code shown on the computer.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Where are my music and data stored?</summary>
+        <div class="a">
+          <p><b>Only on your devices.</b> MyTunes has no servers, accounts or analytics. Tracks, playlists, ratings and listening history live in the app’s storage, and sync between your computer, phone and TV goes directly over your local network.</p>
+          <p>The player only goes online to check GitHub for a new version and, when you tap “Find lyrics” yourself, to reach the open lyrics database lrclib.net. You can save your whole library to one .zip and move it anywhere.</p>
+        </div>
+      </details>
+      <details>
+        <summary>macOS won’t open the app. What do I do?</summary>
+        <div class="a">
+          <p>The app isn’t signed with an Apple certificate. Open System Settings → Privacy &amp; Security and click <b>“Open Anyway”</b> next to MyTunes. You only need to do this once.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Can I play Spotify, Apple Music or YouTube Music?</summary>
+        <div class="a">
+          <p>No — MyTunes plays your own files: mp3, flac, wav, ogg, m4a and aac. It’s a player for people who have their own collection and want it on all their devices at once.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Is it really free? What’s the catch?</summary>
+        <div class="a">
+          <p>No catch: it’s an open-source project under the MIT license, with no ads and no paid features. The best way to help is to tell your friends, star it on GitHub or report a bug you find.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="support" style="background:var(--bg2)" data-support hidden>
+  <div class="wrap">
+    <span class="eyebrow rv">Support</span>
+    <h2 class="rv">Support MyTunes</h2>
+    <p class="lead rv">MyTunes is free, with no ads or subscriptions, and it’s made by one person. If you like the player, you can support its development with crypto: send any amount to one of the wallets below.</p>
+    <div class="wallets rv" id="wallets"></div>
+    <p class="wallet-note rv">Send coins only on the network shown: a transfer on another network won’t arrive and can’t be recovered.</p>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2 class="rv">Play your <span class="ac">music.</span></h2>
+    <div class="cta rv">
+      <a class="btn btn-ac" href="#download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>
+        Download for free
+      </a>
+      <a class="btn btn-gh btn-try" href="../app/?lang=en"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5Z"/></svg>Try in browser</a>
+      <a class="btn btn-gh" href="https://github.com/KnpSrb/mytunes">Star on GitHub</a>
+      <a class="btn btn-gh" href="#support" data-support hidden>Support with crypto</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#"><img src="../icon.png" alt="" width="24" height="24" style="width:24px;height:24px">MyTunes</a>
+    <span>Open source · MIT license</span>
+    <nav>
+      <a href="https://github.com/KnpSrb/mytunes">GitHub</a>
+      <a href="https://github.com/KnpSrb/mytunes/releases">All releases</a>
+      <a href="https://github.com/KnpSrb/mytunes/issues">Report a bug</a>
+      <a href="#support" data-support hidden>Support the project</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var REL = 'https://github.com/KnpSrb/mytunes/releases/latest';
+  var API = 'https://api.github.com/repos/KnpSrb/mytunes/releases?per_page=15';
+
+  /* Переключатель языка запоминает выбор */
+  document.querySelectorAll('.lang').forEach(function(a){
+    a.addEventListener('click', function(e){
+      try { localStorage.setItem('mt-lang', a.getAttribute('data-lang')); } catch(_){}
+      e.preventDefault(); location.href = a.getAttribute('href') + location.search + location.hash;
+    });
+  });
+
+  /* Шапка становится плотной при прокрутке */
+  var hdr = document.getElementById('top');
+  function onScroll(){ hdr.classList.toggle('solid', scrollY > 20); }
+  addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  /* Пришли по ссылке из «Поделиться итогами года» */
+  var q = new URLSearchParams(location.search);
+  if (q.get('from') === 'wrapped') document.getElementById('friend').classList.add('on');
+
+  /* Появление блоков */
+  var els = document.querySelectorAll('.rv, #heroShot');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:.12, rootMargin:'0px 0px -40px 0px'});
+    els.forEach(function(el){ io.observe(el); });
+  } else els.forEach(function(el){ el.classList.add('in'); });
+  setTimeout(function(){ document.getElementById('heroShot').classList.add('in'); }, 250);
+
+  /* Скриншоты */
+  var shots = [
+    {t:'Home', f:'home', c:'Library, recommendations and the player — all on one screen.'},
+    {t:'Now playing', f:'now-playing', c:'Cover art, equalizer and visualizer. The player’s look is customizable.'},
+    {t:'Lyrics', f:'lyrics', c:'Lines light up as the song plays, so you can sing along.'},
+    {t:'Queue', f:'queue', c:'A drag-and-drop queue that can be ordered by tempo and key.'},
+    {t:'Music for the moment', f:'smart-mix', c:'A playlist for your mood, made from your own library.'},
+    {t:'Stats', f:'stats', c:'Minutes, top lists and charts by hour, day and month.'},
+    {t:'Year in music', f:'wrapped', c:'Stories about your year in music, in different designs.'},
+    {t:'Phone', phones:['mobile','mobile-now-playing'], c:'On your phone: the same library, background playback and a remote for other screens.'}
+  ];
+  var tabs = document.querySelector('.tabs'), stage = document.getElementById('stage'), cap = document.getElementById('cap');
+  var layers = [], btns = [], cur = -1, timer;
+  shots.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button'; b.role = 'tab'; b.textContent = s.t;
+    b.setAttribute('aria-selected', 'false');
+    b.addEventListener('click', function(){ show(i); clearInterval(timer); });
+    tabs.appendChild(b); btns.push(b);
+    var el;
+    if (s.phones) {
+      el = document.createElement('div'); el.className = 'phones';
+      s.phones.forEach(function(p){ var im = new Image(); im.src = 'screenshots/'+p+'.png'; im.alt = s.c; im.loading = 'lazy'; im.width = 390; im.height = 844; el.appendChild(im); });
+    } else {
+      el = new Image(); el.src = 'screenshots/'+s.f+'.png'; el.alt = s.c; el.loading = 'lazy'; el.width = 1440; el.height = 900;
+    }
+    stage.appendChild(el); layers.push(el);
+  });
+  function show(i){
+    if (i === cur) return;
+    if (cur >= 0){ layers[cur].classList.remove('on'); btns[cur].setAttribute('aria-selected','false'); }
+    cur = i; layers[i].classList.add('on'); btns[i].setAttribute('aria-selected','true'); cap.textContent = shots[i].c;
+  }
+  show(0);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    timer = setInterval(function(){ if (document.visibilityState === 'visible') show((cur+1) % shots.length); }, 5000);
+    stage.addEventListener('pointerenter', function(){ clearInterval(timer); }, {once:true});
+  }
+
+  /* Определение системы посетителя */
+  var ua = navigator.userAgent, os = 'other';
+  if (/Android/i.test(ua)) os = /TV|AFT|BRAVIA|SMART-TV|GoogleTV/i.test(ua) ? 'tv' : 'android';
+  else if (/iPhone|iPad|iPod/i.test(ua)) os = 'ios';
+  else if (/Mac/i.test(ua) && navigator.maxTouchPoints > 1) os = 'ios';
+  else if (/Win/i.test(ua)) os = 'win';
+  else if (/Mac/i.test(ua)) os = 'mac';
+  else if (/Linux|CrOS/i.test(ua)) os = 'linux';
+
+  var card = document.querySelector('.os[data-os="'+os+'"]');
+  if (card) card.classList.add('me');
+
+  var heroDl = document.getElementById('heroDl'), heroLabel = document.getElementById('heroLabel'), heroNote = document.getElementById('heroNote');
+  var names = {win:'for Windows', mac:'for Mac', android:'for Android', tv:'for Google TV'};
+  if (names[os]) heroLabel.textContent = 'Download ' + names[os];
+  else if (os === 'ios') { heroLabel.textContent = 'Choose a version'; heroDl.href = '#download'; heroNote.innerHTML = 'There’s no iPhone version yet — there are versions for Windows, macOS, Android and Google TV. <a href="#download">All versions</a>'; }
+  else if (os === 'linux') { heroLabel.textContent = 'Choose a version'; heroDl.href = '#download'; heroNote.innerHTML = 'There’s no Linux version yet — there are versions for Windows, macOS, Android and Google TV. <a href="#download">All versions</a>'; }
+
+  /* Прямые ссылки на файлы последнего релиза */
+  var pick = {
+    setup: function(n){ return /^MyTunes-Setup-[\d.]+\.exe$/.test(n); },
+    portable: function(n){ return /^MyTunes-Portable-[\d.]+\.exe$/.test(n); },
+    'mac-arm64': function(n){ return /mac-arm64\.dmg$/.test(n); },
+    'mac-x64': function(n){ return /mac-x64\.dmg$/.test(n); },
+    apk: function(n){ return /^MyTunes-[\d.]+\.apk$/.test(n); }
+  };
+  function mb(b){ return (b/1048576).toFixed(0) + ' MB'; }
+  function apply(rel){
+    var found = {};
+    (rel.assets || []).forEach(function(a){
+      for (var k in pick) if (!found[k] && pick[k](a.name)) found[k] = a;
+    });
+    document.querySelectorAll('[data-asset]').forEach(function(l){
+      var a = found[l.getAttribute('data-asset')];
+      if (!a) return;
+      l.href = a.browser_download_url;
+      var s = l.querySelector('span'); if (s) s.textContent = mb(a.size);
+    });
+    var heroKey = {win:'setup', mac:'mac-arm64', android:'apk', tv:'apk'}[os];
+    if (heroKey && found[heroKey]) {
+      heroDl.href = found[heroKey].browser_download_url;
+      heroNote.innerHTML = 'Version ' + rel.tag_name.replace(/^v/, '') + ' · ' + mb(found[heroKey].size) + ' · <a href="#download">other systems</a>';
+    }
+    if (os === 'mac' && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+      navigator.userAgentData.getHighEntropyValues(['architecture']).then(function(v){
+        if (v.architecture === 'x86' && found['mac-x64']) heroDl.href = found['mac-x64'].browser_download_url;
+      }).catch(function(){});
+    }
+    var d = rel.published_at ? new Date(rel.published_at).toLocaleDateString('en-US', {day:'numeric', month:'long', year:'numeric'}) : '';
+    document.getElementById('relinfo').innerHTML = 'Version ' + rel.tag_name.replace(/^v/, '') + (d ? ', released ' + d : '') + '. Changes are on the <a href="' + REL + '">release page</a>, along with a demo that has a ready-made library, so you can try it without your own files.';
+  }
+  /* Что нового: тексты релизов с GitHub, новые версии появляются сами */
+  function esc(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function inline(t){
+    return esc(t)
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/https:\/\/[^\s<)]*[^\s<).,!?:;»]/g, function(u){ return '<a href="'+u+'">'+u.replace(/^https:\/\//,'').replace(/\/$/,'')+'</a>'; });
+  }
+  function md(body){
+    var out = [], list = null, para = [];
+    function flushP(){ if (para.length){ out.push('<p>'+inline(para.join(' '))+'</p>'); para = []; } }
+    function flushL(){ if (list){ out.push('<ul>'+list.join('')+'</ul>'); list = null; } }
+    var lines = (body || '').replace(/\r/g,'').split('\n');
+    for (var i = 0; i < lines.length; i++){
+      var l = lines[i].trim();
+      if (/^#{1,6}\s*(Скачать|Download)/i.test(l)) break;   /* файлы — в блоке «Скачать» */
+      if (/^#{1,6}\s*Что нового/i.test(l)) continue;       /* заголовок повторяет номер версии */
+      var h = l.match(/^#{1,6}\s+(.*)/);
+      if (h){ flushP(); flushL(); out.push('<h4>'+inline(h[1])+'</h4>'); continue; }
+      var li = l.match(/^[-*]\s+(.*)/);
+      if (li){ flushP(); (list = list || []).push('<li>'+inline(li[1])+'</li>'); continue; }
+      if (!l){ flushP(); flushL(); continue; }
+      flushL(); para.push(l);
+    }
+    flushP(); flushL();
+    return out.join('');
+  }
+  var newsList = document.getElementById('news-list'), newsAll = document.getElementById('news-all'), newsMore = document.getElementById('news-more');
+  function clamp(el){
+    var b = el.querySelector('.body');
+    if (b.scrollHeight <= 270) return;                    /* короткий текст показываем целиком */
+    b.classList.add('clamp');
+    var m = document.createElement('button'); m.type = 'button'; m.className = 'more'; m.textContent = 'Read more';
+    m.addEventListener('click', function(){ var o = b.classList.toggle('clamp'); m.textContent = o ? 'Read more' : 'Show less'; });
+    b.parentNode.appendChild(m);
+  }
+  function news(rels){
+    var FIRST = 4;
+    newsList.innerHTML = '';
+    rels.forEach(function(r, i){
+      var el = document.createElement('article'); el.className = 'rel';
+      var d = r.published_at ? new Date(r.published_at).toLocaleDateString('en-US', {day:'numeric', month:'long', year:'numeric'}) : '';
+      el.innerHTML = '<div class="head"><div class="ver">'+esc(r.tag_name.replace(/^v/,''))+'</div>'
+        + (d ? '<div class="date">'+d+'</div>' : '')
+        + (i === 0 ? '<span class="new">Latest</span>' : '') + '</div>'
+        + '<div><div class="body">'+(md(r.body) || '<p>Fixes and improvements.</p>')+'</div></div>';
+      newsList.appendChild(el);
+      if (i >= FIRST) el.hidden = true;
+      else if (i > 0) clamp(el);                          /* последняя версия — полностью */
+    });
+    newsAll.hidden = false;
+    if (rels.length <= FIRST) newsMore.hidden = true;
+    newsMore.addEventListener('click', function(){
+      newsList.querySelectorAll('.rel[hidden]').forEach(function(el){ el.hidden = false; clamp(el); });
+      newsMore.hidden = true;
+    });
+  }
+
+  fetch(API, {headers:{Accept:'application/vnd.github+json'}})
+    .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+    .then(function(all){
+      var rels = all.filter(function(r){ return !r.draft && !r.prerelease; });
+      if (!rels.length) return;
+      apply(rels[0]);
+      news(rels.slice(0, 10));
+    })
+    .catch(function(){ /* ссылки остаются на странице релизов */ });
+})();
+</script>
+
+<script>
+/* Кошельки для поддержки. Пока адреса пустые, раздел скрыт (в предпросмотре ?preview — образцы). */
+var WALLETS = [
+  {coin:'BTC', net:'Bitcoin', addr:'bc1qdqxmexjnlzu6t6ev0xzgll5s50y2l0zx70pg0w'},
+  {coin:'TON', net:'TON', addr:'UQARNpfFDl-qFsuLOZeMEr__kexmRZryRbVMhmxnLq3-_jEj'},
+  {coin:'LTC', net:'Litecoin', addr:'ltc1q2k9edsdnmjv0tmvdxy2t4azp3qp732p5ytz242'},
+  {coin:'BNB', net:'BNB Smart Chain (BEP-20)', addr:'0xb83E8471879b977266c46b9E388c79e6D99DfE08'}
+];
+(function(){
+  var T = {net:'Network: ', copy:'Copy address', done:'Copied', sample:'Sample'};
+const QR = (() => {
+  const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const raw = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = (v / 7 | 0) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; };
+  const cap = v => (raw(v) >> 3) - ECC[v] * BLK[v];
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  const divisor = d => { const r = Array(d).fill(0); r[d - 1] = 1; let root = 1;
+    for (let i = 0; i < d; i++) { for (let j = 0; j < d; j++) { r[j] = mul(r[j], root); if (j + 1 < d) r[j] ^= r[j + 1]; } root = mul(root, 2); } return r; };
+  const rsRem = (data, div) => { const r = div.map(() => 0); for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => r[i] ^= mul(c, f)); } return r; };
+  const bit = (x, i) => ((x >>> i) & 1) !== 0;
+  const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+    (x, y) => ((x / 3 | 0) + (y / 2 | 0)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  function matrix(text) {
+    const bytes = [...new TextEncoder().encode(text)];
+    let v = 1; while (v <= 10 && 12 + (v < 10 ? 0 : 8) + bytes.length * 8 > cap(v) * 8) v++;
+    if (v > 10) throw new Error('QR: text too long');
+    const bits = [], put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    const capBits = cap(v) * 8; put(0, Math.min(4, capBits - bits.length)); put(0, (8 - bits.length % 8) % 8);
+    for (let p = 0xEC; bits.length < capBits; p ^= 0xEC ^ 0x11) put(p, 8);
+    const data = []; for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    const nb = BLK[v], ec = ECC[v], rc = raw(v) >> 3, nShort = nb - rc % nb, sLen = rc / nb | 0, div = divisor(ec), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) { const dat = data.slice(k, k + sLen - ec + (i < nShort ? 0 : 1)); k += dat.length;
+      const e = rsRem(dat, div); if (i < nShort) dat.push(0); blocks.push(dat.concat(e)); }
+    const cw = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== sLen - ec || j >= nShort) cw.push(b[i]); });
+    const S = v * 4 + 17, M = Array.from({ length: S }, () => Array(S).fill(false)), F = Array.from({ length: S }, () => Array(S).fill(false));
+    const set = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
+    for (let i = 0; i < S; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    for (const [cx, cy] of [[3, 3], [S - 4, 3], [3, S - 4]]) for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy)); if (x >= 0 && x < S && y >= 0 && y < S) set(x, y, d !== 2 && d !== 4); }
+    if (v > 1) { const n = (v / 7 | 0) + 2, step = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2, pos = [6];
+      for (let p = S - 7; pos.length < n; p -= step) pos.splice(1, 0, p);
+      pos.forEach((a, i) => pos.forEach((b, j) => { if ((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0)) return;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); })); }
+    const fmt = mask => { const d = mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); const b = (d << 10 | r) ^ 0x5412;
+      for (let i = 0; i <= 5; i++) set(8, i, bit(b, i)); set(8, 7, bit(b, 6)); set(8, 8, bit(b, 7)); set(7, 8, bit(b, 8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, bit(b, i)); for (let i = 0; i < 8; i++) set(S - 1 - i, 8, bit(b, i));
+      for (let i = 8; i < 15; i++) set(8, S - 15 + i, bit(b, i)); set(8, S - 8, true); };
+    fmt(0);
+    if (v >= 7) { let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25); const b = v << 12 | r;
+      for (let i = 0; i < 18; i++) { const a = S - 11 + i % 3, c = i / 3 | 0; set(a, c, bit(b, i)); set(c, a, bit(b, i)); } }
+    let k = 0;
+    for (let right = S - 1; right >= 1; right -= 2) { if (right === 6) right = 5;
+      for (let vert = 0; vert < S; vert++) for (let j = 0; j < 2; j++) { const x = right - j, y = ((right + 1) & 2) === 0 ? S - 1 - vert : vert;
+        if (!F[y][x] && k < cw.length * 8) { M[y][x] = bit(cw[k >>> 3], 7 - (k & 7)); k++; } } }
+    const apply = m => { for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (!F[y][x] && MASKS[m](x, y)) M[y][x] = !M[y][x]; };
+    const penalty = () => { let p = 0, dark = 0;
+      for (let a = 0; a < S; a++) for (const row of [true, false]) { let run = 1;
+        for (let b = 1; b <= S; b++) { const c = b < S && (row ? M[a][b] === M[a][b - 1] : M[b][a] === M[b - 1][a]); if (c) run++; else { if (run >= 5) p += run - 2; run = 1; } } }
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (M[y][x]) dark++;
+        if (x && y && M[y][x] === M[y - 1][x] && M[y][x] === M[y][x - 1] && M[y][x] === M[y - 1][x - 1]) p += 3; }
+      return p + (Math.ceil(Math.abs(dark * 20 - S * S * 10) / (S * S)) - 1) * 10; };
+    let best = 0, bp = Infinity;
+    for (let m = 0; m < 8; m++) { apply(m); fmt(m); const p = penalty(); if (p < bp) { bp = p; best = m; } apply(m); }
+    apply(best); fmt(best);
+    return M;
+  }
+  function svg(text, px = 200) {
+    const M = matrix(text), S = M.length, q = 4; let d = '';
+    M.forEach((row, y) => row.forEach((on, x) => { if (on) d += `M${x + q} ${y + q}h1v1h-1z`; }));
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S + q * 2} ${S + q * 2}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+  return { matrix, svg };
+})();
+  var real = WALLETS.filter(function(w){ return w.addr; }), preview = /[?&]preview\b/.test(location.search);
+  if (!real.length && !preview) return;
+  var list = real.length ? real : WALLETS.map(function(w){ return {coin:w.coin, net:w.net, addr:'SAMPLE-' + w.coin + '-ADDRESS-0000000000000000000000', sample:1}; });
+  var box = document.getElementById('wallets');
+  var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  box.innerHTML = list.map(function(w, k){
+    return '<div class="wal">' + (w.sample ? '<span class="stamp">' + T.sample + '</span>' : '') +
+      '<div class="qr">' + QR.svg(w.addr, 168) + '</div><b>' + esc(w.coin) + '</b><span class="net">' + T.net + esc(w.net) + '</span>' +
+      '<code>' + esc(w.addr) + '</code><button type="button" class="btn btn-gh" data-copy="' + k + '">' + T.copy + '</button></div>';
+  }).join('');
+  var old = function(t){ return new Promise(function(ok, no){ var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', '');
+      a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); var r = false; try { r = document.execCommand('copy'); } catch (e) {} a.remove(); r ? ok() : no(); }); };
+  var copy = function(t){
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).catch(function(){ return old(t); });
+    return old(t);
+  };
+  box.addEventListener('click', function(e){
+    var b = e.target.closest('[data-copy]'); if (!b) return;
+    copy(list[+b.dataset.copy].addr).then(function(){ b.textContent = T.done; b.classList.add('ok');
+      setTimeout(function(){ b.textContent = T.copy; b.classList.remove('ok'); }, 1800); }, function(){});
+  });
+  document.querySelectorAll('[data-support]').forEach(function(el){ el.hidden = false; });
+})();
+</script>
+</body>
+</html>
