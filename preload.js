@@ -32,6 +32,9 @@ contextBridge.exposeInMainWorld('mtApp', {
   // статус «Слушает MyTunes» в Discord
   discord: st => ipcRenderer.send('discord', st),
   discordStatus: () => ipcRenderer.invoke('discord-status'),
+  // «Сейчас играет» для игр (127.0.0.1:47811)
+  nowPlaying: d => ipcRenderer.send('np-state', d),
+  nowPlayingEnable: on => ipcRenderer.invoke('np-enable', on),
   copyImage: buf => ipcRenderer.invoke('copy-image', buf),
   onHotkey: cb => ipcRenderer.on('hotkey', (_e, a) => cb(a)),
   mini: on => ipcRenderer.invoke('mini', on),

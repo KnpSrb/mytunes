@@ -6,3 +6,8 @@ android/keystore.properties
 *.jks
 android/app/src/demo/assets/
 dist-demo/
+
+# мод для Minecraft: сборка Gradle
+minecraft/.gradle/
+minecraft/build/
+minecraft/run/

@@ -1,0 +1,31 @@
+// Мод MyTunes для Minecraft 1.21.1 (NeoForge), только клиент.
+// Сборка: gradlew build → build/libs/mytunes-minecraft-<версия>.jar
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+version = mod_version
+group = 'app.mytunes.mc'
+base { archivesName = 'mytunes-minecraft' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    // самая старая NeoForge 21.1 из установленных сборок — мод работает и на более новых
+    version = neo_version
+    runs {
+        client { client() }
+    }
+    mods {
+        mytunes { sourceSet sourceSets.main }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+processResources {
+    def props = [mod_version: mod_version]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}
