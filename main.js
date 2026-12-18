@@ -474,6 +474,43 @@ async function party(req, res, u) {
 
 /* ---------- Глобальные горячие клавиши ----------
    Работают поверх других окон (игра, браузер). Сочетания задаются в настройках MyTunes, хранятся на странице. */
+/* «Сейчас играет» для игр (мод MyTunes для Minecraft и другие оверлеи): только чтение и только с этого компьютера.
+   GET http://127.0.0.1:47811/now-playing — трек, пауза, позиция; GET /lyrics — строки текста с временем (сдвиг уже учтён).
+   Слушает только 127.0.0.1. Запросы браузерных страниц (заголовки Origin / Sec-Fetch-Site) и чужой Host отклоняются —
+   сайт в браузере не узнает, что вы слушаете. Выключается в настройках («Для игр: что сейчас играет»). */
+const NP_PORT = +process.env.MYTUNES_NP_PORT || (process.env.MYTUNES_PROFILE ? 0 : 47811); // в тестах с отдельным профилем — только по явному порту
+const GameNP = {
+  srv: null, st: null, at: 0, lyr: null, lyrId: '',
+  set(d) {
+    if (!d || typeof d !== 'object') return;
+    if ('lyrics' in d) { this.lyr = d.lyrics && Array.isArray(d.lyrics.lines) ? { synced: !!d.lyrics.synced, lines: d.lyrics.lines.slice(0, 2000) } : null; this.lyrId = String(d.lyrKey || ''); }
+    const { lyrics, ...st } = d; this.st = st; this.at = Date.now();
+  },
+  now() {
+    const s = this.st, ver = app.getVersion();
+    if (!s || !s.id) return { app: 'MyTunes', version: ver, state: 'stopped', track: null };
+    const pos = s.playing ? Math.min(s.dur || Infinity, (s.pos || 0) + (Date.now() - this.at) / 1000 * (s.rate || 1)) : (s.pos || 0);
+    return { app: 'MyTunes', version: ver, state: s.playing ? 'playing' : 'paused', pos: Math.round(pos * 1000) / 1000, rate: s.rate || 1,
+      track: { id: s.id, title: s.title || '', artist: s.artist || '', album: s.album || '', duration: s.dur || 0 },
+      lyrics: this.lyr ? { key: this.lyrId, synced: this.lyr.synced, count: this.lyr.lines.length } : null };
+  },
+  enable(on) {
+    if (on && !this.srv && NP_PORT) {
+      const srv = http.createServer((req, res) => {
+        const host = String(req.headers.host || '');
+        if (req.headers.origin || req.headers['sec-fetch-site'] || !/^(127\.0\.0\.1|localhost)(:\d+)?$/i.test(host)) { res.writeHead(403); return res.end(); }
+        if (req.method !== 'GET') { res.writeHead(405); return res.end(); }
+        const p = new URL(req.url, 'http://127.0.0.1').pathname;
+        const body = p === '/now-playing' ? this.now() : p === '/lyrics' ? { key: this.lyrId, ...(this.lyr || { synced: false, lines: [] }) } : null;
+        if (!body) { res.writeHead(404); return res.end(); }
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body));
+      });
+      srv.on('error', e => { console.warn('now-playing:', e.message); if (this.srv === srv) this.srv = null; });
+      srv.listen(NP_PORT, '127.0.0.1'); this.srv = srv;
+    } else if (!on && this.srv) { this.srv.close(); this.srv = null; }
+    return !!this.srv;
+  },
+};
 /* Discord: «Слушает MyTunes» — Rich Presence через локальный канал запущенного Discord (discord-ipc-0…9), без библиотек.
    Кадр: код операции (int32 LE) + длина (int32 LE) + JSON. 0 — знакомство, 1 — команда/событие, 2 — закрыть, 3/4 — ping/pong. */
 const Discord = {
@@ -611,7 +648,7 @@ function toggleMini(on) {
   if (win && !win.isDestroyed()) { win.webContents.send('mini', true); if (win.isVisible() && !win.isMinimized()) win.minimize(); }
   return true;
 }
-app.on('will-quit', () => { globalShortcut.unregisterAll(); Discord.close(); });
+app.on('will-quit', () => { globalShortcut.unregisterAll(); Discord.close(); GameNP.enable(false); });
 
 /* ---------- Фоновый режим (домашний сервер на мини-ПК) ----------
    Запуск вместе с Windows без окна, значок в трее, закрытие окна сворачивает в трей.
@@ -717,6 +754,8 @@ else {
   ipcMain.handle('hotkeys', (_e, map) => setHotkeys(map));
   ipcMain.on('discord', (e, st) => { if (win && e.sender === win.webContents && (!st || typeof st === 'object')) Discord.set(st); });
   ipcMain.handle('discord-status', () => Discord.status());
+  ipcMain.on('np-state', (e, d) => { if (win && e.sender === win.webContents) GameNP.set(d); });
+  ipcMain.handle('np-enable', (e, on) => win && e.sender === win.webContents ? GameNP.enable(!!on) : false);
   // картинка итогов в буфер обмена (не зависит от фокуса окна, в отличие от navigator.clipboard)
   ipcMain.handle('copy-image', (e, buf) => { if (!win || e.sender !== win.webContents || !buf || buf.byteLength > 2e7) return false; const im = nativeImage.createFromBuffer(Buffer.from(buf)); if (im.isEmpty()) return false; clipboard.writeImage(im); return true; });
   ipcMain.handle('mini', (_e, on) => toggleMini(on === undefined ? undefined : !!on));
