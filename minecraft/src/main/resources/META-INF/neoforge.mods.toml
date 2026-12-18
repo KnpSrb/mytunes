@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/KnpSrb/mytunes/issues"
+
+[[mods]]
+modId = "mytunes"
+version = "${mod_version}"
+displayName = "MyTunes"
+displayURL = "https://knpsrb.github.io/mytunes/"
+logoFile = "mytunes.png"
+authors = "KnpSrb"
+description = '''
+Что сейчас играет в MyTunes на этом компьютере: плашка на экране и строки текста песни прямо в мире.
+Только клиент — на сервер ставить не нужно.
+'''
+# только клиент: сервер про мод не знает, на любой сервер можно заходить с ним и без него
+displayTest = "IGNORE_ALL_VERSION"
+
+[[dependencies.mytunes]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.mytunes]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "CLIENT"
